@@ -3,6 +3,12 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.7
+- [fix] Pfeil Kostal-Haus: laenger (34% Breite statt 27%) und mit
+  klarer Spitze. Das alte 64x64-Asset wurde in Kodi gestreckt und
+  dadurch verzerrt dargestellt; neues Asset arrow_r_ac_long.png
+  (256x64, korrekte Proportionen, 1080p und 720p).
+
 v1.6.6
 - [fix] Netz: Die Spannungs-/Hz-Zeile (L1/L2/L3 V | Hz) wurde seit
   v1.6.0 fälschlich zu den initial versteckten Controls gezählt und

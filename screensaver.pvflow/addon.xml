@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="screensaver.pvflow" name="PV Energiefluss Bildschirmschoner" version="1.6.6" provider-name="Stefan / Zwicky">
+<addon id="screensaver.pvflow" name="PV Energiefluss Bildschirmschoner" version="1.6.7" provider-name="Stefan / Zwicky">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -11,7 +11,10 @@
     <description lang="en">Shows the PV power flow (PV, battery, house, grid) during the Kodi screensaver. The screensaver always runs standalone: it fetches values directly from Home Assistant via REST (URL/token/interval in this addon's settings). No other addons required. Any remote key ends the screensaver. Note: This addon was created and maintained entirely with AI assistance (OpenClaw agent "Zwicky").</description>
     <disclaimer lang="de">Nur privat. Benoetigt keine anderen Add-ons - Daten kommen direkt von Home Assistant. Vollstaendig KI-generiert (Code, Grafik, Doku).</disclaimer>
     <platform>all</platform>
-    <news>v1.6.6 (10/12/2026)
+    <news>v1.6.7 (10/12/2026)
+		[fix] Pfeil Kostal-Haus (502): laenger und mit klarer Spitze - das alte 64x64-Asset wurde durch Strecken verzerrt; neues Asset arrow_r_ac_long.png (256x64) in korrekten Proportionen.
+	</news>
+	<news>v1.6.6 (10/12/2026)
 		[fix] Netz: Spannungs-/Hz-Zeile (L1/L2/L3) wird seit v1.6.0 falschlich ausgeblendet - jetzt wieder sichtbar.
 		[fix] Kostal-Box und Batterie sind jetzt mittig unter PV Ost/PV West angeordnet; alle zugehoerigen Pfeile (PV->Kostal, Kostal->Haus, Laden/Entladen) wurden mitverschoben.
 	</news>
