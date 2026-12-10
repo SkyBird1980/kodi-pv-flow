@@ -424,14 +424,14 @@
     </control>
     <control type="label" id="453">
       <left>21.875%</left><top>66.5%</top><width>15.625%</width><height>3.0%</height>
-      <label>Laedt</label>
+      <label>Lädt</label>
       <textcolor>FF99D334</textcolor>
       <font>font13</font>
       <align>center</align>
     </control>
     <control type="label" id="454">
       <left>21.875%</left><top>66.5%</top><width>15.625%</width><height>3.0%</height>
-      <label>Entlaedt</label>
+      <label>Entlädt</label>
       <textcolor>FFFA8BA7</textcolor>
       <font>font13</font>
       <align>center</align>

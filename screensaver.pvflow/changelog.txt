@@ -3,6 +3,13 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.7.6
+- [new] Nacht-Screenshot (nacht-1.7.4.png) als zweites
+  screenshot-Asset in addon.xml (Addon-Info, auswaehlbar).
+- [fix] Batterie-Labels mit echten Umlauten: "Laedt" ->
+  "Lädt", "Entlaedt" -> "Entlädt" (1080p+720p). "Hält" war
+  bereits korrekt.
+
 v1.7.5
 - [fix] Screenshot zusaetzlich als <screenshot>-Asset in der
   addon.xml registriert (fanart bleibt Hintergrund). Damit ist
