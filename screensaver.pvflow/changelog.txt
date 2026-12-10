@@ -3,6 +3,13 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.4.16
+- [fix] Die schwarz-gemalte Bahn wirkte weiter grau: Kodi cached
+  Texturen NACH DATEINAMEN und laedt eine ueberschriebene Datei nie
+  neu. Die Bahn wird jetzt bei jeder Neuberechnung unter neuem Namen
+  (sun_chart_<timestamp>.png) geschrieben und das Control zeigt diese
+  Datei - so ist die neue Farbe sofort sichtbar.
+
 v1.4.15
 - [fix] Sonnenbahn-Bogen voll undurchsichtig (Alpha 255): der 1px-
   Strich wirkt nicht mehr halbtransparent/grau.

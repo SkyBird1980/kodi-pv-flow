@@ -208,6 +208,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._stop = threading.Event()
         self._media = media_path()
         self._tex_cache = {}
+        self._chart_file = 'sun_chart.png'
         self._batt_sel = None
         self._banner = None
         self._tick = 0
@@ -569,14 +570,21 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             return
         try:
             import chart
-            ok = chart.build_chart(os.path.join(self._media, 'sun_chart.png'),
+            # Kodi cached Texturen NACH DATEINAMEN: eine ueberschriebene
+            # sun_chart.png wird nie neu geladen. Deshalb schreibt die
+            # Bahn bei jeder Neuberechnung unter einen neuen Namen und
+            # das Control zeigt diese Datei.
+            tag = str(int(time.time()))
+            name = 'sun_chart_%s.png' % tag
+            ok = chart.build_chart(os.path.join(self._media, name),
                                    float(lat), float(lon), today)
             if ok:
-                # Textur neu laden, sonst zeigt Kodi die alte Bahn.
+                self._chart_file = name
+                # Neuen Pfad forcen, damit setImage ausgelöst wird.
                 self._tex_cache.pop(CID_SUN_CHART, None)
-                self._tex(CID_SUN_CHART, 'sun_chart.png')
-                xbmc.log('[pvflow-ss] Sonnenbahn neu berechnet (Tag %d)'
-                         % today, xbmc.LOGINFO)
+                self._tex(CID_SUN_CHART, name)
+                xbmc.log('[pvflow-ss] Sonnenbahn neu berechnet: %s'
+                         % name, xbmc.LOGINFO)
         except Exception as exc:  # noqa: BLE001 - Chart darf Render nicht killen
             xbmc.log('[pvflow-ss] Sonnenbahn-Fehler: %s' % exc,
                      xbmc.LOGWARNING)
