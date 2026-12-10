@@ -44,8 +44,8 @@ GRID_INVERT_DEFAULT = 'true'  # Vorzeichen-Konvention des KSEM-Zaehlers
 # Sonne (Screen-Koordinaten 0..1).
 SUN_SIZE_MIN = 0.15           # am Zenit
 SUN_SIZE_MAX = 0.22           # am Horizont
-SUN_Y_HORIZON = 0.13          # y-Position bei Elevation 0
-SUN_Y_ZENIT = 0.02            # y-Position bei Elevation 90
+SUN_Y_HORIZON = 0.10          # y-Position bei Elevation 0 (horizontnah)
+SUN_Y_ZENIT = 0.015           # y-Position bei Elevation 90 (oben)
 SUN_ELEW_MIN = 0.0            # unterhalb: Sonne versteckt
 
 # --- Control-IDs (DefaultSkin/screensaver.xml) ------------------------

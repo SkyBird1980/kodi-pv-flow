@@ -3,6 +3,11 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.4.12
+- [fix] Sonne hoeher positioniert: Y-Konstanten SUN_Y_HORIZON/SUN_Y_ZENIT
+  von 0.13/0.02 auf 0.10/0.015 gesenkt. Bei Elevation 12.5 Grad steht
+  die Sonne jetzt bei ~8.8% Bildschirmhoehe statt ~11.5% (zu tief).
+
 v1.4.11
 - [fix] Sonne positioniert sich jetzt wirklich nach Sonnenstand:
   Kodi's setPosition() erwartet zwei Pixelkoordinaten (Ganzzahlen),

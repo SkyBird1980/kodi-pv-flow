@@ -13,8 +13,8 @@ Koordinaten wie sun_position() in entrypoint.py:
 import math
 
 W, H = 1920, 1080
-Y_HORIZON = 0.13
-Y_ZENIT = 0.02
+Y_HORIZON = 0.10
+Y_ZENIT = 0.015
 
 
 def sun_xy(elev, azim):

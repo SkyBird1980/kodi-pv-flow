@@ -87,17 +87,17 @@ def test_sun_position():
 
     sun_position liefert bereits zentrierte (x - size/2), geklemmte Werte.
     """
-    # Live-Werte von Stefan (10.12.2026, 11:31): az=169.4, elev=12.5.
+    # Live-Werte von Stefan (10.12.2026, 12:24): az=169.4, elev=12.5.
     # Sued (180) -> Mitte; 169.4 leicht oestlich von Mitte, tief.
     x, y, s = ep.sun_position(elev=12.47, azim=169.39)
     near('x sued-mitte', x, 0.441)   # 79.4/180
-    near('y tief', y, 0.115)         # 0.13 - 0.139*0.11
+    near('y tief', y, 0.088)         # 0.10 - 0.139*0.085
     near('size gross', s, 0.210)
 
     # Sonnenaufgang Ost (90): links, am Horizont, am groessten.
     x, y, s = ep.sun_position(elev=0.5, azim=90.0)
     near('x ost', x, 0.0)
-    near('y horizont', y, 0.129)
+    near('y horizont', y, 0.100)
     near('size ost', s, 0.22)
 
     # Sonnenuntergang West (270): rechts, am Horizont.
@@ -106,7 +106,7 @@ def test_sun_position():
 
     # Zenit (elev 90): ganz oben, am kleinsten.
     x, y, s = ep.sun_position(elev=90.0, azim=180.0)
-    near('y zenit', y, 0.02)
+    near('y zenit', y, 0.015)
     near('size zenit', s, 0.15)
 
     # Winter-Flanke (elev 12, az 130 = SSE): leicht links von Mitte.
@@ -125,15 +125,15 @@ def test_chart_coordinates():
     """Die Bahnkoordinaten folgen derselben Logik wie sun_position()."""
     x, y = ch.sun_xy(elev=12.47, azim=169.39)
     near('chart x sued-mitte', x / ch.W, 0.441)
-    near('chart y tief', y / ch.H, 0.115)
+    near('chart y tief', y / ch.H, 0.088)
 
     # Endpunkte der Uebersicht: Ost links unten, West rechts unten.
     east_x, east_y = ch.arc_point(0.0)
     west_x, west_y = ch.arc_point(1.0)
     near('chart ost', east_x / ch.W, 0.0)
     near('chart west', west_x / ch.W, 1.0)
-    near('chart ost y', east_y / ch.H, 0.13)
-    near('chart west y', west_y / ch.H, 0.13)
+    near('chart ost y', east_y / ch.H, 0.10)
+    near('chart west y', west_y / ch.H, 0.10)
 
 
 def test_entrypoint():
