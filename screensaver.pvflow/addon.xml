@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="screensaver.pvflow" name="PV Energiefluss Bildschirmschoner" version="1.4.10" provider-name="Stefan / Zwicky">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.ui.screensaver" library="entrypoint.py"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="de">PV-Energiefluss als Kodi-Bildschirmschoner - Daten autonom per REST aus Home Assistant</summary>
+    <summary lang="en">PV power flow as a Kodi screensaver - autonomous data via REST from Home Assistant</summary>
+    <description lang="de">Zeigt den PV-Energiefluss (PV, Speicher, Haus, Netz) waehrend des Kodi-Bildschirmschoners. Der Screensaver laeuft immer eigenstaendig: Er holt die Werte direkt per REST aus Home Assistant (Adresse/Token/Intervall in den Einstellungen des Screensavers). Andere Add-ons sind nicht noetig. Bei jeder Fernbedienungstaste endet der Bildschirmschoner. Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt und gepflegt (OpenClaw-Agent "Zwicky").</description>
+    <description lang="en">Shows the PV power flow (PV, battery, house, grid) during the Kodi screensaver. The screensaver always runs standalone: it fetches values directly from Home Assistant via REST (URL/token/interval in this addon's settings). No other addons required. Any remote key ends the screensaver. Note: This addon was created and maintained entirely with AI assistance (OpenClaw agent "Zwicky").</description>
+    <disclaimer lang="de">Nur privat. Benoetigt keine anderen Add-ons - Daten kommen direkt von Home Assistant. Vollstaendig KI-generiert (Code, Grafik, Doku).</disclaimer>
+    <platform>all</platform>
+    <news>v1.4.10 (10/12/2026)
+		[neu] Sonnenlauf-Vorhersage: gestrichelte graue Chart-Linie (sun_chart.png) als Bahnuebersicht Ost-Sued-West, bei Tag sichtbar. Eigene, getestete Positionslogik (sun_position).
+	</news>
+	<news>v1.4.9 (10/12/2026)
+		[fix] Sonne folgt jetzt wirklich dem Sonnenlauf: Die Azimut-Konvention war falsch (0=Sued statt 0=Nord), dadurch landete die Sonne fast immer an derselben Stelle. Neue Rechnung wie in der HA-Karte: Ost=links, Sued=Mitte, West=rechts; Elevation bestimmt Hoehe. Sonnenstands-Logik ist jetzt eine eigene, getestete Funktion (sun_position).
+	</news>
+	<news>v1.4.8 (10/12/2026)
+		[doku] changelog.txt vollstaendig nachgepflegt; KI-Herkunft in Beschreibung/Disclaimer ergaenzt. Refactor: pvcommon in Logik/Kodi-Wrapper getrennt, entrypoint aufgeraeumt, Logik ohne Kodi testbar - ohne Funktionsaenderung.
+	</news>
+	<news>v1.4.7 (10/12/2026)
+		[fix] Daten wieder da: _mode fehlte in __init__, daher starb onInit vor dem Ausblenden der Controls und dem Thread-Start (alle XML-Defaults sichtbar, keine Daten). Versions-Text ist jetzt fehlertolerant.
+	</news>
+	<news>v1.4.6 (10/12/2026)
+		[neu] Versionsanzeige oben rechts (z. B. "v1.4.6") - frueher war dort der Autonom-Text.
+	</news>
+	<news>v1.4.5 (10/12/2026)
+		[change] Sonne noch einmal groesser (15-22 % der Bildschirmbreite).
+	</news>
+	<news>v1.4.4 (10/12/2026)
+		[fix] Textur-Cache beim Start leeren (ClearTextureCache), damit die neue Sonne mit Gesicht nach dem Update nicht durch den Kodi-Texture-Cache ueberstrahlt wird. [change] Sonne groesser (7,5-11 % der Bildschirmbreite).
+	</news>
+	<news>v1.4.3 (10/12/2026)
+		[fix] Typo bei "Verbrauch (geglattaetet)" korrigiert.
+	</news>
+	<news>v1.4.2 (10/12/2026)
+		[neu] Die Sonne hat jetzt ein freundliches Gesicht: Augen mit Lichtpunkt, rote Wangen und ein Laecheln - passend zum Mond.
+	</news>
+	<news>v1.4.1 (10/12/2026)
+		[fix] Daten-Anzeige wiederhergestellt: die Sonne-Positionierung kann den Render nicht mehr mitreissen (fehlertolerant, Werte geklemmt). [fix] Autonom-Text ueber dem Display entfernt. [neu] Freundlichere Sonne: warmer Verlauf, weicher Glow, runde Strahlen.
+	</news>
+	<news>v1.4.0 (10/12/2026)
+		[neu] Laufende Sonne: positioniert sich nach Sonnenstand (Azimut/Elevation aus sun.sun), waechst am Horizont und schrumpft zum Zenit; bei Nacht versteckt.
+	</news>
+	<news>v1.3.3 (10/12/2026)
+		[fix] Die Uhrzeit aktualisiert sich jetzt zuverlaessig jeden Sekundentick, unabhaengig von HA-Daten oder Fehlerzustaenden (vorher haengte sie am Render-Pfad und blieb bei fehlenden Daten stehen).
+	</news>
+	<news>v1.3.2 (10/12/2026)
+		[fix] Der Screensaver beendet sich jetzt bei Tastendruck oder Mausbewegung: ExitMonitor (onScreensaverDeactivated) schliesst das Fenster, damit doModal() zurueckgibt.
+	</news>
+	<news>v1.3.1 (10/12/2026)
+		[fix] Datenabruf: Render-Pfad akzeptiert Payload- und Roh-Form; Fehler werden jetzt zusaetzlich ins Kodi-Log geschrieben. Batterie-Label korrigiert.
+	</news>
+	<news>v1.3.0 (10/12/2026)
+		[change] Laeuft jetzt IMMER autonom mit eigenen Settings (ha_url/ha_token/interval). Der Daten-Fallback auf script.pvflow wurde komplett entfernt - beide Addons koennen unabhaengig installiert bleiben.
+	</news>
+	<news>v1.2.1 (10/12/2026)
+		[fix] Modus-Erkennung: prueft zusaetzlich auf addon.xml im script.pvflow-Verzeichnis (Kodi loescht addon_data und Addon-Ordner nicht sofort beim Deinstallieren).
+	</news>
+	<news>v1.2.0 (10/12/2026)
+		[new] Autonomer Modus: ohne script.pvflow direkt per REST aus Home Assistant (eigene Einstellungen fuer Adresse/Token/Intervall).
+		[new] Modus-Anzeige oben links zeigt die aktive Datenquelle.
+	</news>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>

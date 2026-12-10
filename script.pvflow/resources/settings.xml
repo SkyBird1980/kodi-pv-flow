@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings>
+  <category label="Home Assistant">
+    <setting id="ha_url" type="text" label="HA-Adresse (z. B. http://192.168.1.50:8123)" default=""/>
+    <setting id="ha_token" type="text" option="hidden" label="Long-Lived Access Token" default=""/>
+    <setting id="interval" type="slider" label="Abfrageintervall (Sekunden)" range="2,1,120" option="int" default="5"/>
+    <setting id="grid_invert" type="bool" label="Vorzeichen des Netzwerts umkehren" default="false"/>
+  </category>
+</settings>

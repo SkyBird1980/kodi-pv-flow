@@ -1,0 +1,104 @@
+PV Energiefluss Bildschirmschoner (screensaver.pvflow)
+
+Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
+und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
+
+v1.4.10
+- [neu] Sonnenlauf-Vorhersage: gestrichelte graue Chart-Linie
+  (sun_chart.png) als Uebersicht der Sonnenbahn Ost-Sued-West,
+  bei Tag sichtbar, unabhaengig von der aktuellen Sonne-Position.
+- [fix] Azimut-Konvention korrigiert (0=Nord), Sonne folgt jetzt
+  wirklich dem Lauf; Positionslogik als eigene, getestete Funktion
+  sun_position() extrahiert.
+
+v1.4.9
+- [fix] Sonne folgt jetzt wirklich dem Sonnenlauf: Die Azimut-
+  Konvention war falsch (0=Sued statt 0=Nord), dadurch landete die
+  Sonne fast immer an derselben Stelle. Neue Rechnung wie in der
+  HA-Karte: Ost=links, Sued=Mitte, West=rechts; Elevation bestimmt
+  Hoehe. Sonnenstands-Logik als eigene, getestete Funktion
+  (sun_position).
+
+v1.4.8
+- [doku] changelog.txt vollstaendig nachgepflegt (1.3.1-1.4.7 fehlten);
+  KI-Herkunft in addon.xml (Beschreibung/Disclaimer) ergaenzt.
+- Refactor (ohne Funktionsaenderung): pvcommon in reine Logik- und
+  Kodi-Wrapper-Teil getrennt; entrypoint.py aufgeraeumt (onInit
+  fehlertolerant strukturiert, Interval-Logik extrahiert, Sonnen-
+  Konstanten benannt, Doku-Fenstername korrigiert). Reine Logik ist
+  jetzt ohne Kodi testbar (temp/test_screensaver_refactor.py).
+
+v1.4.7
+- [fix] Daten wieder da: _mode fehlte in __init__, daher starb onInit
+  vor dem Ausblenden der Controls und dem Thread-Start (alle XML-
+  Defaults sichtbar, keine Daten). Versions-Text ist fehlertolerant.
+
+v1.4.6
+- [neu] Versionsanzeige oben rechts (z. B. "v1.4.7") - frueher war
+  dort der Autonom-Text.
+
+v1.4.5
+- [change] Sonne noch einmal groesser (15-22 % der Bildschirmbreite).
+
+v1.4.4
+- [fix] Textur-Cache beim Start leeren (ClearTextureCache), damit die
+  neue Sonne mit Gesicht nach dem Update nicht durch den Kodi-
+  Texture-Cache ueberstrahlt wird.
+- [change] Sonne groesser (7,5-11 % der Bildschirmbreite).
+
+v1.4.3
+- [fix] Typo bei "Verbrauch (geglattaetet)" korrigiert.
+
+v1.4.2
+- [neu] Die Sonne hat jetzt ein freundliches Gesicht: Augen mit
+  Lichtpunkt, rote Wangen und ein Laecheln - passend zum Mond.
+
+v1.4.1
+- [fix] Daten-Anzeige wiederhergestellt: die Sonne-Positionierung kann
+  den Render nicht mehr mitreissen (fehlertolerant, Werte geklemmt).
+- [fix] Autonom-Text ueber dem Display entfernt.
+- [neu] Freundlichere Sonne: warmer Verlauf, weicher Glow, runde Strahlen.
+
+v1.4.0
+- [neu] Laufende Sonne: positioniert sich nach Sonnenstand (Azimut/
+  Elevation aus sun.sun), waechst am Horizont und schrumpft zum Zenit;
+  bei Nacht versteckt.
+
+v1.3.3
+- [fix] Die Uhrzeit aktualisiert sich jetzt zuverlaessig jeden
+  Sekundentick, unabhaengig von HA-Daten oder Fehlerzustaenden.
+
+v1.3.2
+- [fix] Der Screensaver beendet sich bei Tastendruck oder
+  Mausbewegung: ExitMonitor (onScreensaverDeactivated) schliesst das
+  Fenster, damit doModal() zurueckgibt.
+
+v1.3.1
+- [fix] Datenabruf: Render-Pfad akzeptiert Payload- und Roh-Form;
+  Fehler zusaetzlich ins Kodi-Log geschrieben. Batterie-Label korrigiert.
+
+v1.3.0
+- [change] Laeuft jetzt IMMER autonom mit eigenen Settings
+  (ha_url/ha_token/interval). Der Daten-Fallback auf script.pvflow
+  wurde komplett entfernt - beide Addons koennen unabhaengig
+  installiert bleiben.
+
+v1.2.1
+- [fix] Modus-Erkennung: prueft zusaetzlich auf addon.xml im
+  script.pvflow-Verzeichnis.
+
+v1.2.0
+- [neu] Autonomer Modus: ohne script.pvflow direkt per REST aus Home
+  Assistant (eigene Einstellungen fuer Adresse/Token/Intervall).
+- [neu] Modus-Anzeige oben links zeigt die aktive Datenquelle.
+
+v1.1.0
+- [neu] Tag-/Nacht-Banner (Himmel) wie im Overlay-Addon zurueck-
+  gebracht; Umschaltung ueber den Sonnenstand (Fallback: Tageszeit
+  21-07 Uhr = Nacht).
+
+v1.0.0
+- Erstes Release: PV-Energiefluss (PV Ost/West, Front PV, Kostal,
+  Haus, Speicher, Netz) als Kodi-Bildschirmschoner.
+- Datenquelle: State-Datei des Add-ons script.pvflow.
+- Pfeile und Batteriefuellstand animieren im 1-s-Takt wie im Overlay.

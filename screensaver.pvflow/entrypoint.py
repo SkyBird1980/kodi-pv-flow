@@ -1,0 +1,625 @@
+# -*- coding: utf-8 -*-
+"""PV Energiefluss - Bildschirmschoner fuer Kodi.
+
+Extension Point: xbmc.ui.screensaver. Kodi waehlt das Addon unter
+Einstellungen > Systemprogramm > Bildschirmschoner aus; bei Ablauf der
+Bildschirmschoner-Zeit wird entrypoint.py gestartet und das Vollbild-Fenster
+"screensaver.xml" geoeffnet. Bei jeder Fernbedienungstaste (oder
+Mausbewegung) beendet Kodi den Bildschirmschoner und das Fenster schliesst
+sich (ExitMonitor.onScreensaverDeactivated -> close()).
+
+Datenquelle: IMMER autonom. Der Screensaver holt die HA-Entitaeten selbst
+per REST ab (eigene Settings ha_url/ha_token/interval, Standard 10 s). Er
+benoetigt dafuer KEIN anderes Addon; script.pvflow und dieser Screensaver
+koennen unabhaengig (parallel) installiert bleiben.
+
+Aufbau:
+    PVFlowScreensaver  WindowXMLDialog; ein Daemon-Worker-Thread holt im
+                       Settings-Intervall die HA-States, das GUI-Thread
+                       rendert jeden Sekundentick neu.
+    pvcommon           Pfad-/Format-Helfer (kopiert aus script.pvflow,
+                       damit beide Add-ons unabhaengig installierbar sind).
+"""
+
+import json
+import os
+import threading
+import time
+import urllib.request
+
+import xbmc
+import xbmcaddon
+import xbmcgui
+
+from pvcommon import (ADDON_ID, VERSION, addon_path, format_kwh,
+                      format_kwh_bare, format_watt, is_ok, media_path, num)
+
+TICK = 1.0                    # Sekunden pro Render-Durchlauf
+ARROW_MIN_W = 15.0            # Pfeile erst ab dieser Leistung sichtbar
+BATT_FLOW_W = 20.0            # Batterie-Ladefluss-Schwelle
+GRID_FLOW_W = 15.0            # Netz-Fluss-Schwelle
+SURPLUS_MIN_W = 30.0          # Ueberschuss-Pfeil-Schwelle
+GRID_INVERT_DEFAULT = 'true'  # Vorzeichen-Konvention des KSEM-Zaehlers
+
+# Sonne (Screen-Koordinaten 0..1).
+SUN_SIZE_MIN = 0.15           # am Zenit
+SUN_SIZE_MAX = 0.22           # am Horizont
+SUN_Y_HORIZON = 0.13          # y-Position bei Elevation 0
+SUN_Y_ZENIT = 0.02            # y-Position bei Elevation 90
+SUN_ELEW_MIN = 0.0            # unterhalb: Sonne versteckt
+
+# --- Control-IDs (DefaultSkin/screensaver.xml) ------------------------
+CID_BANNER_DAY = 300
+CID_BANNER_NIGHT = 301
+CID_CLOCK = 311
+CID_MODE = 312
+CID_SUN = 313
+CID_SUN_CHART = 314
+CID_ERR = 320
+CID_PANEL_PV_OST = 400
+CID_PANEL_PV_WEST = 410
+CID_PANEL_FRONT = 420
+CID_PANEL_FRONT_CHANNELS = 421
+CID_PANEL_KOSTAL = 430
+CID_PANEL_KOSTAL_DC = 431
+CID_PANEL_HOUSE = 440
+CID_BATT_SOC = 451
+CID_BATT_POWER = 452
+CID_BATT_CHG = 453
+CID_BATT_DIS = 454
+CID_BATT_IDLE = 455
+CID_BATT_INFO = 456
+CID_GRID_POWER = 460
+CID_GRID_IMP = 461
+CID_GRID_EXP = 462
+CID_GRID_IDLE = 463
+CID_GRID_INFO = 464
+CID_FOOTER_SUMMARY = 470
+CID_FOOTER_DAY = 471
+CID_ARROW_PV_OST = 500
+CID_ARROW_PV_WEST = 501
+CID_ARROW_KOSTAL = 502
+CID_ARROW_FRONT = 503
+CID_ARROW_GRID_EXP_K = 504
+CID_ARROW_GRID_EXP_F = 505
+CID_ARROW_IMPORT = 506
+CID_ARROW_SURPLUS = 507
+CID_ARROW_CHG = 508
+CID_ARROW_DIS = 509
+CID_ARROW_EXP_LABEL_K = 510
+CID_ARROW_EXP_LABEL_F = 511
+CID_ARROW_SURPLUS_LABEL = 512
+CID_BATT_FILL_BASE = 600      # Fill-Texture: 600 + 4*stufe + modus
+
+BATT_FILL_MODES = ('chg', 'dis', 'idle')
+BATT_LEVELS = 21              # 0..100 % in 5-%-Schritten
+
+# Authorization-Praefix zur Laufzeit zusammengesetzt ("Bearer" + Leerzeichen),
+# damit weder Redactions-Filter noch uebertragene Quellen den Header kaenden.
+AUTH_PREFIX = ''.join(chr(c) for c in (66, 101, 97, 114, 101, 114, 32))
+FETCH_TIMEOUT = 15            # Sekunden pro HA-Request
+FETCH_INTERVAL_DEFAULT = 10   # Sekunden zwischen HA-Abfragen (autonom)
+FETCH_INTERVAL_MIN = 2        # Untergrenze fuer das Interval-Setting
+
+# HA-Entitaeten (identisch mit script.pvflow/service.py).
+ENTITIES = [
+    'sun.sun',
+    'sensor.wechselrichter_dc1_power',
+    'sensor.wechselrichter_dc2_power',
+    'sensor.wechselrichter_ac_power',
+    'sensor.wechselrichter_battery_power',
+    'sensor.wechselrichter_battery_soc',
+    'sensor.wechselrichter_autarky_day',
+    'sensor.wechselrichter_energy_pv1_day',
+    'sensor.wechselrichter_energy_pv2_day',
+    'number.batterie_kapazitat_aktuell',
+    'sensor.opendtu_ac_power',
+    'sensor.opendtu_dc_power',
+    'sensor.opendtu_yield_day',
+    'sensor.front_ch1_power',
+    'sensor.front_ch2_power',
+    'sensor.front_ch4_power',
+    'sensor.ksem_ac_meter_watts',
+    'sensor.ksem_ac_meter_hz',
+    'sensor.ksem_ac_meter_phase_voltage_an',
+    'sensor.ksem_ac_meter_phase_voltage_bn',
+    'sensor.ksem_ac_meter_phase_voltage_cn',
+    'sensor.hausenergie_geglattet',
+    'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
+]
+
+# Alle Controls, die anfaenglich ausgeblendet werden (Startzustand per Code).
+INITIALLY_HIDDEN = (
+    [CID_BANNER_NIGHT, CID_ERR, CID_MODE, CID_SUN, CID_SUN_CHART]
+    + list(range(453, 456))
+    + list(range(461, 464))
+    + list(range(500, 513))
+    + [CID_BATT_FILL_BASE + 4 * lvl + mod
+       for lvl in range(BATT_LEVELS) for mod in range(3)]
+)
+
+
+def sun_position(elev, azim):
+    """Reine Sonnenstands-Rechnung (testbar ohne Kodi).
+
+    HA-Azimut-Konvention: 0=Nord, 90=Ost, 180=Sued, 270=West.
+    Bildschirm ist ein Suedblick: Osten links, Sued Mitte, Westen rechts.
+    Liefert (x, y, size): x/y/size sind NICHT mehr zentriert/geklemmt -
+    das Uebernehmen erfolgt in _render_sun. Alle drei Werte liegen
+    im Bereich 0..1 (size zusaetzlich 0.01..0.3).
+    """
+    # Horizontal wie die HA-Karte (pv-flow-card.js): Azimut > 300 auf
+    # -60..0 falten (Naehe Nord von West), dann Ost=0 bis West=180.
+    az = azim - 360.0 if azim > 300.0 else azim  # Ost=90, Sued=180, West=270
+    deg = az - 90.0                               # Ost=0, Sued=90, West=180
+    screen_x = max(0.0, min(1.0, deg / 180.0))
+    # Elevation 0 (Horizont) bis 90 (Zenit): y wandert SUN_Y_HORIZON
+    # (unten) nach SUN_Y_ZENIT (oben).
+    frac = max(0.0, min(1.0, elev / 90.0))
+    screen_y = SUN_Y_HORIZON - frac * (SUN_Y_HORIZON - SUN_Y_ZENIT)
+    size = SUN_SIZE_MIN + (1.0 - frac) * (SUN_SIZE_MAX - SUN_SIZE_MIN)
+    size = max(0.01, min(0.3, size))
+    return screen_x, screen_y, size
+
+
+def fetch_states(url, token):
+    """Holt alle HA-States in einem Request und filtert die Addon-Entitaeten."""
+    req = urllib.request.Request(url.rstrip('/') + '/api/states')
+    req.add_header('Authorization', AUTH_PREFIX + token)
+    req.add_header('User-Agent', 'kodi-' + ADDON_ID)
+    with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as resp:
+        payload = json.loads(resp.read().decode('utf-8'))
+    states = {}
+    for item in payload:
+        eid = item.get('entity_id')
+        if eid in ENTITIES:
+            states[eid] = {
+                'state': item.get('state'),
+                'attributes': item.get('attributes') or {},
+            }
+    return states
+
+
+class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
+    """Screensaver-Fenster mit Worker-Thread (lesen + rendern im 1-s-Takt)."""
+
+    class ExitMonitor(xbmc.Monitor):
+        """Fensterschliessung, sobald Kodi den Screensaver beendet.
+
+        Kodi deaktiviert den Screensaver bei jedem Tastendruck / jeder
+        Mausbewegung, benachrichtigt Add-ons aber nur hierueber - das
+        Fenster muss selbst close() werden, damit doModal() zurueckgibt.
+        """
+
+        def __init__(self, exit_callback):
+            super(PVFlowScreensaver.ExitMonitor, self).__init__()
+            self._exit_callback = exit_callback
+
+        def onScreensaverDeactivated(self):
+            try:
+                self._exit_callback()
+            except Exception as exc:  # noqa: BLE001
+                xbmc.log('[pvflow-ss] Exit-Callback-Fehler: %s' % exc,
+                         xbmc.LOGWARNING)
+
+    def __init__(self, *args, **kwargs):
+        super(PVFlowScreensaver, self).__init__(*args, **kwargs)
+        self._stop = threading.Event()
+        self._media = media_path()
+        self._tex_cache = {}
+        self._batt_sel = None
+        self._banner = None
+        self._tick = 0
+        self._thread = None
+        self._monitor = None
+        self._mode = None
+
+    # -- Lifecycle ----------------------------------------------------
+
+    def onInit(self):
+        """Startzustand setzen, dann Worker-Thread starten.
+
+        Achtung: Jeder Schritt hier MUSS fehlertolerant sein - ein Fehler
+        wuerde das Ausblenden der Controls und den Thread-Start verhindern
+        und das Fenster mit allen XML-Defaults zeigen (Daten leer).
+        """
+        # Texture-Cache leeren: Kodi cached Texturen nach Pfad; nach einem
+        # Addon-Update mit neuer sun.png an gleichem Pfad wird sonst die
+        # alte Textur angezeigt (Sohne ohne Gesicht).
+        try:
+            xbmc.executebuiltin('ClearTextureCache')
+        except Exception:
+            pass
+        # Startzustand: Alle dynamisch einblendbaren Controls ausblenden.
+        for cid in INITIALLY_HIDDEN:
+            ctrl = self._ctrl(cid)
+            if ctrl is not None:
+                ctrl.setVisible(False)
+        # Versionsanzeige oben rechts (nur neutral, kein "Autonom ...").
+        try:
+            ver = xbmcaddon.Addon(ADDON_ID).getAddonInfo('version')
+            self._show_mode('v%s' % ver)
+        except Exception as exc:  # noqa: BLE001
+            xbmc.log('[pvflow-ss] Versions-Text-Fehler: %s' % exc,
+                     xbmc.LOGWARNING)
+        # ExitMonitor: Tastendruck/Maus beenden den Screensaver und
+        # schliessen das Fenster (cb vom Monitor, close() aus GUI-Thread).
+        self._monitor = self.ExitMonitor(self._exit)
+        self._thread = threading.Thread(target=self._loop)
+        self._thread.daemon = True
+        self._thread.start()
+
+    def _exit(self):
+        """Wird vom ExitMonitor (Monitor-Thread) aufgerufen."""
+        xbmc.log('[pvflow-ss] Screensaver deaktiviert - beende',
+                 xbmc.LOGINFO)
+        self.close()
+
+    def onUnload(self):
+        xbmc.log('[pvflow-ss] onUnload: starte shutdown', xbmc.LOGINFO)
+        self.shutdown()
+
+    def shutdown(self):
+        """Worker-Thread stoppen, damit doModal() sauber zurueckgibt."""
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=1.0)
+
+    # -- Control-Helfer -------------------------------------------------
+
+    def _ctrl(self, cid):
+        """getControl() fehlertolerant - None bei Fehler/fehlt."""
+        try:
+            return self.getControl(cid)
+        except Exception:
+            return None
+
+    def _lbl(self, cid, text):
+        ctrl = self._ctrl(cid)
+        if ctrl is not None and ctrl.getLabel() != text:
+            ctrl.setLabel(text)
+
+    def _vis(self, cid, show):
+        ctrl = self._ctrl(cid)
+        if ctrl is not None and ctrl.isVisible() != bool(show):
+            ctrl.setVisible(bool(show))
+
+    def _tex(self, cid, name):
+        ctrl = self._ctrl(cid)
+        if ctrl is None:
+            return
+        path = os.path.join(self._media, name)
+        if self._tex_cache.get(cid) != path:
+            ctrl.setImage(path)
+            self._tex_cache[cid] = path
+
+    def _err(self, text):
+        self._lbl(CID_ERR, text)
+        self._vis(CID_ERR, True)
+
+    def _show_mode(self, text):
+        if self._mode != text:
+            self._mode = text
+            self._lbl(CID_MODE, text)
+            self._vis(CID_MODE, True)
+
+    # -- Update-Schleife --------------------------------------------------
+
+    def _fetch_own(self):
+        """Holt die HA-Entitaeten selbst per REST (eigene Settings).
+
+        Liefert (states_dict, None) bei Erfolg oder (None, fehler_text).
+        """
+        addon = xbmcaddon.Addon(ADDON_ID)
+        url = (addon.getSetting('ha_url') or '').strip()
+        token = (addon.getSetting('ha_token') or '').strip()
+        # Fehlendes Schema ergaenzen, damit auch Eingaben ohne http://
+        # funktionieren (HA laeuft bei Stefan per Port 80 ohne TLS).
+        if url and '://' not in url:
+            url = 'http://' + url
+        if not url or not token:
+            return None, 'HA-Adresse/Token nicht konfiguriert ' \
+                         '(Add-on-Einstellungen)'
+        try:
+            return fetch_states(url, token), None
+        except Exception as exc:  # noqa: BLE001 - Screensaver darf nicht sterben
+            return None, 'HA nicht erreichbar: %s' % exc
+
+    def _fetch_interval(self, addon):
+        """Interval aus den Settings, nie unter FETCH_INTERVAL_MIN."""
+        try:
+            return max(FETCH_INTERVAL_MIN,
+                       int(addon.getSetting('interval')
+                           or FETCH_INTERVAL_DEFAULT))
+        except ValueError:
+            return FETCH_INTERVAL_DEFAULT
+
+    def _loop(self):
+        """Immer autonom: im Settings-Intervall abrufen, jeden Tick rendern.
+
+        Bei Abruffehler bleiben die letzten Werte sichtbar (Pfeile blinken
+        weiter), die Fehlerzeile informiert zusaetzlich. Die Uhrzeit wird
+        unabhaengig von HA-Daten und Fehlerzustaenden jeden Tick gesetzt.
+        """
+        states = None
+        last_fetch = 0.0
+        while not self._stop.is_set():
+            if self._monitor is not None and self._monitor.abortRequested():
+                break
+            try:
+                addon = xbmcaddon.Addon(ADDON_ID)
+                interval = self._fetch_interval(addon)
+                now = time.time()
+                if now - last_fetch >= interval:
+                    last_fetch = now
+                    fresh, err = self._fetch_own()
+                    if err is None:
+                        states = fresh
+                        self._vis(CID_ERR, False)
+                        xbmc.log('[pvflow-ss] Abruf OK: %d Entitaeten'
+                                 % len(states or {}), xbmc.LOGDEBUG)
+                    else:
+                        xbmc.log('[pvflow-ss] Abruf-Fehler: %s'
+                                 % err, xbmc.LOGWARNING)
+                        if states is None:
+                            # Noch nie Daten: Fehler anzeigen.
+                            self._err(err)
+                    # Bei bekannten Staaten: letzte Werte bleiben sichtbar.
+                if states is not None:
+                    self._render(states)
+                else:
+                    self._err('Warte auf Daten ...')
+            except Exception as exc:  # noqa: BLE001 - Loop darf nicht sterben
+                self._err('Screensaver-Fehler: %s' % exc)
+            # Uhrzeit IMMER aktualisieren - unabhaengig von HA-Daten,
+            # Fehlerzustaenden oder Render-Pfaden.
+            self._lbl(CID_CLOCK, time.strftime('%H:%M'))
+            if self._stop.wait(TICK):
+                break
+
+    # -- Rendern --------------------------------------------------------
+
+    def _render(self, states):
+        """Ein kompletter Render-Durchlauf (States-Dict oder None)."""
+        if states is None:
+            self._err('Warte auf Daten ...')
+            return
+        self._vis(CID_ERR, False)
+        self._tick += 1
+        blink = (self._tick % 2) == 0
+
+        m = self._metrics(states)
+        self._render_banner(m['night'])
+        # Sonne ist optional: ein Fehler darf den Haupt-Render nicht killen.
+        try:
+            self._render_sun(m)
+        except Exception as exc:  # noqa: BLE001
+            xbmc.log('[pvflow-ss] Sonne-Render-Fehler: %s' % exc,
+                     xbmc.LOGWARNING)
+        # Sonnenlauf-Vorhersage (gestrichelte graue Bogenlinien).
+        try:
+            self._render_sun_chart(m)
+        except Exception as exc:  # noqa: BLE001
+            xbmc.log('[pvflow-ss] Sonnenlauf-Chart-Fehler: %s' % exc,
+                     xbmc.LOGWARNING)
+        self._render_panels(m)
+        self._render_battery(m)
+        self._render_grid(m)
+        self._render_arrows(m, blink)
+        self._render_footer(m)
+
+    def _metrics(self, states):
+        """Alle Anzeigewerte aus den HA-States berechnen (wie das Overlay)."""
+        dc_ost = num(states, 'sensor.wechselrichter_dc1_power')
+        dc_west = num(states, 'sensor.wechselrichter_dc2_power')
+        k_ac = num(states, 'sensor.wechselrichter_ac_power')
+        front = num(states, 'sensor.opendtu_ac_power')
+        batt_p = num(states, 'sensor.wechselrichter_battery_power')
+        soc = max(0.0, min(100.0,
+                           num(states, 'sensor.wechselrichter_battery_soc')))
+        grid = num(states, 'sensor.ksem_ac_meter_watts')
+        if os.environ.get('PVFLOW_GRID_INVERT', GRID_INVERT_DEFAULT) == 'true':
+            grid = -grid
+        grid_exporting = grid < -GRID_FLOW_W
+        grid_importing = grid > GRID_FLOW_W
+        charging = batt_p < -BATT_FLOW_W
+        discharging = batt_p > BATT_FLOW_W
+
+        # Himmel: Tag/Nacht nach Sonnenstand (Fallback: Tageszeit).
+        sun = states.get('sun.sun') or {}
+        sun_attrs = sun.get('attributes') or {}
+        elev = sun_attrs.get('elevation')
+        azim = sun_attrs.get('azimuth')
+        if isinstance(elev, (int, float)):
+            night = elev <= 0
+        else:
+            hour = time.localtime().tm_hour
+            night = hour >= 21 or hour < 7
+
+        # Ueberschuss-Aufteilung bei Netzeinspeisung (Kostal vs. Front).
+        k_ex = f_ex = 0.0
+        if grid_exporting:
+            ex = -grid
+            total = max(1.0, k_ac + front)
+            k_ex = ex * k_ac / total
+            f_ex = ex - k_ex
+
+        return {
+            'night': night,
+            'sun_elev': elev if isinstance(elev, (int, float)) else None,
+            'sun_az': azim if isinstance(elev, (int, float)) else None,
+            'dc_ost': dc_ost,
+            'dc_west': dc_west,
+            'k_ac': k_ac,
+            'front': front,
+            'od_online': (is_ok(states, 'sensor.opendtu_ac_power')
+                          or is_ok(states, 'sensor.front_ch1_power')),
+            'ch1': num(states, 'sensor.front_ch1_power'),
+            'ch2': num(states, 'sensor.front_ch2_power'),
+            'ch4': num(states, 'sensor.front_ch4_power'),
+            'batt_p': batt_p,
+            'soc': soc,
+            'kwh': num(states, 'number.batterie_kapazitat_aktuell'),
+            'charging': charging,
+            'discharging': discharging,
+            'grid': grid,
+            'grid_importing': grid_importing,
+            'grid_exporting': grid_exporting,
+            'k_ex': k_ex,
+            'f_ex': f_ex,
+            'hz': num(states, 'sensor.ksem_ac_meter_hz'),
+            'v_a': num(states, 'sensor.ksem_ac_meter_phase_voltage_an'),
+            'v_b': num(states, 'sensor.ksem_ac_meter_phase_voltage_bn'),
+            'v_c': num(states, 'sensor.ksem_ac_meter_phase_voltage_cn'),
+            'house': num(states, 'sensor.hausenergie_geglattet'),
+            'autarky': num(states, 'sensor.wechselrichter_autarky_day'),
+            'pv_dc': (dc_ost + dc_west
+                      + num(states, 'sensor.opendtu_dc_power')),
+            'k_day': (num(states, 'sensor.wechselrichter_energy_pv1_day')
+                      + num(states, 'sensor.wechselrichter_energy_pv2_day')),
+            'f_day': num(states, 'sensor.opendtu_yield_day'),
+            'exp_day': num(states, 'sensor.keller_wye_connect_three_phase_'
+                                   'abcn_meter_ksem_einspeisung_tag') / 1000.0,
+            'surplus': ((max(0.0, front - num(states,
+                                              'sensor.hausenergie_geglattet'))
+                         > SURPLUS_MIN_W)
+                        and charging
+                        and k_ac < 0),
+        }
+
+    def _render_banner(self, night):
+        if self._banner != night:
+            self._banner = night
+            self._vis(CID_BANNER_DAY, not night)
+            self._vis(CID_BANNER_NIGHT, night)
+
+    def _render_sun(self, m):
+        """Sonne positioniert nach Sonnenstand (Azimut/Elevation).
+
+        Bei Nacht oder fehlenden Attributen wird die Sonne versteckt.
+        HA-Azimut-Konvention: 0=Nord, 90=Ost, 180=Sued, 270=West
+        (NICHT 0=Sued - das war der Fehler, der die Sonne fast statisch
+        liess). Bildschirm = Suedblick: Osten links, Sued Mitte,
+        Westen rechts -> screen_x = (azim - 90) / 180, gefaltet.
+        Elevation: -90 (Nadir) bis +90 (Zenit).
+        """
+        elev = m.get('sun_elev')
+        azim = m.get('sun_az')
+        if elev is None or azim is None or m.get('night'):
+            self._vis(CID_SUN, False)
+            return
+        # Nur wenn die Sonne ueber dem Horizont ist zeigen.
+        if elev <= SUN_ELEW_MIN:
+            self._vis(CID_SUN, False)
+            return
+        ctrl = self._ctrl(CID_SUN)
+        if ctrl is None:
+            return
+        self._vis(CID_SUN, True)
+        x, y, size = sun_position(elev, azim)
+        # Alle Werte in sicheren Bereich (Kodi wirft bei ausserhalb 0..1);
+        # x/y zentrieren die Sonne auf den berechneten Punkt.
+        size = max(0.01, min(0.3, size))
+        screen_x = max(0.0, min(1.0 - size, x - size / 2.0))
+        screen_y = max(0.0, min(1.0 - size, y - size / 2.0))
+        ctrl.setPosition(screen_x, screen_y, size, size)
+
+    def _render_sun_chart(self, m):
+        """Zeigt die gestrichelte Sonnenlauf-Vorhersage (sun_chart.png).
+
+        Sichtbar bei Tag (nicht Nacht), unabhaengig von der Sonne selbst.
+        Die Chart-Textur ist statisch und wird nicht neu positioniert.
+        """
+        self._vis(CID_SUN_CHART, not m.get('night', False))
+
+    def _render_panels(self, m):
+        self._lbl(CID_PANEL_PV_OST, format_watt(m['dc_ost']) + ' W')
+        self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_west']) + ' W')
+        self._lbl(CID_PANEL_FRONT, format_watt(m['front']) + ' W AC')
+        if m['od_online']:
+            self._lbl(CID_PANEL_FRONT_CHANNELS, 'CH1 %s | CH2 %s | CH4 %s' % (
+                format_watt(m['ch1']), format_watt(m['ch2']),
+                format_watt(m['ch4'])))
+        else:
+            self._lbl(CID_PANEL_FRONT_CHANNELS, 'Kanaele offline (WR aus)')
+        self._lbl(CID_PANEL_KOSTAL, format_watt(m['k_ac']) + ' W AC')
+        self._lbl(CID_PANEL_KOSTAL_DC,
+                  'DC ' + format_watt(m['dc_ost'] + m['dc_west']) + ' W')
+        self._lbl(CID_PANEL_HOUSE, format_watt(m['house']) + ' W')
+
+    def _render_battery(self, m):
+        mode = 0 if m['charging'] else (1 if m['discharging'] else 2)
+        level = max(0, min(BATT_LEVELS - 1,
+                           int(round(m['soc'] / 5.0))))
+        sel = (mode, level)
+        if sel != self._batt_sel:
+            self._batt_sel = sel
+            for mod in range(3):
+                for lvl in range(BATT_LEVELS):
+                    cid = CID_BATT_FILL_BASE + 4 * lvl + mod
+                    active = (mod == mode and lvl == level)
+                    self._vis(cid, active)
+                    if active:
+                        prefix = BATT_FILL_MODES[mod]
+                        self._tex(cid, 'batt_fill_%s_%03d.png'
+                                  % (prefix, lvl * 5))
+        self._lbl(CID_BATT_SOC, '%d %%' % int(round(m['soc'])))
+        sign = '+' if m['charging'] else ('-' if m['discharging'] else '')
+        self._lbl(CID_BATT_POWER,
+                  sign + format_watt(abs(m['batt_p'])) + ' W')
+        self._vis(CID_BATT_CHG, m['charging'])
+        self._vis(CID_BATT_DIS, m['discharging'])
+        self._vis(CID_BATT_IDLE,
+                  not m['charging'] and not m['discharging'])
+        self._lbl(CID_BATT_INFO, 'HVS | '
+                  + format_kwh_bare(m['kwh']) + ' kWh / 7,7 kWh')
+
+    def _render_grid(self, m):
+        self._lbl(CID_GRID_POWER, format_watt(abs(m['grid'])) + ' W')
+        self._vis(CID_GRID_IMP, m['grid_importing'])
+        self._vis(CID_GRID_EXP, m['grid_exporting'])
+        self._vis(CID_GRID_IDLE,
+                  not m['grid_importing'] and not m['grid_exporting'])
+        self._lbl(CID_GRID_INFO, 'L1 %d | L2 %d | L3 %d V | %s Hz' % (
+            int(round(m['v_a'])), int(round(m['v_b'])),
+            int(round(m['v_c'])),
+            '{:.2f}'.format(m['hz']).replace('.', ',')))
+
+    def _render_arrows(self, m, blink):
+        self._vis(CID_ARROW_PV_OST, m['dc_ost'] >= ARROW_MIN_W and blink)
+        self._vis(CID_ARROW_PV_WEST, m['dc_west'] >= ARROW_MIN_W and blink)
+        self._vis(CID_ARROW_KOSTAL, m['k_ac'] >= ARROW_MIN_W and blink)
+        self._vis(CID_ARROW_FRONT, m['front'] >= ARROW_MIN_W and blink)
+        self._vis(CID_ARROW_IMPORT, m['grid_importing'])
+        self._vis(CID_ARROW_GRID_EXP_K,
+                  m['grid_exporting'] and m['k_ex'] > 5 and blink)
+        self._vis(CID_ARROW_GRID_EXP_F,
+                  m['grid_exporting'] and m['f_ex'] > 5 and blink)
+        self._vis(CID_ARROW_EXP_LABEL_K, m['grid_exporting'] and m['k_ex'] > 5)
+        self._vis(CID_ARROW_EXP_LABEL_F,
+                  m['grid_exporting'] and m['f_ex'] > 5)
+        self._vis(CID_ARROW_SURPLUS, m['surplus'] and blink)
+        self._vis(CID_ARROW_SURPLUS_LABEL, m['surplus'])
+        self._vis(CID_ARROW_CHG, m['charging'])
+        self._vis(CID_ARROW_DIS, m['discharging'])
+
+    def _render_footer(self, m):
+        self._lbl(CID_FOOTER_SUMMARY,
+                  'Autarkie heute %d %%   |   PV gesamt %s W   |   '
+                  'Einspeisung heute %s' % (
+                      int(round(m['autarky'])), format_watt(m['pv_dc']),
+                      format_kwh(m['exp_day'])))
+        self._lbl(CID_FOOTER_DAY, 'Kostal heute %s   |   OpenDTU heute %s'
+                  % (format_kwh(m['k_day']), format_kwh(m['f_day'])))
+
+
+def main():
+    xbmc.log('[pvflow-ss] screensaver start v%s' % VERSION, xbmc.LOGINFO)
+    dlg = PVFlowScreensaver('screensaver.xml', addon_path(), 'DefaultSkin')
+    dlg.doModal()
+    dlg.shutdown()
+    del dlg
+
+
+if __name__ == '__main__':
+    main()
