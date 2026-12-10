@@ -3,6 +3,14 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.14
+- [neu] Fusszeile: OpenDTU-Tagesertrag verschwindet jetzt
+  automatisch, wenn die Front-PV-Box deaktiviert ist.
+- [neu] Tagesertraege in der Fusszeile anpassbar:
+  Settings -> Addon -> "Fusszeile: Kostal-Tagesertrag" und
+  "Fusszeile: OpenDTU-Tagesertrag" (leer = Standard-Text,
+  AUS = Teil entfernen; beide AUS blendet die Zeile aus).
+
 v1.6.13
 - [fix] Pfeil Kostal-Haus: Unfoermlichkeit am Schaft-Anfang
   behoben. Die Verlangerungsspalten (30..34 statt 30..36

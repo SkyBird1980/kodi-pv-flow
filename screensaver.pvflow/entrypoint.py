@@ -1038,8 +1038,28 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                   'Einspeisung heute %s' % (
                       int(round(m['autarky'])), format_watt(m['pv_dc']),
                       format_kwh(m['exp_day'])))
-        self._lbl(CID_FOOTER_DAY, 'Kostal heute %s   |   OpenDTU heute %s'
-                  % (format_kwh(m['k_day']), format_kwh(m['f_day'])))
+        # Tageszeile: Kostal-Ertrag immer; OpenDTU-Ertrag nur wenn die
+        # Front-PV-Box aktiv ist. Beide Textbausteine anpassbar ueber
+        # lbl_footer_kostal / lbl_footer_odtu ('AUS' entfernt den Teil,
+        # beide AUS blendet die ganze Zeile aus).
+        try:
+            addon = xbmcaddon.Addon(ADDON_ID)
+            k_txt = (addon.getSetting('lbl_footer_kostal') or '').strip()
+            o_txt = (addon.getSetting('lbl_footer_odtu') or '').strip()
+        except Exception:  # noqa: BLE001
+            k_txt = o_txt = ''
+        k_txt = k_txt if k_txt else 'Kostal heute'
+        o_txt = o_txt if o_txt else 'OpenDTU heute'
+        parts = []
+        if k_txt.upper() != 'AUS':
+            parts.append('%s %s' % (k_txt, format_kwh(m['k_day'])))
+        if self._boxes['front_pv'] and o_txt.upper() != 'AUS':
+            parts.append('%s %s' % (o_txt, format_kwh(m['f_day'])))
+        if not parts:
+            self._vis(CID_FOOTER_DAY, False)
+        else:
+            self._vis(CID_FOOTER_DAY, True)
+            self._lbl(CID_FOOTER_DAY, '   |   '.join(parts))
 
 
 def main():
