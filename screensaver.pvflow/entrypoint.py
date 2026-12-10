@@ -981,6 +981,9 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             int(round(m['v_a'])), int(round(m['v_b'])),
             int(round(m['v_c'])),
             '{:.2f}'.format(m['hz']).replace('.', ',')))
+        # 464 steht in INITIALLY_HIDDEN (range(461,466)) und wurde seit
+        # v1.6.0 nie wieder eingeblendet -> hier explizit sichtbar schalten.
+        self._vis(CID_GRID_INFO, True)
 
     def _render_arrows(self, m, blink):
         # Pfeile: nur zeigen, wenn die zugehoerige Box aktiv ist.

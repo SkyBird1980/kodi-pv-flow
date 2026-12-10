@@ -103,25 +103,25 @@
       <align>center</align>
     </control>
     <control type="image" id="493">
-      <left>25%</left><top>36.111%</top><width>18.75%</width><height>14.815%</height>
+      <left>20.3125%</left><top>36.111%</top><width>18.75%</width><height>14.815%</height>
       <texture>panel_kostal.png</texture>
     </control>
     <control id="432" type="label">
-      <left>25%</left><top>37.407%</top><width>18.75%</width><height>2.407%</height>
+      <left>20.3125%</left><top>37.407%</top><width>18.75%</width><height>2.407%</height>
       <label>Kostal WR</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
     </control>
     <control type="label" id="430">
-      <left>25%</left><top>40%</top><width>18.75%</width><height>4.444%</height>
+      <left>20.3125%</left><top>40%</top><width>18.75%</width><height>4.444%</height>
       <label>0 W AC</label>
       <textcolor>FFFFFFFF</textcolor>
       <font>font14</font>
       <align>center</align>
     </control>
     <control type="label" id="431">
-      <left>25%</left><top>44.815%</top><width>18.75%</width><height>2.407%</height>
+      <left>20.3125%</left><top>44.815%</top><width>18.75%</width><height>2.407%</height>
       <label>DC 0 W</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
@@ -153,298 +153,298 @@
       <align>center</align>
     </control>
     <control type="image" id="450">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_outline.png</texture>
     </control>
     <control type="image" id="600">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_000.png</texture>
     </control>
     <control type="image" id="601">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_000.png</texture>
     </control>
     <control type="image" id="602">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_000.png</texture>
     </control>
     <control type="image" id="604">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_005.png</texture>
     </control>
     <control type="image" id="605">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_005.png</texture>
     </control>
     <control type="image" id="606">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_005.png</texture>
     </control>
     <control type="image" id="608">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_010.png</texture>
     </control>
     <control type="image" id="609">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_010.png</texture>
     </control>
     <control type="image" id="610">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_010.png</texture>
     </control>
     <control type="image" id="612">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_015.png</texture>
     </control>
     <control type="image" id="613">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_015.png</texture>
     </control>
     <control type="image" id="614">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_015.png</texture>
     </control>
     <control type="image" id="616">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_020.png</texture>
     </control>
     <control type="image" id="617">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_020.png</texture>
     </control>
     <control type="image" id="618">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_020.png</texture>
     </control>
     <control type="image" id="620">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_025.png</texture>
     </control>
     <control type="image" id="621">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_025.png</texture>
     </control>
     <control type="image" id="622">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_025.png</texture>
     </control>
     <control type="image" id="624">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_030.png</texture>
     </control>
     <control type="image" id="625">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_030.png</texture>
     </control>
     <control type="image" id="626">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_030.png</texture>
     </control>
     <control type="image" id="628">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_035.png</texture>
     </control>
     <control type="image" id="629">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_035.png</texture>
     </control>
     <control type="image" id="630">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_035.png</texture>
     </control>
     <control type="image" id="632">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_040.png</texture>
     </control>
     <control type="image" id="633">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_040.png</texture>
     </control>
     <control type="image" id="634">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_040.png</texture>
     </control>
     <control type="image" id="636">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_045.png</texture>
     </control>
     <control type="image" id="637">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_045.png</texture>
     </control>
     <control type="image" id="638">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_045.png</texture>
     </control>
     <control type="image" id="640">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_050.png</texture>
     </control>
     <control type="image" id="641">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_050.png</texture>
     </control>
     <control type="image" id="642">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_050.png</texture>
     </control>
     <control type="image" id="644">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_055.png</texture>
     </control>
     <control type="image" id="645">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_055.png</texture>
     </control>
     <control type="image" id="646">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_055.png</texture>
     </control>
     <control type="image" id="648">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_060.png</texture>
     </control>
     <control type="image" id="649">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_060.png</texture>
     </control>
     <control type="image" id="650">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_060.png</texture>
     </control>
     <control type="image" id="652">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_065.png</texture>
     </control>
     <control type="image" id="653">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_065.png</texture>
     </control>
     <control type="image" id="654">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_065.png</texture>
     </control>
     <control type="image" id="656">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_070.png</texture>
     </control>
     <control type="image" id="657">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_070.png</texture>
     </control>
     <control type="image" id="658">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_070.png</texture>
     </control>
     <control type="image" id="660">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_075.png</texture>
     </control>
     <control type="image" id="661">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_075.png</texture>
     </control>
     <control type="image" id="662">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_075.png</texture>
     </control>
     <control type="image" id="664">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_080.png</texture>
     </control>
     <control type="image" id="665">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_080.png</texture>
     </control>
     <control type="image" id="666">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_080.png</texture>
     </control>
     <control type="image" id="668">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_085.png</texture>
     </control>
     <control type="image" id="669">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_085.png</texture>
     </control>
     <control type="image" id="670">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_085.png</texture>
     </control>
     <control type="image" id="672">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_090.png</texture>
     </control>
     <control type="image" id="673">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_090.png</texture>
     </control>
     <control type="image" id="674">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_090.png</texture>
     </control>
     <control type="image" id="676">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_095.png</texture>
     </control>
     <control type="image" id="677">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_095.png</texture>
     </control>
     <control type="image" id="678">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_095.png</texture>
     </control>
     <control type="image" id="680">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_chg_100.png</texture>
     </control>
     <control type="image" id="681">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_dis_100.png</texture>
     </control>
     <control type="image" id="682">
-      <left>30.729%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_100.png</texture>
     </control>
     <control type="label" id="451">
-      <left>26.562%</left><top>58.0%</top><width>15.625%</width><height>3.5%</height>
+      <left>21.875%</left><top>58.0%</top><width>15.625%</width><height>3.5%</height>
       <label>0 %</label>
       <textcolor>FFFFFFFF</textcolor>
       <font>font14</font>
       <align>center</align>
     </control>
     <control type="label" id="452">
-      <left>26.562%</left><top>62.5%</top><width>15.625%</width><height>3.2%</height>
+      <left>21.875%</left><top>62.5%</top><width>15.625%</width><height>3.2%</height>
       <label>+0 W</label>
       <textcolor>FFFFFFFF</textcolor>
       <font>font13</font>
       <align>center</align>
     </control>
     <control type="label" id="453">
-      <left>26.562%</left><top>66.5%</top><width>15.625%</width><height>3.0%</height>
+      <left>21.875%</left><top>66.5%</top><width>15.625%</width><height>3.0%</height>
       <label>Laedt</label>
       <textcolor>FF99D334</textcolor>
       <font>font13</font>
       <align>center</align>
     </control>
     <control type="label" id="454">
-      <left>26.562%</left><top>66.5%</top><width>15.625%</width><height>3.0%</height>
+      <left>21.875%</left><top>66.5%</top><width>15.625%</width><height>3.0%</height>
       <label>Entlaedt</label>
       <textcolor>FFFA8BA7</textcolor>
       <font>font13</font>
       <align>center</align>
     </control>
     <control type="label" id="455">
-      <left>26.562%</left><top>66.5%</top><width>15.625%</width><height>3.0%</height>
+      <left>21.875%</left><top>66.5%</top><width>15.625%</width><height>3.0%</height>
       <label>Hält</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font13</font>
       <align>center</align>
     </control>
     <control type="label" id="456">
-      <left>22.396%</left><top>80.0%</top><width>23.958%</width><height>2.407%</height>
+      <left>17.709%</left><top>80.0%</top><width>23.958%</width><height>2.407%</height>
       <label>HVS | 0,0 kWh / 7,7 kWh</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
@@ -497,15 +497,15 @@
       <align>center</align>
     </control>
     <control type="image" id="500">
-      <left>24.635%</left><top>29.907%</top><width>3.333%</width><height>5.926%</height>
+      <left>19.948%</left><top>29.907%</top><width>3.333%</width><height>5.926%</height>
       <texture>arrow_rd_amber.png</texture>
     </control>
     <control type="image" id="501">
-      <left>36.094%</left><top>29.907%</top><width>3.333%</width><height>5.926%</height>
+      <left>31.406%</left><top>29.907%</top><width>3.333%</width><height>5.926%</height>
       <texture>arrow_ld_amber.png</texture>
     </control>
     <control type="image" id="502">
-      <left>44.271%</left><top>40.556%</top><width>13.542%</width><height>5.926%</height>
+      <left>39.584%</left><top>40.556%</top><width>13.542%</width><height>5.926%</height>
       <texture>arrow_r_ac.png</texture>
     </control>
     <control type="image" id="503">
@@ -529,11 +529,11 @@
       <texture>arrow_ld_ac.png</texture>
     </control>
     <control type="image" id="508">
-      <left>32.708%</left><top>49.537%</top><width>3.333%</width><height>5.926%</height>
+      <left>28.021%</left><top>49.537%</top><width>3.333%</width><height>5.926%</height>
       <texture>arrow_d_chg.png</texture>
     </control>
     <control type="image" id="509">
-      <left>32.708%</left><top>49.537%</top><width>3.333%</width><height>5.926%</height>
+      <left>28.021%</left><top>49.537%</top><width>3.333%</width><height>5.926%</height>
       <texture>arrow_u_dis.png</texture>
     </control>
     <control type="label" id="510">

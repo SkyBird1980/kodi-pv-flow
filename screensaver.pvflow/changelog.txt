@@ -3,6 +3,15 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.6
+- [fix] Netz: Die Spannungs-/Hz-Zeile (L1/L2/L3 V | Hz) wurde seit
+  v1.6.0 fälschlich zu den initial versteckten Controls gezählt und
+  nie wieder eingeblendet — jetzt wird sie wieder angezeigt.
+- [fix] Kostal-Box und Batterie (Panel, Labels, Füll-Texturen) sind
+  jetzt mittig unter PV Ost/PV West angeordnet; alle zugehörigen
+  Pfeile (PV→Kostal, Kostal→Haus, Laden/Entladen) wurden mit-
+  verschoben (1080p und 720p).
+
 v1.6.5
 - [fix] Haus: Standard-Beschriftung der Verbrauchszeile korrigiert:
   "Verbrauch (geglättet)" (settings.xml + Code-Default).
