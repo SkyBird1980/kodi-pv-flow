@@ -788,6 +788,12 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         chart_day ist der letzte berechnete Tag (tm_yday); None oder
         ein neuer Tag loest eine Neuberechnung aus.
         """
+        try:
+            addon = xbmcaddon.Addon(ADDON_ID)
+            if addon.getSetting('show_sun_chart') == 'false':
+                return
+        except Exception:  # noqa: BLE001
+            pass
         zone = (states.get('zone.home') or {}).get('attributes') or {}
         lat = zone.get('latitude')
         lon = zone.get('longitude')
@@ -825,7 +831,12 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         dem echten Sonnenstand, siehe _update_sun_chart) und wird nicht
         neu positioniert.
         """
-        self._vis(CID_SUN_CHART, not m.get('night', False))
+        try:
+            addon = xbmcaddon.Addon(ADDON_ID)
+            enabled = addon.getSetting('show_sun_chart') != 'false'
+        except Exception:  # noqa: BLE001
+            enabled = True
+        self._vis(CID_SUN_CHART, enabled and not m.get('night', False))
 
     def _render_panels(self, m, addon):
         # Box-Texte aus den Settings (pro Label-Feld konfigurierbar).
