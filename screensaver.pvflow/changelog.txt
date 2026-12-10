@@ -3,6 +3,12 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.13
+- [fix] Pfeil Kostal-Haus: Unfoermlichkeit am Schaft-Anfang
+  behoben. Die Verlangerungsspalten (30..34 statt 30..36
+  inkl. Kopf-Ueberhang) haben jetzt ueber die gesamte
+  Schaftlaenge ein einheitliches Profil (y 26-37).
+
 v1.6.12
 - [fix] Pfeil Kostal-Haus: Asset final neu aufgebaut (351x64 =
   exakte Anzeigegroesse bei 1080p). Nur der Schaft ist laenger
