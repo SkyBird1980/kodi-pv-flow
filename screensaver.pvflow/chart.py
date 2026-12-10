@@ -24,7 +24,7 @@ Y_ZENIT = 0.015
 
 # Bogen: gestrichelt, schwarz, dünn.
 ARC_COLOR = (0, 0, 0)
-ARC_ALPHA = 200
+ARC_ALPHA = 255     # voll undurchsichtig (1px-Strich wirkt sonst grau)
 ARC_DASH = 16      # Pixel Segment
 ARC_GAP = 10       # Pixel Luecke
 ARC_THICK = 1      # Strichstaerke (einfacher Pixelstrich)

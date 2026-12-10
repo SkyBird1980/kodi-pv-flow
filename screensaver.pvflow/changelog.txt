@@ -3,6 +3,10 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.4.15
+- [fix] Sonnenbahn-Bogen voll undurchsichtig (Alpha 255): der 1px-
+  Strich wirkt nicht mehr halbtransparent/grau.
+
 v1.4.14
 - [change] Sonnenlauf-Bahn optisch ueberarbeitet: schwarz statt grau,
   1px duenn statt 3px, und wird im Skin-XML hinter die Sonne gelegt
