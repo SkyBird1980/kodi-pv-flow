@@ -3,6 +3,14 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.4.13
+- Die graue Sonnenlauf-Bahn (sun_chart.png) wird taeglich einmal aus dem
+  echten Sonnenstand fuer heute neu berechnet (Datum + Breitengrad/
+  Laengengrad aus zone.home). Sonne und Bahn nutzen jetzt dieselbe
+  Physik (chart.elev_azim) und dieselbe Koordinatenabbildung
+  (chart.sun_xy = sun_position-Logik): die Sonne liegt exakt auf der
+  gezeichneten Bahn.
+
 v1.4.12
 - [fix] Sonne hoeher positioniert: Y-Konstanten SUN_Y_HORIZON/SUN_Y_ZENIT
   von 0.13/0.02 auf 0.10/0.015 gesenkt. Bei Elevation 12.5 Grad steht

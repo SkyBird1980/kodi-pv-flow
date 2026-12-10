@@ -127,13 +127,36 @@ def test_chart_coordinates():
     near('chart x sued-mitte', x / ch.W, 0.441)
     near('chart y tief', y / ch.H, 0.088)
 
-    # Endpunkte der Uebersicht: Ost links unten, West rechts unten.
-    east_x, east_y = ch.arc_point(0.0)
-    west_x, west_y = ch.arc_point(1.0)
-    near('chart ost', east_x / ch.W, 0.0)
-    near('chart west', west_x / ch.W, 1.0)
-    near('chart ost y', east_y / ch.H, 0.10)
-    near('chart west y', west_y / ch.H, 0.10)
+
+def test_chart_sun_path():
+    """Die Tagesbahn folgt dem echten Sonnenstand (Berlin, Winter).
+
+    Referenz: 10.12., 12:00 MEZ, Berlin (52.5, 13.4) -> elev ~14.3,
+    azim ~180+ (HA-Konvention 0=Nord). Die Bahn besteht nur aus
+    Punkten ueber dem Horizont und ist symmetrisch zur Mittagssonne.
+    (Bewusste Modellwahl: keine Laengengrad-Korrektur der wahren
+    Ortszeit, damit die Bahn zur angezeigten Uhrzeit passt.)
+    """
+    elev, azim = ch.elev_azim(52.5, 13.4, 344, 12.0)
+    near('elev 12:00 Berlin Winter', elev, 14.3, 1.5)
+    near('azim 12:00 Berlin Winter', azim, 185.0, 5.0)
+
+    # Mittag: Sonne sueedlich (azimut ~180) und am hoechsten.
+    pts = ch.todays_path(52.5, 13.4, day_of_year=344)
+    if not pts:
+        FAILURES.append('todays_path leer')
+        return
+    import operator
+    _elev = operator.itemgetter(0)
+    mid = max(pts, key=_elev)
+    near('hoogpunkt sueed', mid[1], 180.0, 2.0)
+    check('alle punkte ueber horizon', all(e > 0.0 for e, a in pts), True)
+
+    # Sommer: laengerer Tag, hoeherer Mittag.
+    pts_summer = ch.todays_path(52.5, 13.4, day_of_year=172)
+    mid_summer = max(pts_summer, key=_elev)
+    if mid_summer[0] <= mid[0]:
+        FAILURES.append('sommer nicht hoeher als winter')
 
 
 def test_entrypoint():
@@ -154,6 +177,7 @@ def main():
     test_pvcommon()
     test_sun_position()
     test_chart_coordinates()
+    test_chart_sun_path()
     test_entrypoint()
     if FAILURES:
         print('FEHLER:')

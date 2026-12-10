@@ -104,6 +104,7 @@ FETCH_INTERVAL_MIN = 2        # Untergrenze fuer das Interval-Setting
 # HA-Entitaeten (identisch mit script.pvflow/service.py).
 ENTITIES = [
     'sun.sun',
+    'zone.home',
     'sensor.wechselrichter_dc1_power',
     'sensor.wechselrichter_dc2_power',
     'sensor.wechselrichter_ac_power',
@@ -245,6 +246,9 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         # ExitMonitor: Tastendruck/Maus beenden den Screensaver und
         # schliessen das Fenster (cb vom Monitor, close() aus GUI-Thread).
         self._monitor = self.ExitMonitor(self._exit)
+        # Sonnenlauf-Bahn (sun_chart.png) wird aus dem echten heutigen
+        # Sonnenstand berechnet (Einmalig beim Start, siehe _loop).
+        self._chart_day = None
         self._thread = threading.Thread(target=self._loop)
         self._thread.daemon = True
         self._thread.start()
@@ -343,6 +347,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         """
         states = None
         last_fetch = 0.0
+        chart_day = None
         while not self._stop.is_set():
             if self._monitor is not None and self._monitor.abortRequested():
                 break
@@ -356,6 +361,11 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                     if err is None:
                         states = fresh
                         self._vis(CID_ERR, False)
+                        # Bahn fruehestens taeglich neu berechnen, sobald
+                        # die Positionsdaten (zone.home) da sind.
+                        self._update_sun_chart(states, chart_day)
+                        if chart_day is None and 'zone.home' in states:
+                            chart_day = time.localtime().tm_yday
                         xbmc.log('[pvflow-ss] Abruf OK: %d Entitaeten'
                                  % len(states or {}), xbmc.LOGDEBUG)
                     else:
@@ -537,11 +547,47 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         pos_y = max(0, min(max_y, pos_y))
         ctrl.setPosition(pos_x, pos_y)
 
+    def _update_sun_chart(self, states, chart_day):
+        """Berechnet die heutige Sonnenbahn als sun_chart.png neu.
+
+        Die Bahn folgt dem ECHTEN Sonnenstand (chart.elev_azim) fuer
+        Breitengrad/Laengengrad aus zone.home, nicht mehr einer
+        statischen 45-Grad-Vereinfachung. Sonne und Bahn teilen damit
+        dieselbe Physik und dieselbe Koordinatenabbildung (sun_xy):
+        die Sonne liegt genau auf der gezeichneten Bahn.
+
+        chart_day ist der letzte berechnete Tag (tm_yday); None oder
+        ein neuer Tag loest eine Neuberechnung aus.
+        """
+        zone = (states.get('zone.home') or {}).get('attributes') or {}
+        lat = zone.get('latitude')
+        lon = zone.get('longitude')
+        if not isinstance(lat, (int, float)) or not isinstance(lon, (int, float)):
+            return
+        today = time.localtime().tm_yday
+        if chart_day == today:
+            return
+        try:
+            import chart
+            ok = chart.build_chart(os.path.join(self._media, 'sun_chart.png'),
+                                   float(lat), float(lon), today)
+            if ok:
+                # Textur neu laden, sonst zeigt Kodi die alte Bahn.
+                self._tex_cache.pop(CID_SUN_CHART, None)
+                self._tex(CID_SUN_CHART, 'sun_chart.png')
+                xbmc.log('[pvflow-ss] Sonnenbahn neu berechnet (Tag %d)'
+                         % today, xbmc.LOGINFO)
+        except Exception as exc:  # noqa: BLE001 - Chart darf Render nicht killen
+            xbmc.log('[pvflow-ss] Sonnenbahn-Fehler: %s' % exc,
+                     xbmc.LOGWARNING)
+
     def _render_sun_chart(self, m):
         """Zeigt die gestrichelte Sonnenlauf-Vorhersage (sun_chart.png).
 
         Sichtbar bei Tag (nicht Nacht), unabhaengig von der Sonne selbst.
-        Die Chart-Textur ist statisch und wird nicht neu positioniert.
+        Die Chart-Textur ist statisch (taeglich einmal neu berechnet aus
+        dem echten Sonnenstand, siehe _update_sun_chart) und wird nicht
+        neu positioniert.
         """
         self._vis(CID_SUN_CHART, not m.get('night', False))
 
