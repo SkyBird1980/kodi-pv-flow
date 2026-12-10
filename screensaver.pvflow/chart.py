@@ -22,7 +22,7 @@ W, H = 1920, 1080
 Y_HORIZON = 0.10
 Y_ZENIT = 0.015
 
-# Bogen: gestrichelt, schwarz, dünn.
+# Bogen: gestrichelt, schwarz, duenn.
 ARC_COLOR = (0, 0, 0)
 ARC_ALPHA = 255     # voll undurchsichtig (1px-Strich wirkt sonst grau)
 ARC_DASH = 16      # Pixel Segment

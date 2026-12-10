@@ -4,4 +4,8 @@
     <setting id="ha_token" type="text" option="hidden" label="HA-Token (Long-Lived)" default=""/>
     <setting id="interval" type="number" label="Abfrage-Intervall (s)" default="10"/>
   </category>
+  <category label="Anzeige">
+    <setting id="show_front_pv" type="bool" label="Front PV anzeigen (OpenDTU + Kaenale)" default="true"/>
+    <setting id="entity_extra" type="text" label="Zusaetzliche Entitaeten (Komma-getrennt)" default=""/>
+  </category>
 </settings>

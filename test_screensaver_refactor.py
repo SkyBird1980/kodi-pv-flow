@@ -168,9 +168,13 @@ def test_entrypoint():
     check('FETCH_INTERVAL_MIN', ep.FETCH_INTERVAL_MIN, 2)
     check('ENTITIES sun.sun', 'sun.sun' in ep.ENTITIES, True)
     check('ENTITIES ksem', 'sensor.ksem_ac_meter_watts' in ep.ENTITIES, True)
+    check('ENTITIES front default an', 'sensor.front_ch1_power' in ep.ENTITIES, True)
+    check('entities_for front=False', 'sensor.front_ch1_power' in ep.entities_for(front=False), False)
+    check('entities_for front=True', 'sensor.front_ch1_power' in ep.entities_for(front=True), True)
+    check('entities_for extra', 'sensor.test_extra' in ep.entities_for(front=True, extra=['sensor.test_extra']), True)
     import inspect
     sig = inspect.signature(ep.fetch_states)
-    check('fetch_states sig', list(sig.parameters), ['url', 'token'])
+    check('fetch_states sig', list(sig.parameters), ['url', 'token', 'entities'])
 
 
 def main():

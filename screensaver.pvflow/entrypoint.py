@@ -101,8 +101,10 @@ FETCH_TIMEOUT = 15            # Sekunden pro HA-Request
 FETCH_INTERVAL_DEFAULT = 10   # Sekunden zwischen HA-Abfragen (autonom)
 FETCH_INTERVAL_MIN = 2        # Untergrenze fuer das Interval-Setting
 
-# HA-Entitaeten (identisch mit script.pvflow/service.py).
-ENTITIES = [
+# HA-Entitaeten: Basis-Set (immer abgefragt) + optionale Gruppen.
+# Die optionale Front-PV-Gruppe (OpenDTU + 3 Kaenale) laesst sich in den
+# Settings abschalten; dann wird der Front-Bereich komplett versteckt.
+ENTITIES_BASE = [
     'sun.sun',
     'zone.home',
     'sensor.wechselrichter_dc1_power',
@@ -114,12 +116,6 @@ ENTITIES = [
     'sensor.wechselrichter_energy_pv1_day',
     'sensor.wechselrichter_energy_pv2_day',
     'number.batterie_kapazitat_aktuell',
-    'sensor.opendtu_ac_power',
-    'sensor.opendtu_dc_power',
-    'sensor.opendtu_yield_day',
-    'sensor.front_ch1_power',
-    'sensor.front_ch2_power',
-    'sensor.front_ch4_power',
     'sensor.ksem_ac_meter_watts',
     'sensor.ksem_ac_meter_hz',
     'sensor.ksem_ac_meter_phase_voltage_an',
@@ -128,6 +124,39 @@ ENTITIES = [
     'sensor.hausenergie_geglattet',
     'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
 ]
+
+# Optionale Entitaeten-Gruppe: Front-PV (OpenDTU + 3 Kaenale).
+ENTITIES_FRONT = [
+    'sensor.opendtu_ac_power',
+    'sensor.opendtu_dc_power',
+    'sensor.opendtu_yield_day',
+    'sensor.front_ch1_power',
+    'sensor.front_ch2_power',
+    'sensor.front_ch4_power',
+]
+
+
+def entities_for(front=True, extra=()):
+    """Entitaeten-Liste aus den Settings zusammenstellen.
+
+    front: Front-PV-Entitaeten aktivieren (OpenDTU + Kaenale)
+    extra: zusaetzliche Entitaeten (entity_extra-Setting, Komma-getrennt)
+    """
+    ents = list(ENTITIES_BASE)
+    if front:
+        ents.extend(ENTITIES_FRONT)
+    if extra:
+        ents.extend(extra)
+    return ents
+
+
+# Standard-Liste (beide Gruppen an) fuer Tests und Fallbacks.
+ENTITIES = entities_for(front=True)
+
+# Front-PV-Controls: wenn show_front_pv=false, werden diese komplett
+# versteckt (Panel + Kaenale-Zeile + Pfeil + Beschriftung).
+CID_FRONT_GROUP = (CID_PANEL_FRONT, CID_PANEL_FRONT_CHANNELS,
+                   CID_ARROW_FRONT)
 
 # Alle Controls, die anfaenglich ausgeblendet werden (Startzustand per Code).
 INITIALLY_HIDDEN = (
@@ -163,8 +192,12 @@ def sun_position(elev, azim):
     return screen_x, screen_y, size
 
 
-def fetch_states(url, token):
-    """Holt alle HA-States in einem Request und filtert die Addon-Entitaeten."""
+def fetch_states(url, token, entities=None):
+    """Holt alle HA-States in einem Request und filtert die Addon-Entitaeten.
+
+    entities: Liste der abzufragenden Entitaeten (Default: ENTITIES).
+    """
+    ents = set(entities if entities is not None else ENTITIES)
     req = urllib.request.Request(url.rstrip('/') + '/api/states')
     req.add_header('Authorization', AUTH_PREFIX + token)
     req.add_header('User-Agent', 'kodi-' + ADDON_ID)
@@ -173,7 +206,7 @@ def fetch_states(url, token):
     states = {}
     for item in payload:
         eid = item.get('entity_id')
-        if eid in ENTITIES:
+        if eid in ents:
             states[eid] = {
                 'state': item.get('state'),
                 'attributes': item.get('attributes') or {},
@@ -215,6 +248,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._thread = None
         self._monitor = None
         self._mode = None
+        self._show_front = True
 
     # -- Lifecycle ----------------------------------------------------
 
@@ -310,12 +344,14 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
 
     # -- Update-Schleife --------------------------------------------------
 
-    def _fetch_own(self):
+    def _fetch_own(self, addon=None):
         """Holt die HA-Entitaeten selbst per REST (eigene Settings).
 
         Liefert (states_dict, None) bei Erfolg oder (None, fehler_text).
+        Die abzufragenden Entitaeten kommen aus _settings_entities().
         """
-        addon = xbmcaddon.Addon(ADDON_ID)
+        if addon is None:
+            addon = xbmcaddon.Addon(ADDON_ID)
         url = (addon.getSetting('ha_url') or '').strip()
         token = (addon.getSetting('ha_token') or '').strip()
         # Fehlendes Schema ergaenzen, damit auch Eingaben ohne http://
@@ -326,7 +362,8 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             return None, 'HA-Adresse/Token nicht konfiguriert ' \
                          '(Add-on-Einstellungen)'
         try:
-            return fetch_states(url, token), None
+            ents = self._settings_entities(addon)
+            return fetch_states(url, token, ents), None
         except Exception as exc:  # noqa: BLE001 - Screensaver darf nicht sterben
             return None, 'HA nicht erreichbar: %s' % exc
 
@@ -338,6 +375,25 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                            or FETCH_INTERVAL_DEFAULT))
         except ValueError:
             return FETCH_INTERVAL_DEFAULT
+
+    def _settings_entities(self, addon):
+        """Abgefragte Entitaeten aus den Settings.
+
+        show_front_pv steuert die Front-PV-Gruppe, entity_extra ergaenzt
+        weitere Entitaeten (Komma-getrennt). Leerer Extra-String und
+        nicht-zahlwerte Flags fallen auf die Defaults zurueck.
+        """
+        try:
+            front = addon.getSetting('show_front_pv') != 'false'
+        except Exception:  # noqa: BLE001 - Settings-Fehler sind nicht kritisch
+            front = True
+        try:
+            extra = [e.strip() for e in
+                     (addon.getSetting('entity_extra') or '').split(',')
+                     if e.strip()]
+        except Exception:  # noqa: BLE001
+            extra = []
+        return entities_for(front=front, extra=extra)
 
     def _loop(self):
         """Immer autonom: im Settings-Intervall abrufen, jeden Tick rendern.
@@ -398,6 +454,10 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._vis(CID_ERR, False)
         self._tick += 1
         blink = (self._tick % 2) == 0
+
+        # Front-PV-Schalter aus den Settings (Live-Aenderung moeglich).
+        addon = xbmcaddon.Addon(ADDON_ID)
+        self._show_front = addon.getSetting('show_front_pv') != 'false'
 
         m = self._metrics(states)
         self._render_banner(m['night'])
@@ -580,7 +640,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                                    float(lat), float(lon), today)
             if ok:
                 self._chart_file = name
-                # Neuen Pfad forcen, damit setImage ausgelöst wird.
+                # Neuen Pfad forcen, damit setImage ausgeloest wird.
                 self._tex_cache.pop(CID_SUN_CHART, None)
                 self._tex(CID_SUN_CHART, name)
                 xbmc.log('[pvflow-ss] Sonnenbahn neu berechnet: %s'
@@ -602,13 +662,20 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
     def _render_panels(self, m):
         self._lbl(CID_PANEL_PV_OST, format_watt(m['dc_ost']) + ' W')
         self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_west']) + ' W')
-        self._lbl(CID_PANEL_FRONT, format_watt(m['front']) + ' W AC')
-        if m['od_online']:
-            self._lbl(CID_PANEL_FRONT_CHANNELS, 'CH1 %s | CH2 %s | CH4 %s' % (
-                format_watt(m['ch1']), format_watt(m['ch2']),
-                format_watt(m['ch4'])))
+        if not self._show_front:
+            # Front-PV aus: Panel + Kanalzeile komplett verstecken.
+            self._vis(CID_PANEL_FRONT, False)
+            self._vis(CID_PANEL_FRONT_CHANNELS, False)
         else:
-            self._lbl(CID_PANEL_FRONT_CHANNELS, 'Kanaele offline (WR aus)')
+            self._lbl(CID_PANEL_FRONT, format_watt(m['front']) + ' W AC')
+            if m['od_online']:
+                self._lbl(CID_PANEL_FRONT_CHANNELS, 'CH1 %s | CH2 %s | CH4 %s' % (
+                    format_watt(m['ch1']), format_watt(m['ch2']),
+                    format_watt(m['ch4'])))
+            else:
+                self._lbl(CID_PANEL_FRONT_CHANNELS, 'Kanaele offline (WR aus)')
+            self._vis(CID_PANEL_FRONT, True)
+            self._vis(CID_PANEL_FRONT_CHANNELS, True)
         self._lbl(CID_PANEL_KOSTAL, format_watt(m['k_ac']) + ' W AC')
         self._lbl(CID_PANEL_KOSTAL_DC,
                   'DC ' + format_watt(m['dc_ost'] + m['dc_west']) + ' W')
@@ -656,7 +723,8 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._vis(CID_ARROW_PV_OST, m['dc_ost'] >= ARROW_MIN_W and blink)
         self._vis(CID_ARROW_PV_WEST, m['dc_west'] >= ARROW_MIN_W and blink)
         self._vis(CID_ARROW_KOSTAL, m['k_ac'] >= ARROW_MIN_W and blink)
-        self._vis(CID_ARROW_FRONT, m['front'] >= ARROW_MIN_W and blink)
+        self._vis(CID_ARROW_FRONT,
+                  self._show_front and m['front'] >= ARROW_MIN_W and blink)
         self._vis(CID_ARROW_IMPORT, m['grid_importing'])
         self._vis(CID_ARROW_GRID_EXP_K,
                   m['grid_exporting'] and m['k_ex'] > 5 and blink)

@@ -3,6 +3,19 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.5.0
+- [neu] Settings-Kategorie "Anzeige" mit zwei neuen Optionen:
+  * "Front PV anzeigen" (Standard an): schaltet den kompletten
+    Front-PV-Bereich ab - OpenDTU/FRONT-Panel, Kanalzeile CH1/CH2/CH4
+    und der Front-Pfeil werden versteckt. Die zugehoerigen HA-
+    Entitaeten (opendtu_*, front_ch*) werden dann gar nicht erst
+    abgefragt.
+  * "Zusaetzliche Entitaeten" (Komma-getrennt): eigene Entitaeten,
+    die zusaetzlich zur Basis-Abfrage geladen werden.
+- Refactor: ENTITIES in ENTITIES_BASE + ENTITIES_FRONT gegliedert,
+  entities_for(front, extra) baut die Liste aus den Settings; der
+  Fetch fragt die Liste pro Durchlauf neu zusammen.
+
 v1.4.16
 - [fix] Die schwarz-gemalte Bahn wirkte weiter grau: Kodi cached
   Texturen NACH DATEINAMEN und laedt eine ueberschriebene Datei nie
