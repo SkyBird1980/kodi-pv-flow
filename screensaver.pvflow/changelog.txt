@@ -3,6 +3,12 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.7.1
+- [neu] Debug-Setting "Debug: alle Pfeile einblenden"
+  (settings -> Addon): blendet ALLE Pfeile und Pfeil-Labels ein,
+  unabhaengig von Leistung, Schwellen und Box-Schaltern -
+  praktisch fuer Screenshots/Demos.
+
 v1.7.0
 - [cleanup] Code aufgeraeumt (keine Funktionsaenderung):
   40 unbenutzte Pfeil-Texturen entfernt, toter Code (_put in

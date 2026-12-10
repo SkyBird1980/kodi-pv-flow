@@ -89,6 +89,14 @@ CID_ARROW_DIS = 509
 CID_ARROW_EXP_LABEL_K = 510
 CID_ARROW_EXP_LABEL_F = 511
 CID_ARROW_SURPLUS_LABEL = 512
+# Alle Pfeil-/Label-Controls fuer den Debug-Modus (debug_show_all).
+ARROW_ALL_CIDS = (
+    CID_ARROW_PV_OST, CID_ARROW_PV_WEST, CID_ARROW_KOSTAL,
+    CID_ARROW_FRONT, CID_ARROW_GRID_EXP_K, CID_ARROW_GRID_EXP_F,
+    CID_ARROW_IMPORT, CID_ARROW_SURPLUS, CID_ARROW_CHG,
+    CID_ARROW_DIS, CID_ARROW_EXP_LABEL_K, CID_ARROW_EXP_LABEL_F,
+    CID_ARROW_SURPLUS_LABEL,
+)
 CID_BATT_FILL_BASE = 600      # Fill-Texture: 600 + 4*stufe + modus
 
 BATT_FILL_MODES = ('chg', 'dis', 'idle')
@@ -974,6 +982,16 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._vis(CID_GRID_INFO, True)
 
     def _render_arrows(self, m):
+        # Debug-Modus (Settings): ALLE Pfeile + Labels einblenden,
+        # unabhaengig von Werten, Schwellen und Box-Schaltern - fuer
+        # Screenshots/Demo.
+        try:
+            if xbmcaddon.Addon(ADDON_ID).getSetting('debug_show_all') == 'true':
+                for cid in ARROW_ALL_CIDS:
+                    self._vis(cid, True)
+                return
+        except Exception:  # noqa: BLE001
+            pass
         # Pfeile: nur zeigen, wenn die zugehoerige Box aktiv ist.
         self._vis(CID_ARROW_PV_OST,
                   self._boxes['pv_ost'] and m['dc_ost'] >= ARROW_MIN_W)
