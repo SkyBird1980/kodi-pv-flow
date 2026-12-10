@@ -198,6 +198,40 @@ CID_BOX_KOSTAL_TITLE = 432
 CID_BOX_HAUS_TITLE = 441
 CID_BOX_HAUS_VERBR = 442
 CID_BOX_NETZ_TITLE = 465
+#Hz-Zeile der Netz-Box (statisches Label im Skin-XML, Code-Text).
+CID_BOX_NETZ_HZ = 464
+#HVS-Zeile der Speicher-Box (Code-Text).
+CID_BOX_BATT_HVS = 456
+
+# Default-Beschriftungen pro Box (settings-Standard). Leerer String im
+# Settings-Feld blendet das Label aus; ein Feld mit Text schreibt es.
+LABEL_DEFAULTS = {
+    'pv_ost_title': 'PV Ost',
+    'pv_ost_kwp': '6,15 kWp',
+    'pv_west_title': 'PV West',
+    'pv_west_kwp': '6,15 kWp',
+    'front_odtu': 'OpenDTU (Hoymiles)',
+    'front_wp': '3x 430 Wp',
+    'kostal_title': 'Kostal WR',
+    'haus_title': 'Haus',
+    'haus_verbr': 'Verbrauch (geglattaetet)',
+    'netz_title': 'Netz (KSEM)',
+    'batt_hvs': 'HVS | 0,0 kWh / 7,7 kWh',
+}
+
+
+def label_from(addon, key):
+    """Konfigurierte Beschriftung fuer ein Label-Feld ('lbl_<key>').
+
+    Leer = Default-Text; ' AUS ' bzw. 'AUS' blendet das Label aus.
+    """
+    try:
+        val = (addon.getSetting('lbl_' + key) or '').strip()
+    except Exception:  # noqa: BLE001
+        val = ''
+    if val.upper() == 'AUS':
+        return None
+    return val if val else LABEL_DEFAULTS[key]
 
 # Alle Controls, die anfaenglich ausgeblendet werden (Startzustand per Code).
 INITIALLY_HIDDEN = (
@@ -296,6 +330,8 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._thread = None
         self._monitor = None
         self._mode = None
+        # Konfigurierte Box-Texte (Live aus den Settings gelesen).
+        self._texts = {}
         # Box-Schalter (Live aus den Settings in _render gelesen).
         self._boxes = {
             'pv_ost': True, 'pv_west': True, 'kostal': True,
@@ -369,6 +405,14 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         ctrl = self._ctrl(cid)
         if ctrl is not None and ctrl.getLabel() != text:
             ctrl.setLabel(text)
+
+    def _show_label(self, cid, text, box_on):
+        """Zeigt ein Label nur, wenn Text gesetzt UND Box an (nicht None)."""
+        if text is None:
+            self._vis(cid, False)
+            return
+        self._lbl(cid, text)
+        self._vis(cid, box_on)
 
     def _vis(self, cid, show):
         ctrl = self._ctrl(cid)
@@ -542,7 +586,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         except Exception as exc:  # noqa: BLE001
             xbmc.log('[pvflow-ss] Sonnenlauf-Chart-Fehler: %s' % exc,
                      xbmc.LOGWARNING)
-        self._render_panels(m)
+        self._render_panels(m, addon)
         self._render_battery(m)
         self._render_grid(m)
         self._render_arrows(m, blink)
@@ -747,20 +791,41 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         """
         self._vis(CID_SUN_CHART, not m.get('night', False))
 
-    def _render_panels(self, m):
+    def _render_panels(self, m, addon):
+        # Box-Texte aus den Settings (pro Label-Feld konfigurierbar).
+        t_pv_ost_title = label_from(addon, 'pv_ost_title')
+        t_pv_ost_kwp = label_from(addon, 'pv_ost_kwp')
+        t_pv_west_title = label_from(addon, 'pv_west_title')
+        t_pv_west_kwp = label_from(addon, 'pv_west_kwp')
+        t_front_odtu = label_from(addon, 'front_odtu')
+        t_front_wp = label_from(addon, 'front_wp')
+        t_kostal_title = label_from(addon, 'kostal_title')
+        t_haus_title = label_from(addon, 'haus_title')
+        t_haus_verbr = label_from(addon, 'haus_verbr')
+        t_netz_title = label_from(addon, 'netz_title')
+        t_batt_hvs = label_from(addon, 'batt_hvs')
+        self._texts = {
+            'pv_ost_title': t_pv_ost_title, 'pv_ost_kwp': t_pv_ost_kwp,
+            'pv_west_title': t_pv_west_title, 'pv_west_kwp': t_pv_west_kwp,
+            'front_odtu': t_front_odtu, 'front_wp': t_front_wp,
+            'kostal_title': t_kostal_title,
+            'haus_title': t_haus_title, 'haus_verbr': t_haus_verbr,
+            'netz_title': t_netz_title, 'batt_hvs': t_batt_hvs,
+        }
+
         # PV Ost: Box-Grafik + Titel + kWp + Wert verbergen bei Aus.
         ost_on = self._boxes['pv_ost']
         self._vis(CID_BOX_PANEL_PV_OST, ost_on)
-        self._vis(CID_BOX_PV_OST_TITLE, ost_on)
-        self._vis(CID_BOX_PV_OST_KWP, ost_on)
+        self._show_label(CID_BOX_PV_OST_TITLE, t_pv_ost_title, ost_on)
+        self._show_label(CID_BOX_PV_OST_KWP, t_pv_ost_kwp, ost_on)
         self._lbl(CID_PANEL_PV_OST, format_watt(m['dc_ost']) + ' W')
         self._vis(CID_PANEL_PV_OST, ost_on)
 
         # PV West
         west_on = self._boxes['pv_west']
         self._vis(CID_BOX_PANEL_PV_WEST, west_on)
-        self._vis(CID_BOX_PV_WEST_TITLE, west_on)
-        self._vis(CID_BOX_PV_WEST_KWP, west_on)
+        self._show_label(CID_BOX_PV_WEST_TITLE, t_pv_west_title, west_on)
+        self._show_label(CID_BOX_PV_WEST_KWP, t_pv_west_kwp, west_on)
         self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_west']) + ' W')
         self._vis(CID_PANEL_PV_WEST, west_on)
 
@@ -778,15 +843,17 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                     format_watt(m['ch4'])))
             else:
                 self._lbl(CID_PANEL_FRONT_CHANNELS, 'Kanaele offline (WR aus)')
-            for cid in (CID_BOX_PANEL_FRONT, CID_BOX_FRONT_TITLE,
-                        CID_BOX_FRONT_ODTU, CID_PANEL_FRONT,
-                        CID_PANEL_FRONT_CHANNELS, CID_BOX_FRONT_WP):
+            for cid in (CID_BOX_PANEL_FRONT, CID_PANEL_FRONT,
+                        CID_PANEL_FRONT_CHANNELS):
                 self._vis(cid, True)
+            # Beschriftungen: nur zeigen, wenn konfiguriert (nicht AUS).
+            self._show_label(CID_BOX_FRONT_ODTU, t_front_odtu, True)
+            self._show_label(CID_BOX_FRONT_WP, t_front_wp, True)
 
         # Kostal
         k_on = self._boxes['kostal']
         self._vis(CID_BOX_PANEL_KOSTAL, k_on)
-        self._vis(CID_BOX_KOSTAL_TITLE, k_on)
+        self._show_label(CID_BOX_KOSTAL_TITLE, t_kostal_title, k_on)
         self._lbl(CID_PANEL_KOSTAL, format_watt(m['k_ac']) + ' W AC')
         self._vis(CID_PANEL_KOSTAL, k_on)
         self._lbl(CID_PANEL_KOSTAL_DC,
@@ -796,8 +863,8 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         # Haus
         haus_on = self._boxes['haus']
         self._vis(CID_BOX_PANEL_HAUS, haus_on)
-        self._vis(CID_BOX_HAUS_TITLE, haus_on)
-        self._vis(CID_BOX_HAUS_VERBR, haus_on)
+        self._show_label(CID_BOX_HAUS_TITLE, t_haus_title, haus_on)
+        self._show_label(CID_BOX_HAUS_VERBR, t_haus_verbr, haus_on)
         self._lbl(CID_PANEL_HOUSE, format_watt(m['house']) + ' W')
         self._vis(CID_PANEL_HOUSE, haus_on)
 
@@ -835,8 +902,19 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._vis(CID_BATT_DIS, m['discharging'])
         self._vis(CID_BATT_IDLE,
                   not m['charging'] and not m['discharging'])
-        self._lbl(CID_BATT_INFO, 'HVS | '
-                  + format_kwh_bare(m['kwh']) + ' kWh / 7,7 kWh')
+        # HVS-Zeile: konfigurierbarer Text; wenn kein Default mehr
+        # passt, bleibt der dynamische Fallback mit aktuellem kWh-Wert.
+        hvs = getattr(self, '_texts', {}).get('batt_hvs')
+        if hvs is None:
+            self._vis(CID_BATT_INFO, False)
+        elif hvs == LABEL_DEFAULTS['batt_hvs']:
+            # Standardtext: dynamisch mit aktuellem kWh-Wert fuellen.
+            self._lbl(CID_BATT_INFO, 'HVS | '
+                      + format_kwh_bare(m['kwh']) + ' kWh / 7,7 kWh')
+            self._vis(CID_BATT_INFO, True)
+        else:
+            self._lbl(CID_BATT_INFO, hvs)
+            self._vis(CID_BATT_INFO, True)
 
     def _render_grid(self, m):
         netz_on = self._boxes['netz']
@@ -847,7 +925,8 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                 self._vis(cid, False)
             return
         self._vis(CID_BOX_PANEL_NETZ, True)
-        self._vis(CID_BOX_NETZ_TITLE, True)
+        t_netz_title = getattr(self, '_texts', {}).get('netz_title')
+        self._show_label(CID_BOX_NETZ_TITLE, t_netz_title, True)
         self._lbl(CID_GRID_POWER, format_watt(abs(m['grid'])) + ' W')
         self._vis(CID_GRID_IMP, m['grid_importing'])
         self._vis(CID_GRID_EXP, m['grid_exporting'])

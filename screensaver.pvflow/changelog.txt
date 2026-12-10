@@ -3,6 +3,13 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.3
+- [neu] Beschriftungen pro Box konfigurierbar: Jede Box hat jetzt
+  eigene Settings-Felder fuer ihre statischen Texte (Titel, kWp,
+  Herstellerzeile, Verbrauchszeile, HVS-Zeile). Leeres Feld =
+  Standardtext; "AUS" blendet das Label komplett aus. Die HVS-Zeile
+  im Speicher bleibt per Default dynamisch (aktueller kWh-Wert).
+
 v1.6.2
 - [change] Entitaets-Einstellungen pro Feld statt Komma-Liste:
   * Front PV: 3 eigene Felder fuer CH1/CH2/CH4
