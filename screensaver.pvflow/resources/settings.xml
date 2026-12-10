@@ -8,6 +8,7 @@
     <setting id="show_sun_chart" type="bool" label="Sonnenbahn (Strich) anzeigen" default="true"/>
     <setting id="lbl_footer_kostal" type="text" label="Fusszeile: Kostal-Tagesertrag (leer = Standard, AUS = aus)" default=""/>
     <setting id="lbl_footer_odtu" type="text" label="Fusszeile: OpenDTU-Tagesertrag (leer = Standard, AUS = aus; folgt der Front-PV-Box)" default=""/>
+    <setting id="ent_autarky" type="text" label="Autarkie-Entität (leer = sensor.wechselrichter_autarky_day)" default=""/>
   </category>
   <category label="PV Ost">
     <setting id="show_pv_ost" type="bool" label="Box anzeigen" default="true"/>

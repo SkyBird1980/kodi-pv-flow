@@ -137,6 +137,7 @@ BOX_DEFAULTS = {
     'batt_p': 'sensor.wechselrichter_battery_power',
     'batt_soc': 'sensor.wechselrichter_battery_soc',
     'batt_kwh': 'number.batterie_kapazitat_aktuell',
+    'autarky': 'sensor.wechselrichter_autarky_day',
 }
 
 
@@ -641,6 +642,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         e_k_ac = self._ent(addon, 'ent_kostal_ac', 'kostal_ac')
         e_front = self._ent(addon, 'ent_front_ac', 'front_ac')
         e_haus = self._ent(addon, 'ent_haus', 'haus')
+        e_autarky = self._ent(addon, 'ent_autarky', 'autarky')
         e_batt_p = self._ent(addon, 'ent_batt_p', 'batt_p')
         e_batt_soc = self._ent(addon, 'ent_batt_soc', 'batt_soc')
         e_batt_kwh = self._ent(addon, 'ent_batt_kwh', 'batt_kwh')
@@ -712,7 +714,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             'v_b': num(states, e_v_b),
             'v_c': num(states, e_v_c),
             'house': num(states, e_haus),
-            'autarky': num(states, 'sensor.wechselrichter_autarky_day'),
+            'autarky': num(states, e_autarky),
             'pv_dc': (dc_ost + dc_west
                       + num(states, 'sensor.opendtu_dc_power')),
             'k_day': (num(states, 'sensor.wechselrichter_energy_pv1_day')
