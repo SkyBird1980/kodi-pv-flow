@@ -6,8 +6,8 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` — PV Energiefluss | 1.1.12 | Overlay (Hintergrund-Dienst) |
-| `screensaver.pvflow` — PV Energiefluss Bildschirmschoner | 1.7.0 | Bildschirmschoner |
+| `script.pvflow` — PV Energiefluss | 1.1.12 | Overlay (Hintergrund-Dienst) — **eingefroren, keine Weiterentwicklung** |
+| `screensaver.pvflow` — PV Energiefluss Bildschirmschoner | 1.7.6 | Bildschirmschoner (gepflegt) |
 
 Installierbare ZIPs pro Version liegen in
 [`dist/`](dist/) — z. B. `screensaver.pvflow-1.7.0.zip` oder
@@ -16,6 +16,13 @@ Installierbare ZIPs pro Version liegen in
 Beide Addons können **parallel installiert** bleiben — sie haben eigene
 Einstellungen und holen ihre Daten unabhängig voneinander per REST aus
 Home Assistant.
+
+> **⚠️ Hinweis zum Overlay-Addon (`script.pvflow`):** Der Stand 1.1.12
+> läuft, wird aber **nicht weiterentwickelt** (eingefroren). Der
+> gepflegte Nachfolger ist der Bildschirmschoner `screensaver.pvflow`.
+> Das Overlay bleibt installierbar und funktionsfähig; wer es
+> nachziehen will (z. B. Bugfixes, neue HA-Entitäten), muss es
+> separat anfordern — es gibt keine automatischen Updates dafür.
 
 ## Screenshots
 
@@ -41,6 +48,8 @@ Home Assistant.
    überhaupt startet.
 
 Ein Update funktioniert genauso: neue ZIP installieren, Kodi neu starten.
+Ausnahme: `script.pvflow` wird nicht mehr weiterentwickelt (siehe
+Hinweis oben) — das Overlay bleibt auf dem eingefrorenen Stand 1.1.12.
 
 ## Home Assistant: Long-Lived Access Token erstellen
 
