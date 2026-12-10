@@ -3,6 +3,11 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.7.5
+- [fix] Screenshot zusaetzlich als <screenshot>-Asset in der
+  addon.xml registriert (fanart bleibt Hintergrund). Damit ist
+  das Bild in der Addon-Info auswaehlbar/vergroesserbar.
+
 v1.7.4
 - [neu] Screenshot (v1.7.3-Ansicht) als Addon-Asset hinterlegt:
   resources/screenshots/screensaver-1.7.3.png, in addon.xml als
