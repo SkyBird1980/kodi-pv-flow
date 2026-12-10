@@ -1,6 +1,6 @@
 <settings>
   <category label="Home Assistant">
-    <setting id="ha_url" type="text" label="HA-Adresse (z. B. http://192.168.123.51)" default=""/>
+    <setting id="ha_url" type="text" label="HA-Adresse (z. B. http://192.168.1.50:8123)" default=""/>
     <setting id="ha_token" type="text" option="hidden" label="HA-Token (Long-Lived)" default=""/>
     <setting id="interval" type="number" label="Abfrage-Intervall (s)" default="10"/>
   </category>
