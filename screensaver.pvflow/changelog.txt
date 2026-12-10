@@ -3,6 +3,14 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.2
+- [change] Entitaets-Einstellungen pro Feld statt Komma-Liste:
+  * Front PV: 3 eigene Felder fuer CH1/CH2/CH4
+  * Netz: 4 eigene Felder fuer Frequenz + Spannung L1/L2/L3
+  * Speicher: 3 eigene Felder fuer Leistung/SOC/kWh
+  Kein Komma-Format mehr in den Box-Feldern; "Zusaetzliche
+  Entitaeten" bleibt kommagetrennt fuer mehrere Extras.
+
 v1.6.1
 - [change] Einstellungen der Entitaeten pro Box als eigene Kategorien:
   jede Box (PV Ost, PV West, Kostal WR, Front PV, Haus, Netz, Speicher)

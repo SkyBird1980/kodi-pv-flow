@@ -19,7 +19,9 @@
   <category label="Front PV">
     <setting id="show_front_pv" type="bool" label="Box anzeigen (inkl. Pfeile)" default="true"/>
     <setting id="ent_front_ac" type="text" label="AC gesamt" default="sensor.opendtu_ac_power"/>
-    <setting id="ent_front_ch" type="text" label="Kanaele (Komma-getrennt)" default="sensor.front_ch1_power,sensor.front_ch2_power,sensor.front_ch4_power"/>
+    <setting id="ent_front_ch1" type="text" label="Kanal CH1" default="sensor.front_ch1_power"/>
+    <setting id="ent_front_ch2" type="text" label="Kanal CH2" default="sensor.front_ch2_power"/>
+    <setting id="ent_front_ch4" type="text" label="Kanal CH4" default="sensor.front_ch4_power"/>
   </category>
   <category label="Haus">
     <setting id="show_haus" type="bool" label="Box anzeigen" default="true"/>
@@ -28,11 +30,16 @@
   <category label="Netz">
     <setting id="show_netz" type="bool" label="Box anzeigen" default="true"/>
     <setting id="ent_netz_w" type="text" label="Leistung" default="sensor.ksem_ac_meter_watts"/>
-    <setting id="ent_netz_info" type="text" label="Hz + Spannungen L1/L2/L3 (Komma)" default="sensor.ksem_ac_meter_hz,sensor.ksem_ac_meter_phase_voltage_an,sensor.ksem_ac_meter_phase_voltage_bn,sensor.ksem_ac_meter_phase_voltage_cn"/>
+    <setting id="ent_netz_hz" type="text" label="Frequenz (Hz)" default="sensor.ksem_ac_meter_hz"/>
+    <setting id="ent_netz_v_l1" type="text" label="Spannung L1" default="sensor.ksem_ac_meter_phase_voltage_an"/>
+    <setting id="ent_netz_v_l2" type="text" label="Spannung L2" default="sensor.ksem_ac_meter_phase_voltage_bn"/>
+    <setting id="ent_netz_v_l3" type="text" label="Spannung L3" default="sensor.ksem_ac_meter_phase_voltage_cn"/>
   </category>
   <category label="Speicher">
     <setting id="show_batt" type="bool" label="Box anzeigen" default="true"/>
-    <setting id="ent_batt" type="text" label="Leistung, SOC, kWh (Komma)" default="sensor.wechselrichter_battery_power,sensor.wechselrichter_battery_soc,number.batterie_kapazitat_aktuell"/>
+    <setting id="ent_batt_p" type="text" label="Leistung" default="sensor.wechselrichter_battery_power"/>
+    <setting id="ent_batt_soc" type="text" label="Ladezustand (SOC)" default="sensor.wechselrichter_battery_soc"/>
+    <setting id="ent_batt_kwh" type="text" label="Kapazitaet (kWh)" default="number.batterie_kapazitat_aktuell"/>
   </category>
   <category label="Zusaetzliche Entitaeten">
     <setting id="ent_extra" type="text" label="Weitere Entitaeten (Komma-getrennt)" default=""/>

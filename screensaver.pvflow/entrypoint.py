@@ -114,30 +114,33 @@ ENTITIES_BASE = [
 ]
 
 # Default-Entitaeten pro Box (wie settings.xml-Defaults).
+# Jede Entitaet hat ein eigenes Settings-Feld (kein Komma-Format mehr);
+# ent_extra bleibt die Ausnahme (Kommagetrennt fuer mehrere Extras).
 BOX_DEFAULTS = {
     'pv_ost': 'sensor.wechselrichter_dc1_power',
     'pv_west': 'sensor.wechselrichter_dc2_power',
     'kostal_ac': 'sensor.wechselrichter_ac_power',
     'front_ac': 'sensor.opendtu_ac_power',
-    'front_ch': ('sensor.front_ch1_power,sensor.front_ch2_power,'
-                 'sensor.front_ch4_power'),
+    'front_ch1': 'sensor.front_ch1_power',
+    'front_ch2': 'sensor.front_ch2_power',
+    'front_ch4': 'sensor.front_ch4_power',
     'haus': 'sensor.hausenergie_geglattet',
     'netz_w': 'sensor.ksem_ac_meter_watts',
-    'netz_info': ('sensor.ksem_ac_meter_hz,'
-                  'sensor.ksem_ac_meter_phase_voltage_an,'
-                  'sensor.ksem_ac_meter_phase_voltage_bn,'
-                  'sensor.ksem_ac_meter_phase_voltage_cn'),
-    'batt': ('sensor.wechselrichter_battery_power,'
-             'sensor.wechselrichter_battery_soc,'
-             'number.batterie_kapazitat_aktuell'),
+    'netz_hz': 'sensor.ksem_ac_meter_hz',
+    'netz_v_l1': 'sensor.ksem_ac_meter_phase_voltage_an',
+    'netz_v_l2': 'sensor.ksem_ac_meter_phase_voltage_bn',
+    'netz_v_l3': 'sensor.ksem_ac_meter_phase_voltage_cn',
+    'batt_p': 'sensor.wechselrichter_battery_power',
+    'batt_soc': 'sensor.wechselrichter_battery_soc',
+    'batt_kwh': 'number.batterie_kapazitat_aktuell',
 }
 
 
 def entities_from(addon):
     """Entitaeten-Liste aus den Settings zusammenstellen.
 
-    Liest pro Feld den konfigurierten Wert (Default: BOX_DEFAULTS),
-    zerlegt Komma-Listen und haengt ent_extra daran an.
+    Jede Box-Entitaet liegt in einem eigenen Settings-Feld
+    ('ent_<key>', kein Komma-Format); ent_extra bleibt kommagetrennt.
     """
     ents = list(ENTITIES_BASE)
     for key, default in BOX_DEFAULTS.items():
@@ -146,9 +149,10 @@ def entities_from(addon):
             val = (addon.getSetting('ent_' + key) or '').strip()
         except Exception:  # noqa: BLE001 - Settings-Fehler sind nicht kritisch
             val = ''
-        if not val:
-            val = default
-        ents.extend(e.strip() for e in val.split(',') if e.strip())
+        if val:
+            ents.append(val)
+        else:
+            ents.append(default)
     try:
         extra = (addon.getSetting('ent_extra') or '').strip()
     except Exception:  # noqa: BLE001
@@ -161,8 +165,10 @@ def entities_for(front=True, extra=()):
     """Abwaertskompatibel: Basis + Front-Gruppe + extra (fuer Tests)."""
     ents = list(ENTITIES_BASE)
     if front:
-        ents.extend(e.strip() for e in BOX_DEFAULTS['front_ac'].split(','))
-        ents.extend(e.strip() for e in BOX_DEFAULTS['front_ch'].split(','))
+        ents.append(BOX_DEFAULTS['front_ac'])
+        ents.append(BOX_DEFAULTS['front_ch1'])
+        ents.append(BOX_DEFAULTS['front_ch2'])
+        ents.append(BOX_DEFAULTS['front_ch4'])
     if extra:
         ents.extend(extra)
     return ents
@@ -422,12 +428,12 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         except ValueError:
             return FETCH_INTERVAL_DEFAULT
 
-    def _ent(self, addon, setting_key, default_key, index=None):
+    def _ent(self, addon, setting_key, default_key):
         """Liest einen Entitaeten-Namen aus den Settings.
 
-        setting_key: Settings-Feld (z. B. 'ent_pv_ost')
+        setting_key: Settings-Feld (z. B. 'ent_pv_ost'); jede Entitaet
+        hat ein eigenes Feld (kein Komma-Format mehr).
         default_key: Schluessel in BOX_DEFAULTS fuer den Fallback
-        index: bei Komma-Listen (z. B. 'batt' -> 0/1/2); None = erstes
         """
         try:
             val = (addon.getSetting(setting_key) or '').strip()
@@ -435,18 +441,13 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             val = ''
         if not val:
             val = BOX_DEFAULTS.get(default_key, '')
-        parts = [e.strip() for e in val.split(',') if e.strip()]
-        if index is None:
-            return parts[0] if parts else ''
-        return parts[index] if index < len(parts) else ''
+        return val
 
     def _front_channels(self, addon):
-        """Die 3 Front-Kanal-Entitaeten aus den Settings."""
-        e_ch = self._ent(addon, 'ent_front_ch', 'front_ch')
-        parts = [p.strip() for p in e_ch.split(',') if p.strip()]
-        while len(parts) < 3:
-            parts.append('')
-        return parts[0], parts[1], parts[2]
+        """Die 3 Front-Kanal-Entitaeten aus den Einzel-Feldern."""
+        return (self._ent(addon, 'ent_front_ch1', 'front_ch1'),
+                self._ent(addon, 'ent_front_ch2', 'front_ch2'),
+                self._ent(addon, 'ent_front_ch4', 'front_ch4'))
 
     def _settings_entities(self, addon):
         """Abgefragte Entitaeten aus den Settings (pro Box konfigurierbar)."""
@@ -559,18 +560,14 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         e_k_ac = self._ent(addon, 'ent_kostal_ac', 'kostal_ac')
         e_front = self._ent(addon, 'ent_front_ac', 'front_ac')
         e_haus = self._ent(addon, 'ent_haus', 'haus')
-        e_batt = self._ent(addon, 'ent_batt', 'batt')
-        e_batt_parts = [p.strip() for p in e_batt.split(',') if p.strip()]
-        e_batt_p = e_batt_parts[0] if len(e_batt_parts) > 0 else ''
-        e_batt_soc = e_batt_parts[1] if len(e_batt_parts) > 1 else ''
-        e_batt_kwh = e_batt_parts[2] if len(e_batt_parts) > 2 else ''
+        e_batt_p = self._ent(addon, 'ent_batt_p', 'batt_p')
+        e_batt_soc = self._ent(addon, 'ent_batt_soc', 'batt_soc')
+        e_batt_kwh = self._ent(addon, 'ent_batt_kwh', 'batt_kwh')
         e_grid = self._ent(addon, 'ent_netz_w', 'netz_w')
-        e_netz_info = self._ent(addon, 'ent_netz_info', 'netz_info')
-        e_info_parts = [p.strip() for p in e_netz_info.split(',') if p.strip()]
-        e_hz = e_info_parts[0] if len(e_info_parts) > 0 else ''
-        e_v_a = e_info_parts[1] if len(e_info_parts) > 1 else ''
-        e_v_b = e_info_parts[2] if len(e_info_parts) > 2 else ''
-        e_v_c = e_info_parts[3] if len(e_info_parts) > 3 else ''
+        e_hz = self._ent(addon, 'ent_netz_hz', 'netz_hz')
+        e_v_a = self._ent(addon, 'ent_netz_v_l1', 'netz_v_l1')
+        e_v_b = self._ent(addon, 'ent_netz_v_l2', 'netz_v_l2')
+        e_v_c = self._ent(addon, 'ent_netz_v_l3', 'netz_v_l3')
         e_ch1, e_ch2, e_ch4 = self._front_channels(addon)
 
         dc_ost = num(states, e_pv_ost)
