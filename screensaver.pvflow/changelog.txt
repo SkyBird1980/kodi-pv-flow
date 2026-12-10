@@ -3,6 +3,14 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.7.8
+- [fix] Netz-Vorzeichen korrigiert: Der Standard ist jetzt
+  "positiv = Bezug" (frueher hart auf "positiv = Einspeisung"
+  codiert). Dadurch wurde bei Zaehlern, die Bezug positiv
+  zaehlen, fälschlich "Einspeisung" angezeigt.
+- [new] Einstellung "Netzwert-Vorzeichen umkehren" fuer Zaeher
+  mit umgekehrter Konvention (Einspeisung = positiver Wert).
+
 v1.7.7
 - [new] prompt.md in resources/ abgelegt: vollstaendiger
   Prompt, mit dem das Addon auf den aktuellen Stand neu

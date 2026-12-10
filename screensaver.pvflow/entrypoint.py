@@ -39,7 +39,9 @@ ARROW_MIN_W = 15.0            # Pfeile erst ab dieser Leistung sichtbar
 BATT_FLOW_W = 20.0            # Batterie-Ladefluss-Schwelle
 GRID_FLOW_W = 15.0            # Netz-Fluss-Schwelle
 SURPLUS_MIN_W = 30.0          # Ueberschuss-Pfeil-Schwelle
-GRID_INVERT_DEFAULT = 'true'  # Vorzeichen-Konvention des KSEM-Zaehlers
+GRID_INVERT_DEFAULT = 'false'  # Setting-Standard: positiv = Bezug
+# (KSEM zaehlt Bezug positiv). 'true' nur fuer Zaeher, die
+# Einspeisung positiv zaehlen - in den Einstellungen umschaltbar.
 
 # Sonne (Screen-Koordinaten 0..1).
 SUN_SIZE_MIN = 0.15           # am Zenit
@@ -644,7 +646,14 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         soc = max(0.0, min(100.0,
                            num(states, e_batt_soc)))
         grid = num(states, e_grid)
-        if os.environ.get('PVFLOW_GRID_INVERT', GRID_INVERT_DEFAULT) == 'true':
+        # Vorzeichen: Setting 'grid_invert' (Standard: nicht
+        # umkehren, d. h. positiv = Bezug). ENV ist Debug-Override.
+        try:
+            invert = addon.getSetting('grid_invert') == 'true'
+        except Exception:  # noqa: BLE001
+            invert = (GRID_INVERT_DEFAULT == 'true')
+        if os.environ.get('PVFLOW_GRID_INVERT',
+                           'true' if invert else 'false') == 'true':
             grid = -grid
         grid_exporting = grid < -GRID_FLOW_W
         grid_importing = grid > GRID_FLOW_W

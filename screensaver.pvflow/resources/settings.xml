@@ -51,6 +51,7 @@
   <category label="Netz">
     <setting id="show_netz" type="bool" label="Box anzeigen" default="true"/>
     <setting id="ent_netz_w" type="text" label="Leistung" default="sensor.ksem_ac_meter_watts"/>
+    <setting id="grid_invert" type="bool" label="Netzwert-Vorzeichen umkehren (Zähler zählt Einspeisung positiv)" default="false"/>
     <setting id="ent_netz_hz" type="text" label="Frequenz (Hz)" default="sensor.ksem_ac_meter_hz"/>
     <setting id="ent_netz_v_l1" type="text" label="Spannung L1" default="sensor.ksem_ac_meter_phase_voltage_an"/>
     <setting id="ent_netz_v_l2" type="text" label="Spannung L2" default="sensor.ksem_ac_meter_phase_voltage_bn"/>
