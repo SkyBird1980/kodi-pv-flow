@@ -3,6 +3,15 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.4.11
+- [fix] Sonne positioniert sich jetzt wirklich nach Sonnenstand:
+  Kodi's setPosition() erwartet zwei Pixelkoordinaten (Ganzzahlen),
+  nicht vier normalisierte Werte. Vorher wurden 0..1-Werte an Kodi
+  übergeben und als (0,0) interpretiert — die Sonne blieb immer auf
+  der XML-Standardposition stehen. Jetzt wird die Position auf die
+  aktuelle Fenstergroesse in Pixeln gerechnet. Chart-Bogen und
+  Sonne nutzen dieselbe Y-Formel (chart.py) und sind deckungsgleich.
+
 v1.4.10
 - [neu] Sonnenlauf-Vorhersage: gestrichelte graue Chart-Linie
   (sun_chart.png) als Uebersicht der Sonnenbahn Ost-Sued-West,
