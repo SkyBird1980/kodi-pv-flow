@@ -3,6 +3,13 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.1
+- [change] Einstellungen der Entitaeten pro Box als eigene Kategorien:
+  jede Box (PV Ost, PV West, Kostal WR, Front PV, Haus, Netz, Speicher)
+  hat eine eigene Kategorie mit Anzeigen-Schalter + Entitaets-Feld.
+  "Zusaetzliche Entitaeten" bleibt eine eigene Kategorie. Keine
+  Funktionsaenderung, nur die Gruppierung in den Einstellungen.
+
 v1.6.0
 - [neu] Settings-Kategorie "Anzeige (Boxen)": Ein Schalter pro Box
   (PV Ost, PV West, Kostal, Front PV, Haus, Netz, Speicher). Ist eine
