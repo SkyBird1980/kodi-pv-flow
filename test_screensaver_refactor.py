@@ -36,6 +36,7 @@ fake_xbmcgui.WindowXMLDialog = object
 sys.modules['xbmcgui'] = fake_xbmcgui
 
 import pvcommon as pc  # noqa: E402
+import chart as ch  # noqa: E402
 import entrypoint as ep  # noqa: E402
 
 FAILURES = []
@@ -120,6 +121,21 @@ def test_sun_position():
             FAILURES.append('bereich elev=%s az=%s: %r' % (elev, azim, (x, y, s)))
 
 
+def test_chart_coordinates():
+    """Die Bahnkoordinaten folgen derselben Logik wie sun_position()."""
+    x, y = ch.sun_xy(elev=12.47, azim=169.39)
+    near('chart x sued-mitte', x / ch.W, 0.441)
+    near('chart y tief', y / ch.H, 0.115)
+
+    # Endpunkte der Uebersicht: Ost links unten, West rechts unten.
+    east_x, east_y = ch.arc_point(0.0)
+    west_x, west_y = ch.arc_point(1.0)
+    near('chart ost', east_x / ch.W, 0.0)
+    near('chart west', west_x / ch.W, 1.0)
+    near('chart ost y', east_y / ch.H, 0.13)
+    near('chart west y', west_y / ch.H, 0.13)
+
+
 def test_entrypoint():
     check('AUTH_PREFIX', ep.AUTH_PREFIX, 'Bearer ')
     check('TICK', ep.TICK, 1.0)
@@ -137,6 +153,7 @@ def test_entrypoint():
 def main():
     test_pvcommon()
     test_sun_position()
+    test_chart_coordinates()
     test_entrypoint()
     if FAILURES:
         print('FEHLER:')

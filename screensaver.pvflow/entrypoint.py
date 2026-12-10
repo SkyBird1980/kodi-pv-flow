@@ -517,12 +517,25 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             return
         self._vis(CID_SUN, True)
         x, y, size = sun_position(elev, azim)
-        # Alle Werte in sicheren Bereich (Kodi wirft bei ausserhalb 0..1);
-        # x/y zentrieren die Sonne auf den berechneten Punkt.
-        size = max(0.01, min(0.3, size))
-        screen_x = max(0.0, min(1.0 - size, x - size / 2.0))
-        screen_y = max(0.0, min(1.0 - size, y - size / 2.0))
-        ctrl.setPosition(screen_x, screen_y, size, size)
+        # Kodi's xbmcgui.Control.setPosition erwartet zwei Pixelkoordinaten,
+        # keine vier normalisierten Werte. width/height bleiben so, wie sie
+        # in der Skin-XML definiert sind. Die Position wird auf die aktuelle
+        # Fenstergroesse gerechnet und auf die sichtbare Control-Flaeche
+        # begrenzt. Vorher wurden 0..1-Werte als long an Kodi uebergeben;
+        # daraus wurde (0, 0) und die Sonne blieb auf der XML-Position stehen.
+        screen_w = max(1, self.getWidth())
+        screen_h = max(1, self.getHeight())
+        ctrl_w = max(1, ctrl.getWidth())
+        ctrl_h = max(1, ctrl.getHeight())
+        max_x = max(0, screen_w - ctrl_w)
+        max_y = max(0, screen_h - ctrl_h)
+        center_x = max(0.0, min(1.0, x)) * screen_w
+        center_y = max(0.0, min(1.0, y)) * screen_h
+        pos_x = int(round(center_x - ctrl_w / 2.0))
+        pos_y = int(round(center_y - ctrl_h / 2.0))
+        pos_x = max(0, min(max_x, pos_x))
+        pos_y = max(0, min(max_y, pos_y))
+        ctrl.setPosition(pos_x, pos_y)
 
     def _render_sun_chart(self, m):
         """Zeigt die gestrichelte Sonnenlauf-Vorhersage (sun_chart.png).
