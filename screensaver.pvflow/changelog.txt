@@ -3,6 +3,12 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.7.2
+- [fix] Batterie-Pfeile nebeneinander: Lade- und Entladepfeil
+  lagen auf identischer Position (28,021 %) und ueberlagerte
+  sich. Entladepfeil jetzt bei 24,688 %, Ladepfeil bleibt
+  28,021 % (1080p und 720p).
+
 v1.7.1
 - [neu] Debug-Setting "Debug: alle Pfeile einblenden"
   (settings -> Addon): blendet ALLE Pfeile und Pfeil-Labels ein,

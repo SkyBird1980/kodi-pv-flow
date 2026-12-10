@@ -533,7 +533,7 @@
       <texture>arrow_d_chg.png</texture>
     </control>
     <control type="image" id="509">
-      <left>28.021%</left><top>49.537%</top><width>3.333%</width><height>5.926%</height>
+      <left>24.688%</left><top>49.537%</top><width>3.333%</width><height>5.926%</height>
       <texture>arrow_u_dis.png</texture>
     </control>
     <control type="label" id="510">

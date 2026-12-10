@@ -22,7 +22,7 @@ import os
 # --------------------------------------------------------------------------
 
 ADDON_ID = 'screensaver.pvflow'
-VERSION = '1.7.1'
+VERSION = '1.7.2'
 
 # Zustands-Strings, die als "nicht vorhanden/unklar" gelten.
 _UNAVAILABLE = ('unavailable', 'unknown', None)
