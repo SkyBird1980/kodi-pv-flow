@@ -3,6 +3,15 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.16
+- [neu] Alle Pfeile blinken jetzt nicht mehr.
+  Sie werden dauerhaft angezeigt, wenn die Bedingung erfuellt ist.
+
+v1.6.15
+- [neu] Autarkie-Entität konfigurierbar:
+  Settings -> Addon -> "Autarkie-Entität"
+  (leer = sensor.wechselrichter_autarky_day)
+
 v1.6.14
 - [neu] Fusszeile: OpenDTU-Tagesertrag verschwindet jetzt
   automatisch, wenn die Front-PV-Box deaktiviert ist.

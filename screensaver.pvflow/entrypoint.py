@@ -593,7 +593,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             return
         self._vis(CID_ERR, False)
         self._tick += 1
-        blink = (self._tick % 2) == 0
+        blink = True  # Kein Blinken mehr
 
         # Box-Schalter aus den Settings (Live-Aenderung moeglich).
         addon = xbmcaddon.Addon(ADDON_ID)
