@@ -3,6 +3,23 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.0
+- [neu] Settings-Kategorie "Anzeige (Boxen)": Ein Schalter pro Box
+  (PV Ost, PV West, Kostal, Front PV, Haus, Netz, Speicher). Ist eine
+  Box aus, werden Panel-Grafik, alle Beschriftungen (Titel, kWp,
+  OpenDTU-Zeile, Kanalzeile), die Wert-Labels und die zugehoerigen
+  Pfeile komplett ausgeblendet - die zugehoerigen HA-Entitaeten werden
+  dann gar nicht erst abgefragt.
+- [neu] Settings-Kategorie "Entitaeten": Pro Box ein eigenes Feld fuer
+  die konfigurierte Entitaet (z. B. PV Ost -> sensor.wechselrichter_
+  dc1_power). Mehrere Werte pro Feld kommagetrennt (Speicher: Leistung,
+  SOC, kWh; Netz: Hz + 3 Spannungen; Front PV: 3 Kanaele). Die
+  Werte-Labels lesen ihre Entitaeten jetzt dynamisch aus den Settings,
+  statt fest verdrahtet zu sein.
+- Refactor: _metrics liest alle Anzeigewerte ueber die Settings auf
+  (BOX_DEFAULTS als Fallback), entities_from(addon) baut die
+  Abfrage-Liste aus den Box-Feldern + ent_extra.
+
 v1.5.0
 - [neu] Settings-Kategorie "Anzeige" mit zwei neuen Optionen:
   * "Front PV anzeigen" (Standard an): schaltet den kompletten

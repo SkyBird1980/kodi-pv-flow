@@ -4,8 +4,25 @@
     <setting id="ha_token" type="text" option="hidden" label="HA-Token (Long-Lived)" default=""/>
     <setting id="interval" type="number" label="Abfrage-Intervall (s)" default="10"/>
   </category>
-  <category label="Anzeige">
-    <setting id="show_front_pv" type="bool" label="Front PV anzeigen (OpenDTU + Kaenale)" default="true"/>
-    <setting id="entity_extra" type="text" label="Zusaetzliche Entitaeten (Komma-getrennt)" default=""/>
+  <category label="Anzeige (Boxen)">
+    <setting id="show_pv_ost" type="bool" label="PV Ost anzeigen" default="true"/>
+    <setting id="show_pv_west" type="bool" label="PV West anzeigen" default="true"/>
+    <setting id="show_kostal" type="bool" label="Kostal WR anzeigen" default="true"/>
+    <setting id="show_front_pv" type="bool" label="Front PV anzeigen" default="true"/>
+    <setting id="show_haus" type="bool" label="Haus anzeigen" default="true"/>
+    <setting id="show_netz" type="bool" label="Netz anzeigen" default="true"/>
+    <setting id="show_batt" type="bool" label="Speicher anzeigen" default="true"/>
+  </category>
+  <category label="Entitaeten">
+    <setting id="ent_pv_ost" type="text" label="PV Ost: DC-Leistung" default="sensor.wechselrichter_dc1_power"/>
+    <setting id="ent_pv_west" type="text" label="PV West: DC-Leistung" default="sensor.wechselrichter_dc2_power"/>
+    <setting id="ent_kostal_ac" type="text" label="Kostal: AC-Leistung" default="sensor.wechselrichter_ac_power"/>
+    <setting id="ent_front_ac" type="text" label="Front PV: AC gesamt" default="sensor.opendtu_ac_power"/>
+    <setting id="ent_front_ch" type="text" label="Front PV: Kanaele (Komma)" default="sensor.front_ch1_power,sensor.front_ch2_power,sensor.front_ch4_power"/>
+    <setting id="ent_haus" type="text" label="Haus: Verbrauch" default="sensor.hausenergie_geglattet"/>
+    <setting id="ent_netz_w" type="text" label="Netz: Leistung" default="sensor.ksem_ac_meter_watts"/>
+    <setting id="ent_netz_info" type="text" label="Netz: Hz + Spannungen (Komma)" default="sensor.ksem_ac_meter_hz,sensor.ksem_ac_meter_phase_voltage_an,sensor.ksem_ac_meter_phase_voltage_bn,sensor.ksem_ac_meter_phase_voltage_cn"/>
+    <setting id="ent_batt" type="text" label="Speicher: Leistung, SOC, kWh (Komma)" default="sensor.wechselrichter_battery_power,sensor.wechselrichter_battery_soc,number.batterie_kapazitat_aktuell"/>
+    <setting id="ent_extra" type="text" label="Zusaetzliche Entitaeten (Komma)" default=""/>
   </category>
 </settings>

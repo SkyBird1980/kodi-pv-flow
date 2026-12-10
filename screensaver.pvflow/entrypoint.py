@@ -101,68 +101,110 @@ FETCH_TIMEOUT = 15            # Sekunden pro HA-Request
 FETCH_INTERVAL_DEFAULT = 10   # Sekunden zwischen HA-Abfragen (autonom)
 FETCH_INTERVAL_MIN = 2        # Untergrenze fuer das Interval-Setting
 
-# HA-Entitaeten: Basis-Set (immer abgefragt) + optionale Gruppen.
-# Die optionale Front-PV-Gruppe (OpenDTU + 3 Kaenale) laesst sich in den
-# Settings abschalten; dann wird der Front-Bereich komplett versteckt.
+# HA-Entitaeten: Basis-Set (immer abgefragt) + box-spezifische
+# Entitaeten, die der Nutzer in den Settings pro Box konfigurieren kann.
 ENTITIES_BASE = [
     'sun.sun',
     'zone.home',
-    'sensor.wechselrichter_dc1_power',
-    'sensor.wechselrichter_dc2_power',
-    'sensor.wechselrichter_ac_power',
-    'sensor.wechselrichter_battery_power',
-    'sensor.wechselrichter_battery_soc',
     'sensor.wechselrichter_autarky_day',
     'sensor.wechselrichter_energy_pv1_day',
     'sensor.wechselrichter_energy_pv2_day',
-    'number.batterie_kapazitat_aktuell',
-    'sensor.ksem_ac_meter_watts',
-    'sensor.ksem_ac_meter_hz',
-    'sensor.ksem_ac_meter_phase_voltage_an',
-    'sensor.ksem_ac_meter_phase_voltage_bn',
-    'sensor.ksem_ac_meter_phase_voltage_cn',
-    'sensor.hausenergie_geglattet',
+    'sensor.opendtu_yield_day',
     'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
 ]
 
-# Optionale Entitaeten-Gruppe: Front-PV (OpenDTU + 3 Kaenale).
-ENTITIES_FRONT = [
-    'sensor.opendtu_ac_power',
-    'sensor.opendtu_dc_power',
-    'sensor.opendtu_yield_day',
-    'sensor.front_ch1_power',
-    'sensor.front_ch2_power',
-    'sensor.front_ch4_power',
-]
+# Default-Entitaeten pro Box (wie settings.xml-Defaults).
+BOX_DEFAULTS = {
+    'pv_ost': 'sensor.wechselrichter_dc1_power',
+    'pv_west': 'sensor.wechselrichter_dc2_power',
+    'kostal_ac': 'sensor.wechselrichter_ac_power',
+    'front_ac': 'sensor.opendtu_ac_power',
+    'front_ch': ('sensor.front_ch1_power,sensor.front_ch2_power,'
+                 'sensor.front_ch4_power'),
+    'haus': 'sensor.hausenergie_geglattet',
+    'netz_w': 'sensor.ksem_ac_meter_watts',
+    'netz_info': ('sensor.ksem_ac_meter_hz,'
+                  'sensor.ksem_ac_meter_phase_voltage_an,'
+                  'sensor.ksem_ac_meter_phase_voltage_bn,'
+                  'sensor.ksem_ac_meter_phase_voltage_cn'),
+    'batt': ('sensor.wechselrichter_battery_power,'
+             'sensor.wechselrichter_battery_soc,'
+             'number.batterie_kapazitat_aktuell'),
+}
+
+
+def entities_from(addon):
+    """Entitaeten-Liste aus den Settings zusammenstellen.
+
+    Liest pro Feld den konfigurierten Wert (Default: BOX_DEFAULTS),
+    zerlegt Komma-Listen und haengt ent_extra daran an.
+    """
+    ents = list(ENTITIES_BASE)
+    for key, default in BOX_DEFAULTS.items():
+        try:
+            # Settings-Felder heissen 'ent_<key>' (siehe settings.xml).
+            val = (addon.getSetting('ent_' + key) or '').strip()
+        except Exception:  # noqa: BLE001 - Settings-Fehler sind nicht kritisch
+            val = ''
+        if not val:
+            val = default
+        ents.extend(e.strip() for e in val.split(',') if e.strip())
+    try:
+        extra = (addon.getSetting('ent_extra') or '').strip()
+    except Exception:  # noqa: BLE001
+        extra = ''
+    ents.extend(e.strip() for e in extra.split(',') if e.strip())
+    return ents
 
 
 def entities_for(front=True, extra=()):
-    """Entitaeten-Liste aus den Settings zusammenstellen.
-
-    front: Front-PV-Entitaeten aktivieren (OpenDTU + Kaenale)
-    extra: zusaetzliche Entitaeten (entity_extra-Setting, Komma-getrennt)
-    """
+    """Abwaertskompatibel: Basis + Front-Gruppe + extra (fuer Tests)."""
     ents = list(ENTITIES_BASE)
     if front:
-        ents.extend(ENTITIES_FRONT)
+        ents.extend(e.strip() for e in BOX_DEFAULTS['front_ac'].split(','))
+        ents.extend(e.strip() for e in BOX_DEFAULTS['front_ch'].split(','))
     if extra:
         ents.extend(extra)
     return ents
 
 
-# Standard-Liste (beide Gruppen an) fuer Tests und Fallbacks.
+# Standard-Liste fuer Tests und Fallbacks.
 ENTITIES = entities_for(front=True)
 
-# Front-PV-Controls: wenn show_front_pv=false, werden diese komplett
-# versteckt (Panel + Kaenale-Zeile + Pfeil + Beschriftung).
-CID_FRONT_GROUP = (CID_PANEL_FRONT, CID_PANEL_FRONT_CHANNELS,
-                   CID_ARROW_FRONT)
+# Box-Schalter -> zugehoerige Controls (Grafik + Beschriftung + Werte
+# + Pfeile). Eine Box auszuschalten, blendet ALLES davon versteckt.
+# CID_BOX_*-Grafiken sind die Panel-Bilder (IDs 490-495 im Skin-XML).
+CID_BOX_PANEL_PV_OST = 490
+CID_BOX_PANEL_PV_WEST = 491
+CID_BOX_PANEL_FRONT = 492
+CID_BOX_PANEL_KOSTAL = 493
+CID_BOX_PANEL_HAUS = 494
+CID_BOX_PANEL_NETZ = 495
+# Statische Beschriftungen (IDs im Skin-XML vergeben):
+CID_BOX_PV_OST_TITLE = 401
+CID_BOX_PV_OST_KWP = 402
+CID_BOX_PV_WEST_TITLE = 411
+CID_BOX_PV_WEST_KWP = 412
+CID_BOX_FRONT_TITLE = 422
+CID_BOX_FRONT_ODTU = 423
+CID_BOX_FRONT_WP = 424
+CID_BOX_KOSTAL_TITLE = 432
+CID_BOX_HAUS_TITLE = 441
+CID_BOX_HAUS_VERBR = 442
+CID_BOX_NETZ_TITLE = 465
 
 # Alle Controls, die anfaenglich ausgeblendet werden (Startzustand per Code).
 INITIALLY_HIDDEN = (
     [CID_BANNER_NIGHT, CID_ERR, CID_MODE, CID_SUN, CID_SUN_CHART]
+    + list(range(401, 403))
+    + list(range(411, 413))
+    + list(range(422, 425))
+    + list(range(432, 433))
+    + list(range(441, 443))
     + list(range(453, 456))
-    + list(range(461, 464))
+    + list(range(461, 466))
+    + list(range(466, 468))
+    + list(range(490, 496))
     + list(range(500, 513))
     + [CID_BATT_FILL_BASE + 4 * lvl + mod
        for lvl in range(BATT_LEVELS) for mod in range(3)]
@@ -248,7 +290,11 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._thread = None
         self._monitor = None
         self._mode = None
-        self._show_front = True
+        # Box-Schalter (Live aus den Settings in _render gelesen).
+        self._boxes = {
+            'pv_ost': True, 'pv_west': True, 'kostal': True,
+            'front_pv': True, 'haus': True, 'netz': True, 'batt': True,
+        }
 
     # -- Lifecycle ----------------------------------------------------
 
@@ -376,24 +422,35 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         except ValueError:
             return FETCH_INTERVAL_DEFAULT
 
-    def _settings_entities(self, addon):
-        """Abgefragte Entitaeten aus den Settings.
+    def _ent(self, addon, setting_key, default_key, index=None):
+        """Liest einen Entitaeten-Namen aus den Settings.
 
-        show_front_pv steuert die Front-PV-Gruppe, entity_extra ergaenzt
-        weitere Entitaeten (Komma-getrennt). Leerer Extra-String und
-        nicht-zahlwerte Flags fallen auf die Defaults zurueck.
+        setting_key: Settings-Feld (z. B. 'ent_pv_ost')
+        default_key: Schluessel in BOX_DEFAULTS fuer den Fallback
+        index: bei Komma-Listen (z. B. 'batt' -> 0/1/2); None = erstes
         """
         try:
-            front = addon.getSetting('show_front_pv') != 'false'
-        except Exception:  # noqa: BLE001 - Settings-Fehler sind nicht kritisch
-            front = True
-        try:
-            extra = [e.strip() for e in
-                     (addon.getSetting('entity_extra') or '').split(',')
-                     if e.strip()]
+            val = (addon.getSetting(setting_key) or '').strip()
         except Exception:  # noqa: BLE001
-            extra = []
-        return entities_for(front=front, extra=extra)
+            val = ''
+        if not val:
+            val = BOX_DEFAULTS.get(default_key, '')
+        parts = [e.strip() for e in val.split(',') if e.strip()]
+        if index is None:
+            return parts[0] if parts else ''
+        return parts[index] if index < len(parts) else ''
+
+    def _front_channels(self, addon):
+        """Die 3 Front-Kanal-Entitaeten aus den Settings."""
+        e_ch = self._ent(addon, 'ent_front_ch', 'front_ch')
+        parts = [p.strip() for p in e_ch.split(',') if p.strip()]
+        while len(parts) < 3:
+            parts.append('')
+        return parts[0], parts[1], parts[2]
+
+    def _settings_entities(self, addon):
+        """Abgefragte Entitaeten aus den Settings (pro Box konfigurierbar)."""
+        return entities_from(addon)
 
     def _loop(self):
         """Immer autonom: im Settings-Intervall abrufen, jeden Tick rendern.
@@ -455,11 +512,22 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._tick += 1
         blink = (self._tick % 2) == 0
 
-        # Front-PV-Schalter aus den Settings (Live-Aenderung moeglich).
+        # Box-Schalter aus den Settings (Live-Aenderung moeglich).
         addon = xbmcaddon.Addon(ADDON_ID)
-        self._show_front = addon.getSetting('show_front_pv') != 'false'
+        for box, setting in (('pv_ost', 'show_pv_ost'),
+                             ('pv_west', 'show_pv_west'),
+                             ('kostal', 'show_kostal'),
+                             ('front_pv', 'show_front_pv'),
+                             ('haus', 'show_haus'),
+                             ('netz', 'show_netz'),
+                             ('batt', 'show_batt')):
+            try:
+                self._boxes[box] = addon.getSetting(setting) != 'false'
+            except Exception:  # noqa: BLE001
+                self._boxes[box] = True
+        self._show_front = self._boxes['front_pv']
 
-        m = self._metrics(states)
+        m = self._metrics(states, addon)
         self._render_banner(m['night'])
         # Sonne ist optional: ein Fehler darf den Haupt-Render nicht killen.
         try:
@@ -479,16 +547,40 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._render_arrows(m, blink)
         self._render_footer(m)
 
-    def _metrics(self, states):
-        """Alle Anzeigewerte aus den HA-States berechnen (wie das Overlay)."""
-        dc_ost = num(states, 'sensor.wechselrichter_dc1_power')
-        dc_west = num(states, 'sensor.wechselrichter_dc2_power')
-        k_ac = num(states, 'sensor.wechselrichter_ac_power')
-        front = num(states, 'sensor.opendtu_ac_power')
-        batt_p = num(states, 'sensor.wechselrichter_battery_power')
+    def _metrics(self, states, addon):
+        """Alle Anzeigewerte aus den HA-States berechnen (wie das Overlay).
+
+        Die Entitaeten-Namen kommen aus den Settings (Box-Konfiguration),
+        nicht hart verdrahtet - so kann der Nutzer jede Box einzeln
+        umkonfigurieren oder abschalten.
+        """
+        e_pv_ost = self._ent(addon, 'ent_pv_ost', 'pv_ost')
+        e_pv_west = self._ent(addon, 'ent_pv_west', 'pv_west')
+        e_k_ac = self._ent(addon, 'ent_kostal_ac', 'kostal_ac')
+        e_front = self._ent(addon, 'ent_front_ac', 'front_ac')
+        e_haus = self._ent(addon, 'ent_haus', 'haus')
+        e_batt = self._ent(addon, 'ent_batt', 'batt')
+        e_batt_parts = [p.strip() for p in e_batt.split(',') if p.strip()]
+        e_batt_p = e_batt_parts[0] if len(e_batt_parts) > 0 else ''
+        e_batt_soc = e_batt_parts[1] if len(e_batt_parts) > 1 else ''
+        e_batt_kwh = e_batt_parts[2] if len(e_batt_parts) > 2 else ''
+        e_grid = self._ent(addon, 'ent_netz_w', 'netz_w')
+        e_netz_info = self._ent(addon, 'ent_netz_info', 'netz_info')
+        e_info_parts = [p.strip() for p in e_netz_info.split(',') if p.strip()]
+        e_hz = e_info_parts[0] if len(e_info_parts) > 0 else ''
+        e_v_a = e_info_parts[1] if len(e_info_parts) > 1 else ''
+        e_v_b = e_info_parts[2] if len(e_info_parts) > 2 else ''
+        e_v_c = e_info_parts[3] if len(e_info_parts) > 3 else ''
+        e_ch1, e_ch2, e_ch4 = self._front_channels(addon)
+
+        dc_ost = num(states, e_pv_ost)
+        dc_west = num(states, e_pv_west)
+        k_ac = num(states, e_k_ac)
+        front = num(states, e_front)
+        batt_p = num(states, e_batt_p)
         soc = max(0.0, min(100.0,
-                           num(states, 'sensor.wechselrichter_battery_soc')))
-        grid = num(states, 'sensor.ksem_ac_meter_watts')
+                           num(states, e_batt_soc)))
+        grid = num(states, e_grid)
         if os.environ.get('PVFLOW_GRID_INVERT', GRID_INVERT_DEFAULT) == 'true':
             grid = -grid
         grid_exporting = grid < -GRID_FLOW_W
@@ -523,14 +615,14 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             'dc_west': dc_west,
             'k_ac': k_ac,
             'front': front,
-            'od_online': (is_ok(states, 'sensor.opendtu_ac_power')
-                          or is_ok(states, 'sensor.front_ch1_power')),
-            'ch1': num(states, 'sensor.front_ch1_power'),
-            'ch2': num(states, 'sensor.front_ch2_power'),
-            'ch4': num(states, 'sensor.front_ch4_power'),
+            'od_online': (is_ok(states, e_front)
+                          or is_ok(states, e_ch1)),
+            'ch1': num(states, e_ch1),
+            'ch2': num(states, e_ch2),
+            'ch4': num(states, e_ch4),
             'batt_p': batt_p,
             'soc': soc,
-            'kwh': num(states, 'number.batterie_kapazitat_aktuell'),
+            'kwh': num(states, e_batt_kwh),
             'charging': charging,
             'discharging': discharging,
             'grid': grid,
@@ -538,11 +630,11 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             'grid_exporting': grid_exporting,
             'k_ex': k_ex,
             'f_ex': f_ex,
-            'hz': num(states, 'sensor.ksem_ac_meter_hz'),
-            'v_a': num(states, 'sensor.ksem_ac_meter_phase_voltage_an'),
-            'v_b': num(states, 'sensor.ksem_ac_meter_phase_voltage_bn'),
-            'v_c': num(states, 'sensor.ksem_ac_meter_phase_voltage_cn'),
-            'house': num(states, 'sensor.hausenergie_geglattet'),
+            'hz': num(states, e_hz),
+            'v_a': num(states, e_v_a),
+            'v_b': num(states, e_v_b),
+            'v_c': num(states, e_v_c),
+            'house': num(states, e_haus),
             'autarky': num(states, 'sensor.wechselrichter_autarky_day'),
             'pv_dc': (dc_ost + dc_west
                       + num(states, 'sensor.opendtu_dc_power')),
@@ -551,8 +643,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             'f_day': num(states, 'sensor.opendtu_yield_day'),
             'exp_day': num(states, 'sensor.keller_wye_connect_three_phase_'
                                    'abcn_meter_ksem_einspeisung_tag') / 1000.0,
-            'surplus': ((max(0.0, front - num(states,
-                                              'sensor.hausenergie_geglattet'))
+            'surplus': ((max(0.0, front - num(states, e_haus))
                          > SURPLUS_MIN_W)
                         and charging
                         and k_ac < 0),
@@ -660,12 +751,28 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._vis(CID_SUN_CHART, not m.get('night', False))
 
     def _render_panels(self, m):
+        # PV Ost: Box-Grafik + Titel + kWp + Wert verbergen bei Aus.
+        ost_on = self._boxes['pv_ost']
+        self._vis(CID_BOX_PANEL_PV_OST, ost_on)
+        self._vis(CID_BOX_PV_OST_TITLE, ost_on)
+        self._vis(CID_BOX_PV_OST_KWP, ost_on)
         self._lbl(CID_PANEL_PV_OST, format_watt(m['dc_ost']) + ' W')
+        self._vis(CID_PANEL_PV_OST, ost_on)
+
+        # PV West
+        west_on = self._boxes['pv_west']
+        self._vis(CID_BOX_PANEL_PV_WEST, west_on)
+        self._vis(CID_BOX_PV_WEST_TITLE, west_on)
+        self._vis(CID_BOX_PV_WEST_KWP, west_on)
         self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_west']) + ' W')
+        self._vis(CID_PANEL_PV_WEST, west_on)
+
+        # Front PV: Panel + Titel + OpenDTU-Zeile + Kanalzeile + Wp-Zeile
         if not self._show_front:
-            # Front-PV aus: Panel + Kanalzeile komplett verstecken.
-            self._vis(CID_PANEL_FRONT, False)
-            self._vis(CID_PANEL_FRONT_CHANNELS, False)
+            for cid in (CID_BOX_PANEL_FRONT, CID_BOX_FRONT_TITLE,
+                        CID_BOX_FRONT_ODTU, CID_PANEL_FRONT,
+                        CID_PANEL_FRONT_CHANNELS, CID_BOX_FRONT_WP):
+                self._vis(cid, False)
         else:
             self._lbl(CID_PANEL_FRONT, format_watt(m['front']) + ' W AC')
             if m['od_online']:
@@ -674,14 +781,40 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                     format_watt(m['ch4'])))
             else:
                 self._lbl(CID_PANEL_FRONT_CHANNELS, 'Kanaele offline (WR aus)')
-            self._vis(CID_PANEL_FRONT, True)
-            self._vis(CID_PANEL_FRONT_CHANNELS, True)
+            for cid in (CID_BOX_PANEL_FRONT, CID_BOX_FRONT_TITLE,
+                        CID_BOX_FRONT_ODTU, CID_PANEL_FRONT,
+                        CID_PANEL_FRONT_CHANNELS, CID_BOX_FRONT_WP):
+                self._vis(cid, True)
+
+        # Kostal
+        k_on = self._boxes['kostal']
+        self._vis(CID_BOX_PANEL_KOSTAL, k_on)
+        self._vis(CID_BOX_KOSTAL_TITLE, k_on)
         self._lbl(CID_PANEL_KOSTAL, format_watt(m['k_ac']) + ' W AC')
+        self._vis(CID_PANEL_KOSTAL, k_on)
         self._lbl(CID_PANEL_KOSTAL_DC,
                   'DC ' + format_watt(m['dc_ost'] + m['dc_west']) + ' W')
+        self._vis(CID_PANEL_KOSTAL_DC, k_on)
+
+        # Haus
+        haus_on = self._boxes['haus']
+        self._vis(CID_BOX_PANEL_HAUS, haus_on)
+        self._vis(CID_BOX_HAUS_TITLE, haus_on)
+        self._vis(CID_BOX_HAUS_VERBR, haus_on)
         self._lbl(CID_PANEL_HOUSE, format_watt(m['house']) + ' W')
+        self._vis(CID_PANEL_HOUSE, haus_on)
 
     def _render_battery(self, m):
+        batt_on = self._boxes['batt']
+        # Aus: Fills + Labels + Zustands-Labels komplett verstecken.
+        if not batt_on:
+            for mod in range(3):
+                for lvl in range(BATT_LEVELS):
+                    self._vis(CID_BATT_FILL_BASE + 4 * lvl + mod, False)
+            for cid in (CID_BATT_SOC, CID_BATT_POWER, CID_BATT_CHG,
+                        CID_BATT_DIS, CID_BATT_IDLE, CID_BATT_INFO):
+                self._vis(cid, False)
+            return
         mode = 0 if m['charging'] else (1 if m['discharging'] else 2)
         level = max(0, min(BATT_LEVELS - 1,
                            int(round(m['soc'] / 5.0))))
@@ -709,6 +842,15 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                   + format_kwh_bare(m['kwh']) + ' kWh / 7,7 kWh')
 
     def _render_grid(self, m):
+        netz_on = self._boxes['netz']
+        if not netz_on:
+            for cid in (CID_BOX_PANEL_NETZ, CID_BOX_NETZ_TITLE,
+                        CID_GRID_POWER, CID_GRID_IMP, CID_GRID_EXP,
+                        CID_GRID_IDLE, CID_GRID_INFO):
+                self._vis(cid, False)
+            return
+        self._vis(CID_BOX_PANEL_NETZ, True)
+        self._vis(CID_BOX_NETZ_TITLE, True)
         self._lbl(CID_GRID_POWER, format_watt(abs(m['grid'])) + ' W')
         self._vis(CID_GRID_IMP, m['grid_importing'])
         self._vis(CID_GRID_EXP, m['grid_exporting'])
@@ -720,23 +862,40 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             '{:.2f}'.format(m['hz']).replace('.', ',')))
 
     def _render_arrows(self, m, blink):
-        self._vis(CID_ARROW_PV_OST, m['dc_ost'] >= ARROW_MIN_W and blink)
-        self._vis(CID_ARROW_PV_WEST, m['dc_west'] >= ARROW_MIN_W and blink)
-        self._vis(CID_ARROW_KOSTAL, m['k_ac'] >= ARROW_MIN_W and blink)
+        # Pfeile: nur zeigen, wenn die zugehoerige Box aktiv ist.
+        self._vis(CID_ARROW_PV_OST,
+                  self._boxes['pv_ost'] and m['dc_ost'] >= ARROW_MIN_W
+                  and blink)
+        self._vis(CID_ARROW_PV_WEST,
+                  self._boxes['pv_west'] and m['dc_west'] >= ARROW_MIN_W
+                  and blink)
+        self._vis(CID_ARROW_KOSTAL,
+                  self._boxes['kostal'] and m['k_ac'] >= ARROW_MIN_W
+                  and blink)
         self._vis(CID_ARROW_FRONT,
-                  self._show_front and m['front'] >= ARROW_MIN_W and blink)
-        self._vis(CID_ARROW_IMPORT, m['grid_importing'])
+                  self._boxes['front_pv'] and m['front'] >= ARROW_MIN_W
+                  and blink)
+        self._vis(CID_ARROW_IMPORT,
+                  self._boxes['netz'] and m['grid_importing'])
         self._vis(CID_ARROW_GRID_EXP_K,
-                  m['grid_exporting'] and m['k_ex'] > 5 and blink)
+                  self._boxes['netz'] and self._boxes['kostal']
+                  and m['grid_exporting'] and m['k_ex'] > 5 and blink)
         self._vis(CID_ARROW_GRID_EXP_F,
-                  m['grid_exporting'] and m['f_ex'] > 5 and blink)
-        self._vis(CID_ARROW_EXP_LABEL_K, m['grid_exporting'] and m['k_ex'] > 5)
+                  self._boxes['netz'] and self._boxes['front_pv']
+                  and m['grid_exporting'] and m['f_ex'] > 5 and blink)
+        self._vis(CID_ARROW_EXP_LABEL_K,
+                  self._boxes['netz'] and self._boxes['kostal']
+                  and m['grid_exporting'] and m['k_ex'] > 5)
         self._vis(CID_ARROW_EXP_LABEL_F,
-                  m['grid_exporting'] and m['f_ex'] > 5)
-        self._vis(CID_ARROW_SURPLUS, m['surplus'] and blink)
-        self._vis(CID_ARROW_SURPLUS_LABEL, m['surplus'])
-        self._vis(CID_ARROW_CHG, m['charging'])
-        self._vis(CID_ARROW_DIS, m['discharging'])
+                  self._boxes['netz'] and self._boxes['front_pv']
+                  and m['grid_exporting'] and m['f_ex'] > 5)
+        self._vis(CID_ARROW_SURPLUS,
+                  self._boxes['haus'] and self._boxes['batt']
+                  and m['surplus'] and blink)
+        self._vis(CID_ARROW_SURPLUS_LABEL,
+                  self._boxes['haus'] and self._boxes['batt'] and m['surplus'])
+        self._vis(CID_ARROW_CHG, self._boxes['batt'] and m['charging'])
+        self._vis(CID_ARROW_DIS, self._boxes['batt'] and m['discharging'])
 
     def _render_footer(self, m):
         self._lbl(CID_FOOTER_SUMMARY,

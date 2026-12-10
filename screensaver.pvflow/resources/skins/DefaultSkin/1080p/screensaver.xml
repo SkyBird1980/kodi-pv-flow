@@ -13,11 +13,11 @@
       <left>0%</left><top>0%</top><width>100%</width><height>13.889%</height>
       <texture>banner_night.png</texture>
     </control>
-    <control type="image">
+    <control type="image" id="490">
       <left>8.333%</left><top>15.741%</top><width>19.792%</width><height>13.889%</height>
       <texture>panel_src.png</texture>
     </control>
-    <control type="label">
+    <control id="401" type="label">
       <left>8.333%</left><top>17.037%</top><width>19.792%</width><height>2.407%</height>
       <label>PV Ost</label>
       <textcolor>FFB8A35E</textcolor>
@@ -31,18 +31,18 @@
       <font>font14</font>
       <align>center</align>
     </control>
-    <control type="label">
+    <control id="402" type="label">
       <left>8.333%</left><top>24.815%</top><width>19.792%</width><height>2.407%</height>
       <label>6,15 kWp</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
     </control>
-    <control type="image">
+    <control type="image" id="491">
       <left>31.25%</left><top>15.741%</top><width>19.792%</width><height>13.889%</height>
       <texture>panel_src.png</texture>
     </control>
-    <control type="label">
+    <control id="411" type="label">
       <left>31.25%</left><top>17.037%</top><width>19.792%</width><height>2.407%</height>
       <label>PV West</label>
       <textcolor>FFB8A35E</textcolor>
@@ -56,14 +56,14 @@
       <font>font14</font>
       <align>center</align>
     </control>
-    <control type="label">
+    <control id="412" type="label">
       <left>31.25%</left><top>24.815%</top><width>19.792%</width><height>2.407%</height>
       <label>6,15 kWp</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
     </control>
-    <control type="image">
+    <control type="image" id="492">
       <left>69.271%</left><top>14.815%</top><width>22.396%</width><height>15.741%</height>
       <texture>panel_front.png</texture>
     </control>
@@ -74,7 +74,7 @@
       <font>font12</font>
       <align>center</align>
     </control>
-    <control type="label">
+    <control id="423" type="label">
       <left>69.271%</left><top>17.593%</top><width>22.396%</width><height>2.037%</height>
       <label>OpenDTU (Hoymiles)</label>
       <textcolor>FFB8A35E</textcolor>
@@ -95,18 +95,18 @@
       <font>font12</font>
       <align>center</align>
     </control>
-    <control type="label">
+    <control id="424" type="label">
       <left>69.271%</left><top>26.667%</top><width>22.396%</width><height>2.222%</height>
       <label>3x 430 Wp</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
     </control>
-    <control type="image">
+    <control type="image" id="493">
       <left>25%</left><top>36.111%</top><width>18.75%</width><height>14.815%</height>
       <texture>panel_kostal.png</texture>
     </control>
-    <control type="label">
+    <control id="432" type="label">
       <left>25%</left><top>37.407%</top><width>18.75%</width><height>2.407%</height>
       <label>Kostal WR</label>
       <textcolor>FFB8A35E</textcolor>
@@ -127,11 +127,11 @@
       <font>font12</font>
       <align>center</align>
     </control>
-    <control type="image">
+    <control type="image" id="494">
       <left>58.333%</left><top>35.648%</top><width>19.792%</width><height>15.741%</height>
       <texture>panel_haus.png</texture>
     </control>
-    <control type="label">
+    <control id="441" type="label">
       <left>58.333%</left><top>37.037%</top><width>19.792%</width><height>2.407%</height>
       <label>Haus</label>
       <textcolor>FFB8A35E</textcolor>
@@ -145,7 +145,7 @@
       <font>font14</font>
       <align>center</align>
     </control>
-    <control type="label">
+    <control id="442" type="label">
       <left>58.333%</left><top>44.63%</top><width>19.792%</width><height>2.407%</height>
       <label>Verbrauch (geglätttet)</label>
       <textcolor>FFB8A35E</textcolor>
@@ -450,11 +450,11 @@
       <font>font12</font>
       <align>center</align>
     </control>
-    <control type="image">
+    <control type="image" id="495">
       <left>66.667%</left><top>57.407%</top><width>25%</width><height>19.444%</height>
       <texture>panel_netz.png</texture>
     </control>
-    <control type="label">
+    <control id="465" type="label">
       <left>66.667%</left><top>58.704%</top><width>25%</width><height>2.407%</height>
       <label>Netz (KSEM)</label>
       <textcolor>FFB8A35E</textcolor>
