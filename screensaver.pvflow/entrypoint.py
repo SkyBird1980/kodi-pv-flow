@@ -113,6 +113,10 @@ ENTITIES_BASE = [
     'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
 ]
 
+# Front-PV-Kanaele: Channel-Nummern (bis zu 4, jeder einzeln
+# konfigurier- und ausblendbar).
+FRONT_CHANNELS = ('1', '2', '3', '4')
+
 # Default-Entitaeten pro Box (wie settings.xml-Defaults).
 # Jede Entitaet hat ein eigenes Settings-Feld (kein Komma-Format mehr);
 # ent_extra bleibt die Ausnahme (Kommagetrennt fuer mehrere Extras).
@@ -166,9 +170,10 @@ def entities_for(front=True, extra=()):
     ents = list(ENTITIES_BASE)
     if front:
         ents.append(BOX_DEFAULTS['front_ac'])
-        ents.append(BOX_DEFAULTS['front_ch1'])
-        ents.append(BOX_DEFAULTS['front_ch2'])
-        ents.append(BOX_DEFAULTS['front_ch4'])
+        for ch in FRONT_CHANNELS:
+            default = BOX_DEFAULTS.get('front_ch%s' % ch)
+            if default:
+                ents.append(default)
     if extra:
         ents.extend(extra)
     return ents
@@ -218,6 +223,23 @@ LABEL_DEFAULTS = {
     'netz_title': 'Netz (KSEM)',
     'batt_hvs': 'HVS | 0,0 kWh / 7,7 kWh',
 }
+
+
+def channel_label(addon, ch):
+    """Konfigurierte Beschriftung fuer einen Front-Kanal.
+
+    Rueckgabe None = Kanal aus (Settings 'lbl_front_ch<ch>' == 'AUS'
+    ODER Entitaets-Feld leer). Sonst (Prefix, Watt-Wert) oder None
+    wenn gar nichts zu zeigen ist.
+    """
+    try:
+        lbl = (addon.getSetting('lbl_front_ch%s' % ch) or '').strip()
+    except Exception:  # noqa: BLE001
+        lbl = ''
+    if lbl.upper() == 'AUS':
+        return None
+    prefix = lbl if lbl else 'CH%s' % ch
+    return '%s %%s' % prefix
 
 
 def label_from(addon, key):
@@ -488,10 +510,25 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         return val
 
     def _front_channels(self, addon):
-        """Die 3 Front-Kanal-Entitaeten aus den Einzel-Feldern."""
-        return (self._ent(addon, 'ent_front_ch1', 'front_ch1'),
-                self._ent(addon, 'ent_front_ch2', 'front_ch2'),
-                self._ent(addon, 'ent_front_ch4', 'front_ch4'))
+        """Die 4 Front-Kanal-Entitaeten aus den Einzel-Feldern.
+
+        Ein Kanal ist aus, wenn das Entitaets-Feld leer ist ODER die
+        Beschriftung 'AUS' gesetzt ist. Leeres Feld => KEIN Fallback auf
+        einen Default (Kanal 3 ist von Haus aus leer, bis er konfiguriert
+        wird).
+        """
+        ents = []
+        for ch in FRONT_CHANNELS:
+            key = 'front_ch%s' % ch
+            if channel_label(addon, ch) is None:
+                ents.append('')
+                continue
+            try:
+                val = (addon.getSetting('ent_front_ch%s' % ch) or '').strip()
+            except Exception:  # noqa: BLE001
+                val = ''
+            ents.append(val if val else BOX_DEFAULTS.get(key, ''))
+        return tuple(ents)
 
     def _settings_entities(self, addon):
         """Abgefragte Entitaeten aus den Settings (pro Box konfigurierbar)."""
@@ -612,7 +649,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         e_v_a = self._ent(addon, 'ent_netz_v_l1', 'netz_v_l1')
         e_v_b = self._ent(addon, 'ent_netz_v_l2', 'netz_v_l2')
         e_v_c = self._ent(addon, 'ent_netz_v_l3', 'netz_v_l3')
-        e_ch1, e_ch2, e_ch4 = self._front_channels(addon)
+        e_ch = self._front_channels(addon)
 
         dc_ost = num(states, e_pv_ost)
         dc_west = num(states, e_pv_west)
@@ -657,10 +694,9 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             'k_ac': k_ac,
             'front': front,
             'od_online': (is_ok(states, e_front)
-                          or is_ok(states, e_ch1)),
-            'ch1': num(states, e_ch1),
-            'ch2': num(states, e_ch2),
-            'ch4': num(states, e_ch4),
+                          or any(e and is_ok(states, e) for e in e_ch)),
+            'ch_ents': e_ch,
+            'ch': tuple(num(states, e) if e else 0.0 for e in e_ch),
             'batt_p': batt_p,
             'soc': soc,
             'kwh': num(states, e_batt_kwh),
@@ -838,9 +874,18 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         else:
             self._lbl(CID_PANEL_FRONT, format_watt(m['front']) + ' W AC')
             if m['od_online']:
-                self._lbl(CID_PANEL_FRONT_CHANNELS, 'CH1 %s | CH2 %s | CH4 %s' % (
-                    format_watt(m['ch1']), format_watt(m['ch2']),
-                    format_watt(m['ch4'])))
+                # Kanal-Zeile: nur Kanaele mit gesetzter Entitaet und
+                # Beschriftung != 'AUS' (leeres Feld = Kanal uebersprungen).
+                parts = []
+                for ch, ent, val in zip(FRONT_CHANNELS, m['ch_ents'],
+                                         m['ch']):
+                    if not ent:
+                        continue
+                    prefix = channel_label(addon, ch)
+                    if prefix is None:
+                        continue
+                    parts.append(prefix % format_watt(val))
+                self._lbl(CID_PANEL_FRONT_CHANNELS, ' | '.join(parts))
             else:
                 self._lbl(CID_PANEL_FRONT_CHANNELS, 'Kanaele offline (WR aus)')
             for cid in (CID_BOX_PANEL_FRONT, CID_PANEL_FRONT,

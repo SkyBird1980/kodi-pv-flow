@@ -24,9 +24,14 @@
   <category label="Front PV">
     <setting id="show_front_pv" type="bool" label="Box anzeigen (inkl. Pfeile)" default="true"/>
     <setting id="ent_front_ac" type="text" label="AC gesamt" default="sensor.opendtu_ac_power"/>
-    <setting id="ent_front_ch1" type="text" label="Kanal CH1" default="sensor.front_ch1_power"/>
-    <setting id="ent_front_ch2" type="text" label="Kanal CH2" default="sensor.front_ch2_power"/>
-    <setting id="ent_front_ch4" type="text" label="Kanal CH4" default="sensor.front_ch4_power"/>
+    <setting id="ent_front_ch1" type="text" label="Kanal 1 Entitaet (leer = Kanal aus)" default="sensor.front_ch1_power"/>
+    <setting id="lbl_front_ch1" type="text" label="Kanal 1 Beschriftung (leer = CH1, AUS = aus)" default=""/>
+    <setting id="ent_front_ch2" type="text" label="Kanal 2 Entitaet (leer = Kanal aus)" default="sensor.front_ch2_power"/>
+    <setting id="lbl_front_ch2" type="text" label="Kanal 2 Beschriftung (leer = CH2, AUS = aus)" default=""/>
+    <setting id="ent_front_ch3" type="text" label="Kanal 3 Entitaet (leer = Kanal aus)" default=""/>
+    <setting id="lbl_front_ch3" type="text" label="Kanal 3 Beschriftung (leer = CH3, AUS = aus)" default=""/>
+    <setting id="ent_front_ch4" type="text" label="Kanal 4 Entitaet (leer = Kanal aus)" default="sensor.front_ch4_power"/>
+    <setting id="lbl_front_ch4" type="text" label="Kanal 4 Beschriftung (leer = CH4, AUS = aus)" default=""/>
     <setting id="lbl_front_odtu" type="text" label="Beschriftung Herstellerzeile (leer = Standard, AUS = aus)" default="OpenDTU (Hoymiles)"/>
     <setting id="lbl_front_wp" type="text" label="Beschriftung Wp-Zeile" default="3x 430 Wp"/>
   </category>

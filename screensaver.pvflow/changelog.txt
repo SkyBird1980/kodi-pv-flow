@@ -3,6 +3,13 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.4
+- [neu] Front PV: 4. Kanal (CH3) vorgesehen - jetzt bis zu 4 Kanaele,
+  jeder mit eigenem Entitaets- und Beschriftungs-Feld (lbl_front_ch1..4).
+  Kanäle sind einzeln ausblendbar: leeres Entitaets-Feld oder
+  Beschriftung "AUS" ueberspringt den Kanal in der Kanal-Zeile.
+  Standard maessig CH1/CH2/CH4 aktiv, CH3 opt-in (Stefan hat 3 Kanäle).
+
 v1.6.3
 - [neu] Beschriftungen pro Box konfigurierbar: Jede Box hat jetzt
   eigene Settings-Felder fuer ihre statischen Texte (Titel, kWp,
