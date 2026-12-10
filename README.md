@@ -17,6 +17,12 @@ Beide Addons können **parallel installiert** bleiben — sie haben eigene
 Einstellungen und holen ihre Daten unabhängig voneinander per REST aus
 Home Assistant.
 
+## Screenshots
+
+![PV Energiefluss Bildschirmschoner](docs/screenshots/screensaver-1.7.3.png)
+
+*PV Energiefluss Bildschirmschoner (v1.7.3): PV Ost/West, Kostal WR, Front PV, Haus, Netz und Speicher mit Live-Pfeilen und Sonnenbahn.*
+
 ## Installation
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
@@ -110,6 +116,10 @@ screensaver.pvflow/   # Bildschirmschoner-Addon
   resources/
     settings.xml
     skins/            # screensaver.xml (1080p/720p) + media/
+    screenshots/      # Vorschaubild (wird im Addon-Info-Bild angezeigt)
+
+docs/
+  screenshots/        # Screenshots fuer GitHub (README)
 
 dist/                 # installierbare ZIPs (pro Version)
 ```

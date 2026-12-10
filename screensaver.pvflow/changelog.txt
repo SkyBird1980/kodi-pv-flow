@@ -3,6 +3,12 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.7.4
+- [neu] Screenshot (v1.7.3-Ansicht) als Addon-Asset hinterlegt:
+  resources/screenshots/screensaver-1.7.3.png, in addon.xml als
+  <fanart> registriert (wird in der Addon-Info angezeigt).
+- [doku] Screenshot im README (docs/screenshots/) eingebettet.
+
 v1.7.3
 - [fix] Batterie-Anschluss zentriert: Lade- und Entladepfeil
   (id 508/509) um ~1,7 % nach rechts verschoben (29,688 % bzw.
