@@ -505,7 +505,7 @@
       <texture>arrow_ld_amber.png</texture>
     </control>
     <control type="image" id="502">
-      <left>39.6%</left><top>41.2%</top><width>18.3%</width><height>4.5%</height>
+      <left>39.6%</left><top>40.556%</top><width>18.3%</width><height>5.926%</height>
       <texture>arrow_r_ac_long.png</texture>
     </control>
     <control type="image" id="503">
