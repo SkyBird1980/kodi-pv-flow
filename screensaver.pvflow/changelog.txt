@@ -3,6 +3,11 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.4.14
+- [change] Sonnenlauf-Bahn optisch ueberarbeitet: schwarz statt grau,
+  1px duenn statt 3px, und wird im Skin-XML hinter die Sonne gelegt
+  (Control 314 vor 313), damit die Sonne ueber der Bahn liegt.
+
 v1.4.13
 - Die graue Sonnenlauf-Bahn (sun_chart.png) wird taeglich einmal aus dem
   echten Sonnenstand fuer heute neu berechnet (Datum + Breitengrad/

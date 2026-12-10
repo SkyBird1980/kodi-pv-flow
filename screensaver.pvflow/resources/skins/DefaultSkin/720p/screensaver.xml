@@ -589,13 +589,13 @@
       <font>font12</font>
       <align>right</align>
     </control>
-    <control type="image" id="313">
-      <left>48%</left><top>5%</top><width>4%</width><height>4%</height>
-      <texture>sun.png</texture>
-    </control>
     <control type="image" id="314">
       <left>0%</left><top>0%</top><width>100%</width><height>100%</height>
       <texture>sun_chart.png</texture>
+    </control>
+    <control type="image" id="313">
+      <left>48%</left><top>5%</top><width>4%</width><height>4%</height>
+      <texture>sun.png</texture>
     </control>
     <control type="label" id="312">
       <left>68%</left><top>2%</top><width>30%</width><height>5%</height>

@@ -22,12 +22,12 @@ W, H = 1920, 1080
 Y_HORIZON = 0.10
 Y_ZENIT = 0.015
 
-# Bogen: gestrichelt, grau.
-ARC_COLOR = (150, 150, 150)
-ARC_ALPHA = 160
+# Bogen: gestrichelt, schwarz, dünn.
+ARC_COLOR = (0, 0, 0)
+ARC_ALPHA = 200
 ARC_DASH = 16      # Pixel Segment
 ARC_GAP = 10       # Pixel Luecke
-ARC_THICK = 3      # Strichstaerke
+ARC_THICK = 1      # Strichstaerke (einfacher Pixelstrich)
 
 _base = None
 
