@@ -39,7 +39,7 @@
     <setting id="show_haus" type="bool" label="Box anzeigen" default="true"/>
     <setting id="ent_haus" type="text" label="Verbrauch" default="sensor.hausenergie_geglattet"/>
     <setting id="lbl_haus_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="Haus"/>
-    <setting id="lbl_haus_verbr" type="text" label="Beschriftung Verbrauchszeile" default="Verbrauch (geglattaetet)"/>
+    <setting id="lbl_haus_verbr" type="text" label="Beschriftung Verbrauchszeile" default="Verbrauch (geglättet)"/>
   </category>
   <category label="Netz">
     <setting id="show_netz" type="bool" label="Box anzeigen" default="true"/>

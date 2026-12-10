@@ -219,7 +219,7 @@ LABEL_DEFAULTS = {
     'front_wp': '3x 430 Wp',
     'kostal_title': 'Kostal WR',
     'haus_title': 'Haus',
-    'haus_verbr': 'Verbrauch (geglattaetet)',
+    'haus_verbr': 'Verbrauch (geglättet)',
     'netz_title': 'Netz (KSEM)',
     'batt_hvs': 'HVS | 0,0 kWh / 7,7 kWh',
 }

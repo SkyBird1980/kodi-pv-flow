@@ -3,6 +3,10 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.5
+- [fix] Haus: Standard-Beschriftung der Verbrauchszeile korrigiert:
+  "Verbrauch (geglättet)" (settings.xml + Code-Default).
+
 v1.6.4
 - [neu] Front PV: 4. Kanal (CH3) vorgesehen - jetzt bis zu 4 Kanaele,
   jeder mit eigenem Entitaets- und Beschriftungs-Feld (lbl_front_ch1..4).
