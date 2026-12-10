@@ -4,6 +4,9 @@
     <setting id="ha_token" type="text" option="hidden" label="HA-Token (Long-Lived)" default=""/>
     <setting id="interval" type="number" label="Abfrage-Intervall (s)" default="10"/>
   </category>
+  <category label="Addon">
+    <setting id="show_sun_chart" type="bool" label="Sonnenbahn (Strich) anzeigen" default="true"/>
+  </category>
   <category label="PV Ost">
     <setting id="show_pv_ost" type="bool" label="Box anzeigen" default="true"/>
     <setting id="ent_pv_ost" type="text" label="DC-Leistung" default="sensor.wechselrichter_dc1_power"/>
@@ -59,8 +62,5 @@
   </category>
   <category label="Zusaetzliche Entitaeten">
     <setting id="ent_extra" type="text" label="Weitere Entitaeten (Komma-getrennt)" default=""/>
-  </category>
-  <category label="Addon">
-    <setting id="show_sun_chart" type="bool" label="Sonnenbahn (Strich) anzeigen" default="true"/>
   </category>
 </settings>

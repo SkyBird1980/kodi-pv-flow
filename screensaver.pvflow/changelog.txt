@@ -3,6 +3,10 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.6.10
+- [chg] Settings: Kategorie "Addon" (u. a. Sonnenbahn-Schalter)
+  an zweite Stelle verschoben, direkt nach "Home Assistant".
+
 v1.6.9
 - [fix] Pfeil Kostal-Haus (502): Groesse korrigiert. Der Pfeil
   ragte mit 28,1 % Breite um ~6 % ueber die Haus-Box hinaus und
