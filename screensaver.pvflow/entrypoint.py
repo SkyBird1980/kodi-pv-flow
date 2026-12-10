@@ -166,23 +166,6 @@ def entities_from(addon):
     return ents
 
 
-def entities_for(front=True, extra=()):
-    """Abwaertskompatibel: Basis + Front-Gruppe + extra (fuer Tests)."""
-    ents = list(ENTITIES_BASE)
-    if front:
-        ents.append(BOX_DEFAULTS['front_ac'])
-        for ch in FRONT_CHANNELS:
-            default = BOX_DEFAULTS.get('front_ch%s' % ch)
-            if default:
-                ents.append(default)
-    if extra:
-        ents.extend(extra)
-    return ents
-
-
-# Standard-Liste fuer Tests und Fallbacks.
-ENTITIES = entities_for(front=True)
-
 # Box-Schalter -> zugehoerige Controls (Grafik + Beschriftung + Werte
 # + Pfeile). Eine Box auszuschalten, blendet ALLES davon versteckt.
 # CID_BOX_*-Grafiken sind die Panel-Bilder (IDs 490-495 im Skin-XML).
@@ -204,11 +187,6 @@ CID_BOX_KOSTAL_TITLE = 432
 CID_BOX_HAUS_TITLE = 441
 CID_BOX_HAUS_VERBR = 442
 CID_BOX_NETZ_TITLE = 465
-#Hz-Zeile der Netz-Box (statisches Label im Skin-XML, Code-Text).
-CID_BOX_NETZ_HZ = 464
-#HVS-Zeile der Speicher-Box (Code-Text).
-CID_BOX_BATT_HVS = 456
-
 # Default-Beschriftungen pro Box (settings-Standard). Leerer String im
 # Settings-Feld blendet das Label aus; ein Feld mit Text schreibt es.
 LABEL_DEFAULTS = {
@@ -265,8 +243,7 @@ INITIALLY_HIDDEN = (
     + list(range(432, 433))
     + list(range(441, 443))
     + list(range(453, 456))
-    + list(range(461, 466))
-    + list(range(466, 468))
+    + list(range(461, 468))
     + list(range(490, 496))
     + list(range(500, 513))
     + [CID_BATT_FILL_BASE + 4 * lvl + mod
@@ -297,12 +274,13 @@ def sun_position(elev, azim):
     return screen_x, screen_y, size
 
 
-def fetch_states(url, token, entities=None):
+def fetch_states(url, token, entities):
     """Holt alle HA-States in einem Request und filtert die Addon-Entitaeten.
 
-    entities: Liste der abzufragenden Entitaeten (Default: ENTITIES).
+    entities: Liste der abzufragenden Entitaeten (Pflicht - kommt aus
+    den Settings, siehe entities_from/_settings_entities).
     """
-    ents = set(entities if entities is not None else ENTITIES)
+    ents = set(entities)
     req = urllib.request.Request(url.rstrip('/') + '/api/states')
     req.add_header('Authorization', AUTH_PREFIX + token)
     req.add_header('User-Agent', 'kodi-' + ADDON_ID)
@@ -349,7 +327,6 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._chart_file = 'sun_chart.png'
         self._batt_sel = None
         self._banner = None
-        self._tick = 0
         self._thread = None
         self._monitor = None
         self._mode = None
@@ -538,8 +515,8 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
     def _loop(self):
         """Immer autonom: im Settings-Intervall abrufen, jeden Tick rendern.
 
-        Bei Abruffehler bleiben die letzten Werte sichtbar (Pfeile blinken
-        weiter), die Fehlerzeile informiert zusaetzlich. Die Uhrzeit wird
+        Bei Abruffehler bleiben die letzten Werte sichtbar, die Fehlerzeile
+        informiert zusaetzlich. Die Uhrzeit wird
         unabhaengig von HA-Daten und Fehlerzustaenden jeden Tick gesetzt.
         """
         states = None
@@ -592,8 +569,6 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             self._err('Warte auf Daten ...')
             return
         self._vis(CID_ERR, False)
-        self._tick += 1
-        blink = True  # Kein Blinken mehr
 
         # Box-Schalter aus den Settings (Live-Aenderung moeglich).
         addon = xbmcaddon.Addon(ADDON_ID)
@@ -627,7 +602,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._render_panels(m, addon)
         self._render_battery(m)
         self._render_grid(m)
-        self._render_arrows(m, blink)
+        self._render_arrows(m)
         self._render_footer(m)
 
     def _metrics(self, states, addon):
@@ -998,28 +973,24 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         # v1.6.0 nie wieder eingeblendet -> hier explizit sichtbar schalten.
         self._vis(CID_GRID_INFO, True)
 
-    def _render_arrows(self, m, blink):
+    def _render_arrows(self, m):
         # Pfeile: nur zeigen, wenn die zugehoerige Box aktiv ist.
         self._vis(CID_ARROW_PV_OST,
-                  self._boxes['pv_ost'] and m['dc_ost'] >= ARROW_MIN_W
-                  and blink)
+                  self._boxes['pv_ost'] and m['dc_ost'] >= ARROW_MIN_W)
         self._vis(CID_ARROW_PV_WEST,
-                  self._boxes['pv_west'] and m['dc_west'] >= ARROW_MIN_W
-                  and blink)
+                  self._boxes['pv_west'] and m['dc_west'] >= ARROW_MIN_W)
         self._vis(CID_ARROW_KOSTAL,
-                  self._boxes['kostal'] and m['k_ac'] >= ARROW_MIN_W
-                  and blink)
+                  self._boxes['kostal'] and m['k_ac'] >= ARROW_MIN_W)
         self._vis(CID_ARROW_FRONT,
-                  self._boxes['front_pv'] and m['front'] >= ARROW_MIN_W
-                  and blink)
+                  self._boxes['front_pv'] and m['front'] >= ARROW_MIN_W)
         self._vis(CID_ARROW_IMPORT,
                   self._boxes['netz'] and m['grid_importing'])
         self._vis(CID_ARROW_GRID_EXP_K,
                   self._boxes['netz'] and self._boxes['kostal']
-                  and m['grid_exporting'] and m['k_ex'] > 5 and blink)
+                  and m['grid_exporting'] and m['k_ex'] > 5)
         self._vis(CID_ARROW_GRID_EXP_F,
                   self._boxes['netz'] and self._boxes['front_pv']
-                  and m['grid_exporting'] and m['f_ex'] > 5 and blink)
+                  and m['grid_exporting'] and m['f_ex'] > 5)
         self._vis(CID_ARROW_EXP_LABEL_K,
                   self._boxes['netz'] and self._boxes['kostal']
                   and m['grid_exporting'] and m['k_ex'] > 5)
@@ -1028,7 +999,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                   and m['grid_exporting'] and m['f_ex'] > 5)
         self._vis(CID_ARROW_SURPLUS,
                   self._boxes['haus'] and self._boxes['batt']
-                  and m['surplus'] and blink)
+                  and m['surplus'])
         self._vis(CID_ARROW_SURPLUS_LABEL,
                   self._boxes['haus'] and self._boxes['batt'] and m['surplus'])
         self._vis(CID_ARROW_CHG, self._boxes['batt'] and m['charging'])

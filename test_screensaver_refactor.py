@@ -166,7 +166,6 @@ def test_entrypoint():
     check('SUN_SIZE_MAX', ep.SUN_SIZE_MAX, 0.22)
     check('BATT_LEVELS', ep.BATT_LEVELS, 21)
     check('FETCH_INTERVAL_MIN', ep.FETCH_INTERVAL_MIN, 2)
-    check('ENTITIES sun.sun', 'sun.sun' in ep.ENTITIES, True)
     check('ENTITIES_BASE sun.sun', 'sun.sun' in ep.ENTITIES_BASE, True)
     check('ENTITIES_BASE ksem nicht mehr hart', 'sensor.ksem_ac_meter_watts' in ep.ENTITIES_BASE, False)
     check('BOX_DEFAULTS netz_w', 'sensor.ksem_ac_meter_watts' in ep.BOX_DEFAULTS['netz_w'], True)
@@ -175,9 +174,6 @@ def test_entrypoint():
     check('BOX_DEFAULTS front_ch4', ep.BOX_DEFAULTS['front_ch4'], 'sensor.front_ch4_power')
     check('BOX_DEFAULTS batt_p', ep.BOX_DEFAULTS['batt_p'], 'sensor.wechselrichter_battery_power')
     check('BOX_DEFAULTS netz_hz', ep.BOX_DEFAULTS['netz_hz'], 'sensor.ksem_ac_meter_hz')
-    check('entities_for front=False', 'sensor.front_ch1_power' in ep.entities_for(front=False), False)
-    check('entities_for front=True', 'sensor.front_ch1_power' in ep.entities_for(front=True), True)
-    check('entities_for extra', 'sensor.test_extra' in ep.entities_for(front=True, extra=['sensor.test_extra']), True)
     check('Box-CID-Panel 490', ep.CID_BOX_PANEL_PV_OST, 490)
     check('Box-CID-Panel 495', ep.CID_BOX_PANEL_NETZ, 495)
     import inspect

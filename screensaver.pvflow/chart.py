@@ -88,11 +88,6 @@ def todays_path(lat, lon, day_of_year=None, step_min=5):
     return pts
 
 
-def _put(px, py, color, alpha):
-    if 0 <= px < W and 0 <= py < H:
-        _base[py][px] = (color[0], color[1], color[2], alpha)
-
-
 def _blend(px, py, color, alpha):
     if 0 <= px < W and 0 <= py < H:
         old = _base[py][px]

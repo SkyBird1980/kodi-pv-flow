@@ -3,6 +3,13 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.7.0
+- [cleanup] Code aufgeraeumt (keine Funktionsaenderung):
+  40 unbenutzte Pfeil-Texturen entfernt, toter Code (_put in
+  chart.py, _tick-Zähler, blink-Reste) entfernt, doppelte
+  CID-Konstanten bereinigt, ueberlappende Ranges in
+  INITIALLY_HIDDEN zusammengefasst, Tests nachgezogen.
+
 v1.6.16
 - [neu] Alle Pfeile blinken jetzt nicht mehr.
   Sie werden dauerhaft angezeigt, wenn die Bedingung erfuellt ist.
