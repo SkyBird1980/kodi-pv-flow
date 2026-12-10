@@ -13,8 +13,9 @@
     <description lang="de">Zeigt den PV-Energiefluss (PV, Speicher, Haus, Netz) als Overlay auf dem Kodi-Bildschirm. Konfiguration: URL, Long-Lived-Token und Abfrageintervall in den Addon-Einstellungen. Pfeile und Batterie fuellen sich waehrend des Betriebs animiert auf.</description>
     <description lang="en">Shows the PV power flow (PV, battery, house, grid) as an overlay on the Kodi screen. Configure URL, long-lived token and polling interval in the addon settings. Arrows and battery fill animate at runtime.</description>
     <news>Versionsstand eingefroren (1.1.12). Dieses Addon wird
-		nicht weiterentwickelt; der Bildschirmschoner (screensaver.pvflow)
-		ist der gepflegte Nachfolger.
+		nicht weiterentwickelt; spaeter wird das Overlay aus dem Stand
+		des Bildschiners (screensaver.pvflow) als normales Addon
+		nachgezogen.
 	</news>
     <disclaimer lang="de">Nur privat. Home-Assistant-Zugangsdaten werden lokal in den Addon-Einstellungen gespeichert.</disclaimer>
     <platform>all</platform>

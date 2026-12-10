@@ -18,11 +18,11 @@ Einstellungen und holen ihre Daten unabhängig voneinander per REST aus
 Home Assistant.
 
 > **⚠️ Hinweis zum Overlay-Addon (`script.pvflow`):** Der Stand 1.1.12
-> läuft, wird aber **nicht weiterentwickelt** (eingefroren). Der
-> gepflegte Nachfolger ist der Bildschirmschoner `screensaver.pvflow`.
-> Das Overlay bleibt installierbar und funktionsfähig; wer es
-> nachziehen will (z. B. Bugfixes, neue HA-Entitäten), muss es
-> separat anfordern — es gibt keine automatischen Updates dafür.
+> läuft, wird aber **nicht mehr weiterentwickelt** (eingefroren).
+> Der aktuelle Stand liegt im Bildschirmschoner `screensaver.pvflow`.
+> **Geplant:** Das Overlay wird zu einem späteren Zeitpunkt aus dem
+> Stand des Bildschirmschoners als normales, ausführbares Addon
+> nachgezogen. Bis dahin bleibt `script.pvflow` auf 1.1.12.
 
 ## Screenshots
 
@@ -49,7 +49,8 @@ Home Assistant.
 
 Ein Update funktioniert genauso: neue ZIP installieren, Kodi neu starten.
 Ausnahme: `script.pvflow` wird nicht mehr weiterentwickelt (siehe
-Hinweis oben) — das Overlay bleibt auf dem eingefrorenen Stand 1.1.12.
+Hinweis oben) — das Overlay wird später aus dem Stand des
+Bildschirmschoners als normales Addon nachgezogen.
 
 ## Home Assistant: Long-Lived Access Token erstellen
 
