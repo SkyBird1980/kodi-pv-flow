@@ -211,7 +211,8 @@ CID_BOX_PV_OST_TITLE = 401
 CID_BOX_PV_OST_KWP = 402
 CID_BOX_PV_WEST_TITLE = 411
 CID_BOX_PV_WEST_KWP = 412
-CID_BOX_FRONT_TITLE = 422
+# CID_BOX_FRONT_TITLE = 422  # existiert nicht im Skin-XML (Front-Box hat
+#                              keinen separaten Titel-Label)
 CID_BOX_FRONT_ODTU = 423
 CID_BOX_FRONT_WP = 424
 CID_BOX_KOSTAL_TITLE = 432
@@ -270,11 +271,11 @@ INITIALLY_HIDDEN = (
     [CID_BANNER_NIGHT, CID_ERR, CID_MODE, CID_SUN, CID_SUN_CHART]
     + list(range(401, 403))
     + list(range(411, 413))
-    + list(range(422, 425))
+    + list(range(423, 425))
     + list(range(432, 433))
     + list(range(441, 443))
     + list(range(453, 456))
-    + list(range(461, 468))
+    + list(range(461, 466))
     + list(range(490, 496))
     + list(range(500, 513))
     + [CID_BATT_FILL_BASE + 4 * lvl + mod
@@ -897,7 +898,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
 
         # Front PV: Panel + Titel + OpenDTU-Zeile + Kanalzeile + Wp-Zeile
         if not self._show_front:
-            for cid in (CID_BOX_PANEL_FRONT, CID_BOX_FRONT_TITLE,
+            for cid in (CID_BOX_PANEL_FRONT,
                         CID_BOX_FRONT_ODTU, CID_PANEL_FRONT,
                         CID_PANEL_FRONT_CHANNELS, CID_BOX_FRONT_WP):
                 self._vis(cid, False)
@@ -1127,9 +1128,8 @@ def main():
         xbmc.log('[pvflow] getCurrentWindowId fehlgeschlagen',
                  xbmc.LOGWARNING)
     if prev_window not in PREVIOUS_WINDOWS:
-        xbmc.log('[pvflow] Ursprungsfenster %s nicht in der Liste - '
-                 'Fallback Homescreen' % prev_window, xbmc.LOGDEBUG)
         prev_window = 0
+    xbmc.log('[pvflow] prev_window=%s' % prev_window, xbmc.LOGINFO)
     dlg = PVFlowDialog('main.xml', addon_path(), 'DefaultSkin')
     dlg.doModal()
     # Zusaetzliche Sicherheit: falls Kodi das Fenster geschlossen hat,
@@ -1137,18 +1137,28 @@ def main():
     # wartet CPythonInvoker bis zum Kill ('script didn't stop in 5s').
     dlg.shutdown()
     del dlg
-    # Zuerueck zum Ursprungsfenster: DoModal()+del dlg laesst Kodi sonst
-    # im Programm-Listing landen. Wichtig: kurz warten, bis Kodi das
-    # Modal-Fenster abgeschlossen hat, sonst "Activate of window refused
-    # because there are active modal dialogs" -> Fehler-Sound.
-    time.sleep(0.3)
-    try:
-        if prev_window:
-            xbmc.executebuiltin('ActivateWindow(%d)' % prev_window)
-        else:
-            xbmc.executebuiltin('ActivateWindow(10000)')
-    except Exception:
-        xbmc.log('[pvflow] ActivateWindow fehlgeschlagen', xbmc.LOGERROR)
+    # Zuerueck zum Startfenster: DoModal()+del dlg laesst Kodi sonst im
+    # Programm-Listing landen. Wichtig: Kodi schliesst das Plugin-Fenster
+    # teils ERST nach dem Skript-Ende ab (GetDirectory auf
+    # plugin://script.pvflow/), ein einzelnes ActivateWindow nach 0.3 s
+    # verliert dann gegen dieses Refresh. Deshalb: bis zu ~3 s mit
+    # Pruefung des aktuellen Fensters wiederholen.
+    target = prev_window if prev_window else 10000
+    for attempt in range(6):
+        time.sleep(0.4)
+        try:
+            cur = xbmcgui.getCurrentWindowId()
+        except Exception:
+            cur = -1
+        if cur == target:
+            break
+        xbmc.log('[pvflow] return: current=%s target=%s (Versuch %d)'
+                 % (cur, target, attempt + 1), xbmc.LOGINFO)
+        try:
+            xbmc.executebuiltin('ActivateWindow(%d)' % target)
+        except Exception:
+            xbmc.log('[pvflow] ActivateWindow fehlgeschlagen',
+                     xbmc.LOGERROR)
 
 
 if __name__ == '__main__':

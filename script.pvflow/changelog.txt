@@ -3,6 +3,16 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.4 (11.12.2026)
+- [FIX] Return-Path: Ein einmaliges ActivateWindow nach 0.3 s verliert
+  gegen das Plugin-Fenster-Refresh von Kodi (GetDirectory auf
+  plugin://script.pvflow/). Jetzt: Retry-Loop bis ~3 s mit Pruefung des
+  aktuellen Fenster-Wechsels.
+- [FIX] prev_window-Wert + jeder ActivateWindow-Versuch wird jetzt per
+  INFO geloggt (Diagnose im Debug-Log).
+- [CHORE] Nicht existierende Controls 422/466/467 aus dem Code entfernt
+  (Exzeptionen "Non-Existent Control" im Debug-Log).
+
 v2.0.3 (11.12.2026)
 - [FIX] Return-Path-Fix: Kodi 21+ oeffnet beim Start eines
   Pluginsource-Addons zuerst das virtuelle Fenster 146 ('Programm
