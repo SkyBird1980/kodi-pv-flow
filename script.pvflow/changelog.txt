@@ -3,6 +3,15 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.2 (11.12.2026)
+- [FIX] Sackgassen-Rueckkehr behoben: Beim Start ueber den Homescreen
+  merkte sich das Addon die zwischenzeitliche Programm-Listenansicht
+  ('Programm Addons') als Ursprungsfenster und landete danach dort.
+  Zurueckgesprungen wird jetzt nur zu stabil wiedereroeffnbaren
+  Fenstern (Homescreen, Datei-Browser); alles andere faellt auf den
+  Homescreen zurueck.
+- [AENDERUNG] Close-Button heisst jetzt "Beenden".
+
 v2.0.1 (11.12.2026)
 - [FIX] Ruecksprung zum Ursprungsfenster: die Fenster-ID wird vor dem
   Oeffnen gemerkt und danach gezielt wieder aktiviert (statt

@@ -38,6 +38,17 @@ from pvcommon import (ADDON_ID, VERSION, addon_path, format_kwh,
 # das Fenster, damit doModal() zurueckgibt.
 CID_CLOSE_BUTTON = 330
 
+# Fenster, ZU denen nach dem Schliessen zurueckgesprungen werden darf
+# (stabil wiedereroeffnbar). Alles andere (z. B. die zwischenzeitliche
+# Programm-Listenansicht beim Start vom Homescreen) faellt auf den
+# Homescreen (10000) zurueck.
+PREVIOUS_WINDOWS = (
+    10000,   # Homescreen
+    10001,   # Programme-Verzeichnis (alt)
+    10041,   # Video-Dateibrowser
+    10049,   # Musik-Dateibrowser
+)
+
 TICK = 1.0                    # Sekunden pro Render-Durchlauf
 ARROW_MIN_W = 15.0            # Pfeile erst ab dieser Leistung sichtbar
 BATT_FLOW_W = 20.0            # Batterie-Ladefluss-Schwelle
@@ -1083,15 +1094,21 @@ def main():
                 'Einstellungen eingeben.')
             return
     xbmc.log('[pvflow] addon start v%s' % VERSION, xbmc.LOGINFO)
-    # Ursprungsfenster MERKEN, bevor das Modal-Fenster oeffnet: so kann
-    # danach garantiert zuruekgesprungen werden (ActivateWindow(10000)
-    # landet je nach Startpfad im falschen Fenster).
+    # Ursprungsfenster MERKEN, bevor das Modal-Fenster oeffnet. Aber
+    # nur zu stabil wiedereroeffnbaren Fenstern zurueckkehren: beim
+    # Start ueber den Homescreen oeffnet Kodi zwischenzeitlich die
+    # Programm-Listenansicht (eine einzelne Kachel 'Programm-Addons')
+    # - dorthin darf NICHT zurueckgesprungen werden (Sackgasse).
     prev_window = 0
     try:
         prev_window = xbmcgui.getCurrentWindowId()
     except Exception:
         xbmc.log('[pvflow] getCurrentWindowId fehlgeschlagen',
                  xbmc.LOGWARNING)
+    if prev_window not in PREVIOUS_WINDOWS:
+        xbmc.log('[pvflow] Ursprungsfenster %s nicht in der Liste - '
+                 'Fallback Homescreen' % prev_window, xbmc.LOGDEBUG)
+        prev_window = 0
     dlg = PVFlowDialog('main.xml', addon_path(), 'DefaultSkin')
     dlg.doModal()
     # Zusaetzliche Sicherheit: falls Kodi das Fenster geschlossen hat,

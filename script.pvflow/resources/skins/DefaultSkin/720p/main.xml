@@ -612,7 +612,7 @@
     </control>
     <control type="button" id="330">
       <left>88.5%</left><top>95.8%</top><width>9.5%</width><height>3.4%</height>
-      <label>Close</label>
+      <label>Beenden</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
