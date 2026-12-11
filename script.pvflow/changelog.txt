@@ -3,6 +3,13 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.5 (11.12.2026)
+- [FIX] Return-Path: War das Startfenster MyPrograms (10001), zeigt
+  dieses nach dem Plugin-Start das kaputte plugin://-Listing
+  (GetDirectory-Fehler). Dorthin zurueckzukehren ist sinnlos - das
+  Addon kehrt jetzt in diesem Fall direkt zum Homescreen (10000)
+  zurueck, wie beim manuellen Rechtsklick/Back.
+
 v2.0.4 (11.12.2026)
 - [FIX] Return-Path: Ein einmaliges ActivateWindow nach 0.3 s verliert
   gegen das Plugin-Fenster-Refresh von Kodi (GetDirectory auf

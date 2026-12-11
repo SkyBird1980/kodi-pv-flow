@@ -1144,6 +1144,14 @@ def main():
     # verliert dann gegen dieses Refresh. Deshalb: bis zu ~3 s mit
     # Pruefung des aktuellen Fensters wiederholen.
     target = prev_window if prev_window else 10000
+    if target == 10001:
+        # MyPrograms zeigt nach einem Plugin-Start das kaputte
+        # plugin://-Listing (GetDirectory-Fehler). Dorthin zurueckkehren
+        # ist sinnlos; lieber direkt zum Homescreen (10000) - das
+        # entspricht dem manuellen Rechtsklick/Back des Nutzers.
+        xbmc.log('[pvflow] Startfenster war MyPrograms (10001) mit '
+                 'Plugin-Listing - ziel Homescreen 10000', xbmc.LOGINFO)
+        target = 10000
     for attempt in range(6):
         time.sleep(0.4)
         try:
