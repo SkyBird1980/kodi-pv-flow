@@ -3,6 +3,15 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.6 (11.12.2026)
+- [FIX] Fehlergeraeusche beim Beenden: ActivateWindow aus dem laufenden
+  Skript heraus wird von Kodi abgelehnt, solange der Busy-Dialog aktiv
+  ist ('active modal dialogs') - jeder der 6 Retry-Versuche erzeugte
+  einen Fehlereton. Jetzt: nach dem Schliessen startet eine kleine
+  Helper-Instanz per RunPlugin, die erst nach dem Ende des Hauptskripts
+  (Busy-Dialog weg, Container-Refresh abgewartet) zum Ziel-Fenster
+  zurueckkehrt. MyPrograms->Homescreen-Mapping bleibt erhalten.
+
 v2.0.5 (11.12.2026)
 - [FIX] Return-Path: War das Startfenster MyPrograms (10001), zeigt
   dieses nach dem Plugin-Start das kaputte plugin://-Listing

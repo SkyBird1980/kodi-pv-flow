@@ -23,6 +23,8 @@ nicht weitergefuehrt.
 
 import json
 import os
+import re
+import sys
 import threading
 import time
 import urllib.request
@@ -1088,7 +1090,75 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             self._lbl(CID_FOOTER_DAY, '   |   '.join(parts))
 
 
+def _return_target_from_argv():
+    """Helper-Modus erkennen: 'plugin://script.pvflow/return-<id>'.
+
+    Der Rueckkehr-Helper wird per RunPlugin aus der Hauptinstanz
+    gestartet; Kodi uebergibt den Pfad dann in sys.argv[2].
+    """
+    try:
+        arg = sys.argv[2] if len(sys.argv) > 2 else ''
+    except Exception:  # noqa: BLE001
+        arg = ''
+    m = re.match(r'^/return-(\d+)$', (arg or '').strip())
+    return int(m.group(1)) if m else None
+
+
+def _run_return(target):
+    """Helper-Instanz: erst NACH dem Ende des Hauptskripts (Busy-Dialog
+    weg) zum Ziel-Fenster zurueckkehren. ActivateWindow aus einem
+    laufenden Skript heraus wird von Kodi abgelehnt ('active modal
+    dialogs'), und jeder abgelehnte Versuch erzeugt einen Fehlereton.
+    """
+    xbmc.log('[pvflow] return-helper gestartet, ziel=%s' % target,
+             xbmc.LOGINFO)
+    for _ in range(24):  # max ~6 s auf den Busy-Dialog warten
+        try:
+            busy = xbmc.getCondVisibility('Window.IsActive(busy)')
+        except Exception:  # noqa: BLE001
+            busy = False
+        if not busy:
+            break
+        time.sleep(0.25)
+    time.sleep(1.2)  # Plugin-Container-Refresh abwarten lassen
+    for attempt in range(5):
+        try:
+            cur = xbmcgui.getCurrentWindowId()
+        except Exception:  # noqa: BLE001
+            cur = -1
+        if cur == target:
+            xbmc.log('[pvflow] return-helper: bereits am Ziel %s' % target,
+                     xbmc.LOGINFO)
+            return
+        try:
+            busy = xbmc.getCondVisibility('Window.IsActive(busy)')
+        except Exception:  # noqa: BLE001
+            busy = False
+        if busy:
+            time.sleep(0.4)
+            continue
+        try:
+            xbmc.executebuiltin('ActivateWindow(%d)' % target)
+            xbmc.log('[pvflow] return-helper: ActivateWindow(%s) '
+                     '(Versuch %d)' % (target, attempt + 1),
+                     xbmc.LOGINFO)
+        except Exception:  # noqa: BLE001
+            xbmc.log('[pvflow] return-helper: ActivateWindow '
+                     'fehlgeschlagen', xbmc.LOGERROR)
+        time.sleep(0.5)
+    try:
+        xbmc.log('[pvflow] return-helper: Ende, current=%s'
+                 % xbmcgui.getCurrentWindowId(), xbmc.LOGINFO)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def main():
+    # Helper-Modus (RunPlugin-Rueckkehr): kein Dialog, keine HA-Abfrage.
+    ret_target = _return_target_from_argv()
+    if ret_target is not None:
+        _run_return(ret_target)
+        return
     addon = xbmcaddon.Addon(ADDON_ID)
     url = (addon.getSetting('ha_url') or '').strip()
     token = (addon.getSetting('ha_token') or '').strip()
@@ -1137,12 +1207,12 @@ def main():
     # wartet CPythonInvoker bis zum Kill ('script didn't stop in 5s').
     dlg.shutdown()
     del dlg
-    # Zuerueck zum Startfenster: DoModal()+del dlg laesst Kodi sonst im
-    # Programm-Listing landen. Wichtig: Kodi schliesst das Plugin-Fenster
-    # teils ERST nach dem Skript-Ende ab (GetDirectory auf
-    # plugin://script.pvflow/), ein einzelnes ActivateWindow nach 0.3 s
-    # verliert dann gegen dieses Refresh. Deshalb: bis zu ~3 s mit
-    # Pruefung des aktuellen Fensters wiederholen.
+    # Zuerueck zum Startfenster: ActivateWindow aus dem LAUFENDEN Skript
+    # heraus wird von Kodi abgelehnt, solange der Busy-Dialog aktiv ist
+    # ('Activate of window refused because there are active modal
+    # dialogs') - jeder abgelehnte Versuch erzeugt einen Fehlereton.
+    # Loesung: kleine Helper-Instanz per RunPlugin starten, die erst
+    # NACH dem Ende dieses Skripts zum Ziel-Fenster zurueckkehrt.
     target = prev_window if prev_window else 10000
     if target == 10001:
         # MyPrograms zeigt nach einem Plugin-Start das kaputte
@@ -1152,21 +1222,14 @@ def main():
         xbmc.log('[pvflow] Startfenster war MyPrograms (10001) mit '
                  'Plugin-Listing - ziel Homescreen 10000', xbmc.LOGINFO)
         target = 10000
-    for attempt in range(6):
-        time.sleep(0.4)
-        try:
-            cur = xbmcgui.getCurrentWindowId()
-        except Exception:
-            cur = -1
-        if cur == target:
-            break
-        xbmc.log('[pvflow] return: current=%s target=%s (Versuch %d)'
-                 % (cur, target, attempt + 1), xbmc.LOGINFO)
-        try:
-            xbmc.executebuiltin('ActivateWindow(%d)' % target)
-        except Exception:
-            xbmc.log('[pvflow] ActivateWindow fehlgeschlagen',
-                     xbmc.LOGERROR)
+    try:
+        xbmc.executebuiltin(
+            'RunPlugin(plugin://%s/return-%d)' % (ADDON_ID, target))
+        xbmc.log('[pvflow] return: Helper gestartet (ziel %d)' % target,
+                 xbmc.LOGINFO)
+    except Exception:
+        xbmc.log('[pvflow] return: RunPlugin fehlgeschlagen',
+                 xbmc.LOGERROR)
 
 
 if __name__ == '__main__':
