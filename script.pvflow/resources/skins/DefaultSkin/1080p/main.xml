@@ -583,7 +583,7 @@
       <align>left</align>
     </control>
     <control type="label" id="311">
-      <left>66.667%</left><top>96.481%</top><width>31.25%</width><height>2.778%</height>
+      <left>60%</left><top>96.481%</top><width>26%</width><height>2.778%</height>
       <label>--:--</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
@@ -611,7 +611,7 @@
       <align>center</align>
     </control>
     <control type="button" id="330">
-      <left>88.0%</left><top>95.4%</top><width>10%</width><height>3.7%</height>
+      <left>88.5%</left><top>95.8%</top><width>9.5%</width><height>3.4%</height>
       <label>Close</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>

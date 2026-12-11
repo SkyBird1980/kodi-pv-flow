@@ -3,6 +3,14 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.1 (11.12.2026)
+- [FIX] Ruecksprung zum Ursprungsfenster: die Fenster-ID wird vor dem
+  Oeffnen gemerkt und danach gezielt wieder aktiviert (statt
+  ActivateWindow(10000)) - man landet wieder dort, wo das Addon
+  gestartet wurde.
+- [FIX] Close-Button ueberlagerte die Uhr: Uhr wurde verkuarzt und der
+  Button leicht nach rechts/unten verschoben.
+
 v2.0.0 (11.12.2026)
 - [NEU] Kompletter Neuaufbau auf Basis des Screensaver-Stands
   (screensaver.pvflow 1.7.8). Die v1.x-Reihe (Overlay + Service mit

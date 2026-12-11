@@ -1083,6 +1083,15 @@ def main():
                 'Einstellungen eingeben.')
             return
     xbmc.log('[pvflow] addon start v%s' % VERSION, xbmc.LOGINFO)
+    # Ursprungsfenster MERKEN, bevor das Modal-Fenster oeffnet: so kann
+    # danach garantiert zuruekgesprungen werden (ActivateWindow(10000)
+    # landet je nach Startpfad im falschen Fenster).
+    prev_window = 0
+    try:
+        prev_window = xbmcgui.getCurrentWindowId()
+    except Exception:
+        xbmc.log('[pvflow] getCurrentWindowId fehlgeschlagen',
+                 xbmc.LOGWARNING)
     dlg = PVFlowDialog('main.xml', addon_path(), 'DefaultSkin')
     dlg.doModal()
     # Zusaetzliche Sicherheit: falls Kodi das Fenster geschlossen hat,
@@ -1090,13 +1099,16 @@ def main():
     # wartet CPythonInvoker bis zum Kill ('script didn't stop in 5s').
     dlg.shutdown()
     del dlg
-    # Zurueck zum Ursprungsfenster: DoModal()+del dlg laesst Kodi sonst
+    # Zuerueck zum Ursprungsfenster: DoModal()+del dlg laesst Kodi sonst
     # im Programm-Listing landen. Wichtig: kurz warten, bis Kodi das
     # Modal-Fenster abgeschlossen hat, sonst "Activate of window refused
     # because there are active modal dialogs" -> Fehler-Sound.
     time.sleep(0.3)
     try:
-        xbmc.executebuiltin('ActivateWindow(10000)')
+        if prev_window:
+            xbmc.executebuiltin('ActivateWindow(%d)' % prev_window)
+        else:
+            xbmc.executebuiltin('ActivateWindow(10000)')
     except Exception:
         xbmc.log('[pvflow] ActivateWindow fehlgeschlagen', xbmc.LOGERROR)
 
