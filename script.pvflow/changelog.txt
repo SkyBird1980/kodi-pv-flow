@@ -3,6 +3,18 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.8 (11.12.2026)
+- [FIX] Endlosschleife beim Beenden endgueltig behoben. Laut kodi.log
+  (Kodi 22.0-RC1) uebergibt Kodi dem RunPlugin-Helper die VOLLE Plugin-URL
+  als Argument ('plugin://script.pvflow/return-10000' in argv[1]). Das
+  Erkennungs-Pattern von v2.0.6/v2.0.7 (^/?return-<id>$) matchte nur ohne
+  URL-Praefix -> der Helper hielt sich fuer die Hauptinstanz, oeffnete das
+  Fenster und schickte beim Schliessen wieder einen Helper los.
+  Jetzt: Pattern sucht 'return-<id>' ueberall im Argument; zusaetzlich
+  Loop-Schutz - wenn IRGENDEIN Argument 'return-<Ziffern>' enthaelt, ist
+  es Helper-Modus und es oeffnet sich nie ein Fenster (Fallback-Ziel
+  Homescreen, falls die ID unlesbar ist).
+
 v2.0.7 (11.12.2026)
 - [FIX] Kritisch: Der RunPlugin-Rueckkehr-Helper hat seinen eigenen Modus
   nicht erkannt (las sys.argv[2] mit fuehrendem Slash, Kodi liefert den

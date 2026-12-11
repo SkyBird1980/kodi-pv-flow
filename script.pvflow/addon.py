@@ -1094,22 +1094,30 @@ def _return_target_from_argv():
     """Helper-Modus erkennen: 'plugin://script.pvflow/return-<id>'.
 
     Der Rueckkehr-Helper wird per RunPlugin aus der Hauptinstanz
-    gestartet. Kodi uebergibt den Pfad-Teil der Plugin-URL in sys.argv;
-    je nach Kodi-Version landete der Wert in argv[1] ODER argv[2] -
-    deshalb wird JEDES Argument geprueft, mit oder fuehrendem Slash.
-    Wichtig: Wenn dieses Matching fehlschlaegt, oeffnet die Helper-
-    Instanz das Dialog-Fenster und startet beim Schliessen einen
-    naechsten Helper -> Endlosschleife (v2.0.6-Bug).
+    gestartet. Laut kodi.log (Kodi 22) uebergibt Kodi den Pfad als
+    VOLLE Plugin-URL ('plugin://script.pvflow/return-10000' in
+    argv[1]) - das Pattern muss also irgendwo in jedem Argument
+    suchen, nicht nur am Argument-Anfang matchen.
+    Sicherheit: Enhaelt IRGENDEIN Argument 'return-<Ziffern>', ist es
+    Helper-Modus. Dann wird NIE das Hauptfenster geoeffnet (sonst
+    schickt jedes Schliessen einen naechsten Helper -> Endlosschleife,
+    wie in v2.0.6/v2.0.7); im Zweifel Ziel 10000 (Homescreen).
     """
-    pat = re.compile(r'^/?return-(\d+)$')
+    pat = re.compile(r'return-(\d+)$')
+    loose = re.compile(r'return-\d*')
     try:
         args = list(sys.argv[1:])
     except Exception:  # noqa: BLE001
         args = []
     for arg in args:
-        m = pat.match((arg or '').strip())
+        arg = (arg or '').strip()
+        m = pat.search(arg)
         if m:
             return int(m.group(1))
+        if loose.search(arg):
+            xbmc.log('[pvflow] return-helper: Ziel nicht lesbar '
+                     '(arg=%r) - Fallback 10000' % arg, xbmc.LOGWARNING)
+            return 10000
     return None
 
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.pvflow" name="PV Energiefluss" version="2.0.7" provider-name="Stefan / Zwicky">
+<addon id="script.pvflow" name="PV Energiefluss" version="2.0.8" provider-name="Stefan / Zwicky">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -11,7 +11,16 @@
     <summary lang="en">PV power flow as a fullscreen addon - autonomous data via REST from Home Assistant</summary>
     <description lang="de">Zeigt den PV-Energiefluss (PV Ost/West, Front PV, Kostal WR, Haus, Batterie, Netz) als Vollbild-Fenster. Im Addon-Menue starten, mit dem Close-Button unten rechts (oder Escape/Back) wieder schliessen. Das Addon laeuft immer eigenstaendig: Es holt die Werte direkt per REST aus Home Assistant (Adresse/Token/Intervall in den Einstellungen). Keine anderen Add-ons noetig. Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt und gepflegt (OpenClaw-Agent "Zwicky").</description>
     <description lang="en">Shows the PV power flow (PV East/West, Front PV, Kostal inverter, house, battery, grid) as a fullscreen window. Launch it from the addons menu, close it with the close button at the bottom right (or Escape/Back). The addon always runs standalone: it fetches values directly from Home Assistant via REST (URL/token/interval in the addon settings). No other addons required. Note: This addon was created and maintained entirely with AI assistance (OpenClaw agent "Zwicky").</description>
-    <news>v2.0.7 (11/12/2026)
+    <news>v2.0.8 (11/12/2026)
+		[fix] Endlosschleife beim Beenden jetzt wirklich behoben:
+		Kodi 22 uebergibt dem Rueckkehr-Helper die volle Plugin-URL
+		('plugin://script.pvflow/return-&lt;id&gt;') - das Erkennungs-
+		pattern sucht jetzt passend dazu, und wenn ein Helper-Modus
+	
+erkannt wird, oeffnet nie wieder ein Fenster (Loop-Schutz mit
+		Fallback auf den Homescreen).
+	</news>
+	<news>v2.0.7 (11/12/2026)
 		[fix] Kritischer Fix: der Rueckkehr-Helper hat seinen eigenen
 		Modus nicht erkannt (falsches sys.argv-Argument geprueft) und
 		deshalb beim Start das Hauptfenster wieder geoeffnet -
