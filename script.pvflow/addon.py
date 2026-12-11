@@ -1094,19 +1094,24 @@ def _return_target_from_argv():
     """Helper-Modus erkennen: 'plugin://script.pvflow/return-<id>'.
 
     Der Rueckkehr-Helper wird per RunPlugin aus der Hauptinstanz
-    gestartet. Laut kodi.log (Kodi 22) uebergibt Kodi den Pfad als
-    VOLLE Plugin-URL ('plugin://script.pvflow/return-10000' in
-    argv[1]) - das Pattern muss also irgendwo in jedem Argument
-    suchen, nicht nur am Argument-Anfang matchen.
+    gestartet. Feldbeleg kodi.log (Kodi 22, 09:23): Die Plugin-URL
+    steht bei Skript-Starten auf sys.argv[0] ('plugin://script.
+    pvflow/return-10000'), NICHT auf argv[1]. Das Pattern sucht also
+    in JEDEM Element von sys.argv (ab Index 0).
     Sicherheit: Enhaelt IRGENDEIN Argument 'return-<Ziffern>', ist es
     Helper-Modus. Dann wird NIE das Hauptfenster geoeffnet (sonst
     schickt jedes Schliessen einen naechsten Helper -> Endlosschleife,
-    wie in v2.0.6/v2.0.7); im Zweifel Ziel 10000 (Homescreen).
+    wie in v2.0.6-v2.0.9); im Zweifel Ziel 10000 (Homescreen).
     """
     pat = re.compile(r'return-(\d+)$')
     loose = re.compile(r'return-\d*')
     try:
-        args = list(sys.argv[1:])
+        # WICHTIG (Feldbeleg kodi.log 09:23): Kodi 22 legt die Plugin-
+        # URL bei Skript-Starten auf sys.argv[0] (nicht argv[1]!). Der
+        # Haupt-Start hat argv=['plugin://script.pvflow/', ...], der
+        # Helper ['plugin://script.pvflow/return-10000', ...]. Deshalb
+        # VOLLSTAENDIGES sys.argv scannen (ab Index 0), nicht argv[1:].
+        args = list(sys.argv)
     except Exception:  # noqa: BLE001
         args = []
     for arg in args:
@@ -1121,13 +1126,11 @@ def _return_target_from_argv():
     return None
 
 
-# -- Helper-Erkennung ueber Marker-Datei (v2.0.9) ----------------------
-# Grund: Kodi uebergibt den Rueckkehr-Pfad offenbar NICHT in sys.argv
-# (kodi.log 09:16: die argv-Erkennung lief ins Leere, der Helper oeffnete
-# wieder das Hauptfenster -> Endlosschleife). Die Hauptinstanz schreibt
-# deshalb VOR dem RunPlugin-Start eine kurze Marker-Datei; die Helper-
-# Instanz konsumiert sie beim Start. Deterministisch, unabhaengig vom
-# argv-Format und von der Kodi-Version.
+# -- Helper-Erkennung ueber Marker-Datei (v2.0.9, korrigiert v2.0.10) --
+# Zusaetzliche Absicherung zur argv-Erkennung: Die Hauptinstanz schreibt
+# VOR dem RunPlugin-Start eine kurze Marker-Datei nach special://temp/;
+# die Helper-Instanz konsumiert sie beim Start. Deterministisch und
+# unabhaengig vom argv-Format und von der Kodi-Version.
 
 MARKER_NAME = '.pvflow_return_target'
 MARKER_MAX_AGE = 60  # Sekunden; aeltere Marker gelten als verrauscht
@@ -1135,8 +1138,11 @@ MARKER_MAX_AGE = 60  # Sekunden; aeltere Marker gelten als verrauscht
 
 def _marker_file():
     try:
-        base = xbmc.translatePath(
-            xbmcaddon.Addon(ADDON_ID).getAddonInfo('path'))
+        # special://temp/ ist das Kodi-Cache-Verzeichnis und garantiert
+        # beschreibbar (das Addon-Verzeichnis unter AppData lieferte
+        # Feldbeleg 09:23: 'Marker-Datei konnte nicht geschrieben
+        # werden').
+        base = xbmc.translatePath('special://temp/')
         return os.path.join(base, MARKER_NAME)
     except Exception:  # noqa: BLE001
         return None
@@ -1145,12 +1151,16 @@ def _marker_file():
 def _write_return_marker(target):
     path = _marker_file()
     if not path:
+        xbmc.log('[pvflow] return: Marker-Pad nicht ermittelbar',
+                 xbmc.LOGWARNING)
         return False
     try:
         with open(path, 'w', encoding='utf-8') as fh:
             fh.write('%d %d' % (int(time.time()), int(target)))
         return True
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        xbmc.log('[pvflow] return: Marker schreiben fehlgeschlagen: %r'
+                 % exc, xbmc.LOGWARNING)
         return False
 
 

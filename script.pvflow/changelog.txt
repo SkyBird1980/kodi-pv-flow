@@ -3,6 +3,19 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.10 (11.12.2026)
+- [FIX] Endlosschleife beim Beenden endgueltig behoben. Urasache
+  endlich belegt (kodi.log 09:23, argv-Debug-Log): Kodi 22 uebergibt
+  die Plugin-URL bei Skript-Starten auf sys.argv[0] - NICHT auf
+  argv[1]. Die Helper-Erkennung scannte seit v2.0.6 nur sys.argv[1:]
+  und hat das 'return-10000'-Token damit in JEDER Version übersehen;
+  der Helper hielt sich fuer die Hauptinstanz und oeffnete wieder das
+  Fenster. Fix: komplettes sys.argv (ab Index 0) wird gescannt.
+  Zusaetzlich: Marker-Datei fuer die Helper-Erkennung wandert nach
+  special://temp/ (das Addon-Verzeichnis lieferte Feldbeleg als
+  nicht beschreibbar) und Fehler werden jetzt geloggt statt
+  verschluckt.
+
 v2.0.9 (11.12.2026)
 - [FIX] Endlosschleife beim Beenden endgueltig behoben. Urasache: Kodi
   uebergibt den Rueckkehr-Pfad ('plugin://script.pvflow/return-<id>')
