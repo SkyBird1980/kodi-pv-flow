@@ -1121,6 +1121,77 @@ def _return_target_from_argv():
     return None
 
 
+# -- Helper-Erkennung ueber Marker-Datei (v2.0.9) ----------------------
+# Grund: Kodi uebergibt den Rueckkehr-Pfad offenbar NICHT in sys.argv
+# (kodi.log 09:16: die argv-Erkennung lief ins Leere, der Helper oeffnete
+# wieder das Hauptfenster -> Endlosschleife). Die Hauptinstanz schreibt
+# deshalb VOR dem RunPlugin-Start eine kurze Marker-Datei; die Helper-
+# Instanz konsumiert sie beim Start. Deterministisch, unabhaengig vom
+# argv-Format und von der Kodi-Version.
+
+MARKER_NAME = '.pvflow_return_target'
+MARKER_MAX_AGE = 60  # Sekunden; aeltere Marker gelten als verrauscht
+
+
+def _marker_file():
+    try:
+        base = xbmc.translatePath(
+            xbmcaddon.Addon(ADDON_ID).getAddonInfo('path'))
+        return os.path.join(base, MARKER_NAME)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _write_return_marker(target):
+    path = _marker_file()
+    if not path:
+        return False
+    try:
+        with open(path, 'w', encoding='utf-8') as fh:
+            fh.write('%d %d' % (int(time.time()), int(target)))
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _remove_return_marker():
+    path = _marker_file()
+    if not path:
+        return
+    try:
+        os.remove(path)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _consume_return_marker():
+    """Frischen Helper-Marker lesen und loeschen.
+
+    Gibt das Ziel-Fenster zurueck oder None, wenn kein (frischer)
+    Marker existiert. Verrauchte Marker (> MARKER_MAX_AGE) werden
+    verworfen, damit ein normales Addon-Listing nicht ausversehen
+    zum Homescreen zurueckspringt.
+    """
+    path = _marker_file()
+    if not path or not os.path.exists(path):
+        return None
+    target = None
+    try:
+        with open(path, 'r', encoding='utf-8') as fh:
+            parts = fh.read().split()
+        if len(parts) == 2:
+            age = time.time() - float(parts[0])
+            if age <= MARKER_MAX_AGE:
+                target = int(parts[1])
+    except Exception:  # noqa: BLE001
+        target = None
+    _remove_return_marker()
+    if target is not None:
+        xbmc.log('[pvflow] return-helper: Marker erkannt (ziel %d)'
+                 % target, xbmc.LOGINFO)
+    return target
+
+
 def _run_return(target):
     """Helper-Instanz: erst NACH dem Ende des Hauptskripts (Busy-Dialog
     weg) zum Ziel-Fenster zurueckkehren. ActivateWindow aus einem
@@ -1160,8 +1231,16 @@ def _run_return(target):
 
 
 def main():
+    try:
+        xbmc.log('[pvflow] argv=%r' % (list(sys.argv),), xbmc.LOGINFO)
+    except Exception:  # noqa: BLE001
+        pass
     # Helper-Modus (RunPlugin-Rueckkehr): kein Dialog, keine HA-Abfrage.
+    # Erkennung: erst argv (zuverlaessig? siehe argv-Debug-Log), dann
+    # Marker-Datei (deterministisch, siehe _consume_return_marker).
     ret_target = _return_target_from_argv()
+    if ret_target is None:
+        ret_target = _consume_return_marker()
     if ret_target is not None:
         _run_return(ret_target)
         return
@@ -1228,12 +1307,16 @@ def main():
         xbmc.log('[pvflow] Startfenster war MyPrograms (10001) mit '
                  'Plugin-Listing - ziel Homescreen 10000', xbmc.LOGINFO)
         target = 10000
+    if not _write_return_marker(target):
+        xbmc.log('[pvflow] return: Marker-Datei konnte nicht '
+                 'geschrieben werden', xbmc.LOGWARNING)
     try:
         xbmc.executebuiltin(
             'RunPlugin(plugin://%s/return-%d)' % (ADDON_ID, target))
         xbmc.log('[pvflow] return: Helper gestartet (ziel %d)' % target,
                  xbmc.LOGINFO)
     except Exception:
+        _remove_return_marker()
         xbmc.log('[pvflow] return: RunPlugin fehlgeschlagen',
                  xbmc.LOGERROR)
 

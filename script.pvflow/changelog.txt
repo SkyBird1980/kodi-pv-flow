@@ -3,6 +3,20 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.9 (11.12.2026)
+- [FIX] Endlosschleife beim Beenden endgueltig behoben. Urasache: Kodi
+  uebergibt den Rueckkehr-Pfad ('plugin://script.pvflow/return-<id>')
+  zwar im CScriptRunner-Log, aber NICHT in sys.argv - die Helper-
+  Erkennung lief daher in v2.0.6-v2.0.8 immer ins Leere, der Helper
+  hielt sich fuer die Hauptinstanz und oeffnete wieder das Fenster.
+  Neue Erkennung ist deterministisch ueber eine Marker-Datei im
+  Addon-Verzeichnis: Die Hauptinstanz schreibt Ziel + Zeitstempel vor
+  dem RunPlugin-Start; die Helper-Instanz konsumiert (und loescht) die
+  Datei beim Start. Aeltere Marker (>60 s) werden verworfen, damit ein
+  normaler Addon-Start nicht zum Homescreen zurueckspringt. Im Helper-
+  Modus oeffnet sich zu keinem Zeitpunkt ein Fenster. Zusaetzlich wird
+  sys.argv jetzt vollstaendig geloggt (argv=%r) zur Diagnose.
+
 v2.0.8 (11.12.2026)
 - [FIX] Endlosschleife beim Beenden endgueltig behoben. Laut kodi.log
   (Kodi 22.0-RC1) uebergibt Kodi dem RunPlugin-Helper die VOLLE Plugin-URL
