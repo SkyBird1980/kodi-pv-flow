@@ -3,6 +3,13 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.3 (11.12.2026)
+- [FIX] Return-Path-Fix: Kodi 21+ oeffnet beim Start eines
+  Pluginsource-Addons zuerst das virtuelle Fenster 146 ('Programm
+  Addons') - das wurde vorher als Ursprungsfenster gemerkt und war
+  eine Sackgasse. Jetzt: Fenster 146 ueberspringen und zur ID des
+  darauffolgenden Fensters (tatsaechliches Startfenster) springen.
+
 v2.0.2 (11.12.2026)
 - [FIX] Sackgassen-Rueckkehr behoben: Beim Start ueber den Homescreen
   merkte sich das Addon die zwischenzeitliche Programm-Listenansicht

@@ -38,6 +38,12 @@ from pvcommon import (ADDON_ID, VERSION, addon_path, format_kwh,
 # das Fenster, damit doModal() zurueckgibt.
 CID_CLOSE_BUTTON = 330
 
+# IDs, deren Klick das Fenster schliessen soll. 330 = Close-Button
+# (Skin-XML); 146 = virtuelles Fenster 'Programm Addons' (Kodi 21+)
+# - Kodi sendet beim Schliessen dieses Fensters oft einen Klick auf
+# 146, den wir als Schliessen werten.
+CLOSE_CLICK_IDS = (CID_CLOSE_BUTTON, 146)
+
 # Fenster, ZU denen nach dem Schliessen zurueckgesprungen werden darf
 # (stabil wiedereroeffnbar). Alles andere (z. B. die zwischenzeitliche
 # Programm-Listenansicht beim Start vom Homescreen) faellt auf den
@@ -398,7 +404,9 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
 
     def onClick(self, controlId):
         """Close-Button unten rechts schliesst das Fenster."""
-        if controlId == CID_CLOSE_BUTTON:
+        if controlId in CLOSE_CLICK_IDS:
+            xbmc.log('[pvflow] onClick: schliesse (cid=%s)' % controlId,
+                     xbmc.LOGINFO)
             self._exit()
 
     def onKeyDown(self, keyCode, *args):
@@ -1094,14 +1102,27 @@ def main():
                 'Einstellungen eingeben.')
             return
     xbmc.log('[pvflow] addon start v%s' % VERSION, xbmc.LOGINFO)
-    # Ursprungsfenster MERKEN, bevor das Modal-Fenster oeffnet. Aber
-    # nur zu stabil wiedereroeffnbaren Fenstern zurueckkehren: beim
-    # Start ueber den Homescreen oeffnet Kodi zwischenzeitlich die
-    # Programm-Listenansicht (eine einzelne Kachel 'Programm-Addons')
-    # - dorthin darf NICHT zurueckgesprungen werden (Sackgasse).
+    # Ursprungsfenster MERKEN, bevor das Modal-Fenster oeffnet.
+    # ABER: Kodi 21+ oeffnet beim Start eines Pluginsource-Addons
+    # immer zuerst das virtuelle Fenster 146 ('Programm Addons') -
+    # das ist NICHT das Startfenster des Nutzers, sondern eine
+    # Sackgasse mit einer einzigen Kachel. Deshalb: Fenster 146
+    # ueberspringen und die ID des DARAUFFOLGENDEN Fensters
+    # (tatsaechliches Startfenster, z. B. Homescreen 10000)
+    # verwenden.
     prev_window = 0
     try:
-        prev_window = xbmcgui.getCurrentWindowId()
+        win_id = xbmcgui.getCurrentWindowId()
+        for _ in range(10):
+            if win_id != 146:
+                break
+            time.sleep(0.2)
+            win_id = xbmcgui.getCurrentWindowId()
+        if win_id != 146:
+            prev_window = win_id
+        else:
+            xbmc.log('[pvflow] Start: Fenster 146 nach 10 Versuchen - Fallback Homescreen',
+                     xbmc.LOGWARNING)
     except Exception:
         xbmc.log('[pvflow] getCurrentWindowId fehlgeschlagen',
                  xbmc.LOGWARNING)
