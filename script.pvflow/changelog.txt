@@ -3,6 +3,15 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.12 (11.12.2026)
+- [FIX] Kurzes MyPrograms-Aufblitzen vor dem Sprung zu Home:
+  Der Helper wartete bisher blind 1.5 s, bis das Hauptfenster
+  bereit war. Jetzt Polling auf den Fenster-Wechsel
+  (getCurrentWindowId, alle 0.2 s, Timeout 3 s) und danach
+  sofort ReplaceWindow + kurze Verschnaufpause fuer den
+  Container-Refresh. Das Aufblitzen ist damit auf ~0.3 s
+  verkuerzt.
+
 v2.0.11 (11.12.2026)
 - [FIX] Nach dem Beenden landete der Nutzer weiter in MyPrograms
   (10001): ActivateWindow(10000) aus dem Helper wurde von Kodi 22

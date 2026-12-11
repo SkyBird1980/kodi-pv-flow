@@ -1217,9 +1217,20 @@ def _run_return(target):
     """
     xbmc.log('[pvflow] return-helper gestartet, ziel=%s' % target,
              xbmc.LOGINFO)
-    # Kurz warten, damit das Ende der Hauptinstanz (Container-Refresh,
-    # Busy-Dialog, fehlgeschlagenes GetDirectory) abgeschlossen wird.
-    time.sleep(1.5)
+    # Nicht blind 1.5 s schlafen (das verlaengert das kurze
+    # MyPrograms-Aufblitzen): auf den Fenster-Wechsel pollen und
+    # sobald das Hauptfenster weg ist, sofort ReplaceWindow - mit
+    # kurzer Verschnaufpause fuer den Container-Refresh.
+    deadline = time.time() + 3.0
+    while time.time() < deadline:
+        try:
+            cur = xbmcgui.getCurrentWindowId()
+        except Exception:  # noqa: BLE001
+            cur = -1
+        if cur > 0 and cur != target:
+            time.sleep(0.3)
+            break
+        time.sleep(0.2)
     for attempt in range(8):
         try:
             cur = xbmcgui.getCurrentWindowId()

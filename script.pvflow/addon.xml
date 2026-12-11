@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.pvflow" name="PV Energiefluss" version="2.0.11" provider-name="Stefan / Zwicky">
+<addon id="script.pvflow" name="PV Energiefluss" version="2.0.12" provider-name="Stefan / Zwicky">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -11,7 +11,13 @@
     <summary lang="en">PV power flow as a fullscreen addon - autonomous data via REST from Home Assistant</summary>
     <description lang="de">Zeigt den PV-Energiefluss (PV Ost/West, Front PV, Kostal WR, Haus, Batterie, Netz) als Vollbild-Fenster. Im Addon-Menue starten, mit dem Close-Button unten rechts (oder Escape/Back) wieder schliessen. Das Addon laeuft immer eigenstaendig: Es holt die Werte direkt per REST aus Home Assistant (Adresse/Token/Intervall in den Einstellungen). Keine anderen Add-ons noetig. Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt und gepflegt (OpenClaw-Agent "Zwicky").</description>
     <description lang="en">Shows the PV power flow (PV East/West, Front PV, Kostal inverter, house, battery, grid) as a fullscreen window. Launch it from the addons menu, close it with the close button at the bottom right (or Escape/Back). The addon always runs standalone: it fetches values directly from Home Assistant via REST (URL/token/interval in the addon settings). No other addons required. Note: This addon was created and maintained entirely with AI assistance (OpenClaw agent "Zwicky").</description>
-    <news>v2.0.11 (11/12/2026)
+    <news>v2.0.12 (11/12/2026)
+		[fix] Kurzes MyPrograms-Aufblitzen vor dem Sprung zu Home:
+		Der Helper wartete blind 1.5 s. Jetzt Polling auf den
+		Fenster-Wechsel und sofortiger ReplaceWindow - Aufblitzen
+		nur noch sehr kurz.
+	</news>
+	<news>v2.0.11 (11/12/2026)
 		[fix] Nach dem Beenden landete man weiter in MyPrograms:
 		ActivateWindow aus dem Helper wurde von Kodi stillschweigend
 		abgelehnt/ueberlagert. Jetzt ReplaceWindow statt ActivateWindow
