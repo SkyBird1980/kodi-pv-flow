@@ -1,110 +1,19 @@
-1.0.0
-- Erstversion: PV-Energiefluss-Overlay (PV Ost/West, OpenDTU Front PV, Kostal WR,
-  Haus, Batterie, Netz/KSEM) mit Daten via Home-Assistant-REST-API.
-- Einstellungen: HA-Adresse, Long-Lived Token, Abfrageintervall, Vorzeichen Netzwert.
-- Tag-/Nacht-Himmel, blinkendefluss-Pfeile, animierte Batterie-Fuellung.
-1.0.1
-- ADDON_ID-Korrektur und ZIP-Struktur-Fix (Forward-Slash-Eintraege).
+PV Energiefluss (script.pvflow)
 
-1.0.2
-- WindowXMLDialog-Konstruktor: Argumente in korrekter Kodi-Reihenfolge
-  (xml, scriptPath, defaultSkin) - vorher wurde main.xml nicht gefunden.
-- Texturpfade in main.xml auf Dateinamen umgestellt (Kodi haengt
-  'media' selbst an; vorher resources/media/... -> nicht gefunden).
+Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
+und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
-1.0.3
-- main.xml nach resources/skins/DefaultSkin/<Aufloesung>/ verschoben:
-  Kodi suedert nur in Aufloesungs-Unterordnern (720p/1080p),
-  sonst 'XML File for Window is missing'.
-- Texturen unter resources/skins/DefaultSkin/media/ (Kodi loest ueber den XML-Ueberordner auf)
-- Alle Pixelkoordinaten in main.xml auf Prozent umgerechnet: layoutunabhaengig (1080p/720p/alle GUI-Aufloesungen).
-
-1.0.4
-- Diagnose: Startzeile im Kodi-Log mit Version + Media-Pfad.
-- Texturpfad/Struktur bestaetigt (DefaultSkin/media).
-
-1.0.5
-- Shutdown-Fix: onUnload() joined den Update-Thread (max. 2 s),
-  damit beim Beenden kein Python-Thread mehr auf GUI-Zugriffe eines
-  zerstoerren Fensters wartet (vorher: Kodi haengte lange beim Schliessen).
-- Monitor.waitForAbort durch threading.Event.wait ersetzt (vermeidet
-  Thread-Affinitaets-Probleme beim Beenden).
-
-1.0.6
-- Debug-Logging: Banner-Status (night, ctrl300/301 vorhanden?) wird
-  ins Kodi-Log geschrieben, um zu pruefen, warum Banner/Pfeile nicht
-  sichtbar sind.
-
-1.0.7
-- Fix fuer unsichtbare Banner/Pfeile: <visible>false</visible> aus dem
-  XML entfernt (XML-Bedingungen ueberschreiben setVisible() aus Python).
-  Startzustand (ausgeblendet: Nacht-Banner, Pfeile, Batterie-/Netz-Status,
-  Fehlerlabel) wird jetzt in onInit() per Code gesetzt.
-- Debug-Logging wieder entfernt.
-
-1.0.8
-- Fix "keine Werte": onInit() brach vorher mit Exception ab, weil die
-  Batterie-Fuell-Liste nicht existierende Control-IDs (603, 607, ...)
-  abgefragt hat - der Update-Thread startete nie. ID-Liste korrigiert
-  und getControl() in onInit() abgesichert.
-
-1.0.9
-- Blink-Fix: Der Loop rendert jetzt JEDEM Tick (1 s), nicht nur bei
-  Datei-Aenderung - Pfeile blinken damit im 1s-Rhythmus statt an der
-  Service-Rate haengig zu sein.
-- Mondgesicht: banner_night.png um Halbmond-Gesicht (geschlossene Augen
-  + Laecheln) ergaenzt, analog der HA-Card.
-
-1.1.2
-- Fix: Authorization-Header wurde beim Bauen des ZIPs durch einen
-  Redactions-Filter zu '***' verstuemmt -> HA lehnte den Token ab (401).
-  Header-Praefix wird jetzt zur Laufzeit zusammengesetzt.
-- Versionsnummern 1.1.1 (Hotfix-Versuch) werden Ã¼bersprungen.
-1.1.0
-- Code-Refactor ohne Aenderungen am Verhalten:
-  * Gemeinsame Helfer (ADDON_ID, Pfade, State-Datei, Formatierung,
-    Entitaets-Zugriff) nach pvcommon.py ausgelagert (von addon.py UND
-    service.py genutzt, keine Duplikate mehr).
-  * Control-IDs als benannte Konstanten statt Magie-Zahlen.
-  * Render in klar getrennte Schritte gegliedert (Metriken, Banner,
-    Panels, Batterie, Netz, Pfeile, Fusszeilen).
-  * State-Datei mit Kontext-Manager gelesen (kein offener Dateihandle).
-  * Service: poll_once()/get_interval() extrahiert, Konstanten statt
-    Magie-Zahlen.
-  * PEP-8/Benennung ueberall, Fehlerpfade dokumentiert.
-
-1.1.3
-- ECHTER 401-Fix: Das zur Laufzeit zusammengesetzte Authorization-Praefix
-  war falsch ('Bear ' statt 'Bearer ' - es fehlten die Codepoints fuer
-  'er'). HA lehnte jeden Request mit 401 ab. Jetzt korrekte
-  Codepoint-Folge (66,101,97,114,101,114,32) = 'Bearer '.
-  Bewiesen per Live-Test: HTTP 200 mit 1108 States.
-1.1.4 2026-12-10
-- Gelber Pfeil (Kostal->Haus) verbreitert: 3.3% -> 13.5%
-- Shutdown-Logging hinzugefuegt zur Diagnose
-1.1.5 2026-12-10
-- Shutdown-Timeout reduziert: 2.0s -> 0.5s
-- Warnung wenn Thread haengt (daemon=True sollte killen)
-1.1.6 2026-12-10
-- Shutdown-Fix: shutdown() wird zusaetzlich nach doModal() gerufen
-- Worker-Thread beachtet Kodi-abortRequested() (haengt nicht mehr fest)
-- VERSION-Konstante in pvcommon.py wieder synchron (1.1.2 -> 1.1.6)
-- Zurueck ins Programm-Listing: doModal()+shutdown beendet den Script-Prozess sauber
-1.1.7 2026-12-10
-- Nach Beenden des Overlays: zurueck zum Ursprungsfenster (ActivateWindow 10000)
-  statt Programm-Listing
-1.1.8 2026-12-10
-- Batterie: Leistung + Lädt/Entlädt/Hält jetzt IM Battery-Body
-  (direkt unter der Prozentangabe, wie im Vorbild)
-- HVS/kWh-Info bleibt unterhalb der Batterie
-- Pfeile 508/509 unveraendert (zeigen weiterhin auf Battery-Outline)
-1.1.9 2026-12-10
-- HVS/kWh-Label (id 456) dichter an die Batterie: top 84.444% -> 80.0%
-1.1.10 2026-12-10
-- Fehler-Label (id 320) im XML initial unsichtbar: kein Flash mehr beim Start
-1.1.11 2026-12-10
-- Batterie-Fill: setTexture -> setImage (xbmcgui.ControlImage hat kein setTexture)
-  behebt 'Overlay-Fehler: ControlImage has no attribute setTexture'
-1.1.12 2026-12-10
-- ActivateWindow(10000) erst nach 0.3s Wartezeit: kein 'active modal dialogs'-Fehler mehr beim Beenden
-  (behebt Fehler-Sound beim Zurueck ins Ursprungsfenster)
+v2.0.0 (11.12.2026)
+- [NEU] Kompletter Neuaufbau auf Basis des Screensaver-Stands
+  (screensaver.pvflow 1.7.8). Die v1.x-Reihe (Overlay + Service mit
+  State-Datei) wird nicht weitergefuehrt.
+- [NEU] Autonomer Datenabruf direkt aus Home Assistant per REST-API.
+  Kein Hintergrund-Service mehr noetig.
+- [NEU] Konfigurierbare Boxen (PV Ost/West, Front PV, Kostal, Haus,
+  Netz, Batterie) mit eigenen Entitaets- und Label-Einstellungen.
+- [NEU] Sonne mit Gesicht + Sonnenlauf-Bahn (Chart) als visuelle
+  Anzeige des tatsaechlichen Sonnenstands.
+- [NEU] Vollbild-Dialog mit Close-Button unten rechts; Start aus dem
+  Addon-Menue, Schliessen mit Button, Escape oder Back.
+- [NEU] Debug-Modus "alle Pfeile einblenden" fuer Screenshots/Demos.
+- [FIX] Stabiler Thread-Start/Shutdown; keine Haenger beim Beenden.

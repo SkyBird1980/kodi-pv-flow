@@ -1,23 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.pvflow" name="PV Energiefluss" version="1.1.12" provider-name="Stefan / Zwicky">
+<addon id="script.pvflow" name="PV Energiefluss" version="2.0.0" provider-name="Stefan / Zwicky">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
   <extension point="xbmc.python.pluginsource" library="addon.py">
     <provides>executable</provides>
   </extension>
-  <extension point="xbmc.service" library="service.py" start="startup"/>
   <extension point="xbmc.addon.metadata">
-    <summary lang="de">PV-Energiefluss als Kodi-Overlay - Daten via Home-Assistant-REST-API</summary>
-    <summary lang="en">PV power-flow overlay for Kodi - data via Home Assistant REST API</summary>
-    <description lang="de">Zeigt den PV-Energiefluss (PV, Speicher, Haus, Netz) als Overlay auf dem Kodi-Bildschirm. Konfiguration: URL, Long-Lived-Token und Abfrageintervall in den Addon-Einstellungen. Pfeile und Batterie fuellen sich waehrend des Betriebs animiert auf.</description>
-    <description lang="en">Shows the PV power flow (PV, battery, house, grid) as an overlay on the Kodi screen. Configure URL, long-lived token and polling interval in the addon settings. Arrows and battery fill animate at runtime.</description>
-    <news>Versionsstand eingefroren (1.1.12). Dieses Addon wird
-		nicht weiterentwickelt; spaeter wird das Overlay aus dem Stand
-		des Bildschiners (screensaver.pvflow) als normales Addon
-		nachgezogen.
+    <summary lang="de">PV-Energiefluss als Vollbild-Addon - Daten autonom per REST aus Home Assistant</summary>
+    <summary lang="en">PV power flow as a fullscreen addon - autonomous data via REST from Home Assistant</summary>
+    <description lang="de">Zeigt den PV-Energiefluss (PV Ost/West, Front PV, Kostal WR, Haus, Batterie, Netz) als Vollbild-Fenster. Im Addon-Menue starten, mit dem Close-Button unten rechts (oder Escape/Back) wieder schliessen. Das Addon laeuft immer eigenstaendig: Es holt die Werte direkt per REST aus Home Assistant (Adresse/Token/Intervall in den Einstellungen). Keine anderen Add-ons noetig. Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt und gepflegt (OpenClaw-Agent "Zwicky").</description>
+    <description lang="en">Shows the PV power flow (PV East/West, Front PV, Kostal inverter, house, battery, grid) as a fullscreen window. Launch it from the addons menu, close it with the close button at the bottom right (or Escape/Back). The addon always runs standalone: it fetches values directly from Home Assistant via REST (URL/token/interval in the addon settings). No other addons required. Note: This addon was created and maintained entirely with AI assistance (OpenClaw agent "Zwicky").</description>
+    <news>v2.0.0 (11/12/2026)
+		Kompletter Neuaufbau auf Basis des Bildschirmschoner-Stands
+		(screensaver.pvflow 1.7.x): autonome Daten per REST aus Home
+		Assistant (kein Service, keine State-Datei), konfigurierbare
+		Boxen/Entitaeten/Labels, Sonne und Sonnenbahn. Start aus dem
+		Addon-Menue; Schliessen per Close-Button unten rechts. Die
+		fruehere v1.x-Reihe (Overlay + Service) wird nicht weiter-
+		gefuehrt.
 	</news>
-    <disclaimer lang="de">Nur privat. Home-Assistant-Zugangsdaten werden lokal in den Addon-Einstellungen gespeichert.</disclaimer>
+    <disclaimer lang="de">Nur privat. Home-Assistant-Zugangsdaten werden lokal in den Addon-Einstellungen gespeichert. Vollstaendig KI-generiert (Code, Grafik, Doku).</disclaimer>
     <platform>all</platform>
     <assets>
       <icon>icon.png</icon>

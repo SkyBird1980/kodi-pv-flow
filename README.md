@@ -6,23 +6,23 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` — PV Energiefluss | 1.1.12 | Overlay (Hintergrund-Dienst) — **eingefroren, keine Weiterentwicklung** |
-| `screensaver.pvflow` — PV Energiefluss Bildschirmschoner | 1.7.6 | Bildschirmschoner (gepflegt) |
+| `script.pvflow` — PV Energiefluss | 2.0.0 | Vollbild-Addon (autonom, per REST) — Neuaufbau auf Basis des Screensaver-Stands |
+| `screensaver.pvflow` — PV Energiefluss Bildschirmschoner | 1.7.8 | Bildschirmschoner (gepflegt) |
 
 Installierbare ZIPs pro Version liegen in
-[`dist/`](dist/) — z. B. `screensaver.pvflow-1.7.0.zip` oder
-`script.pvflow-1.1.12.zip`.
+[`dist/`](dist/) — z. B. `script.pvflow-2.0.0.zip`.
 
 Beide Addons können **parallel installiert** bleiben — sie haben eigene
 Einstellungen und holen ihre Daten unabhängig voneinander per REST aus
 Home Assistant.
 
-> **⚠️ Hinweis zum Overlay-Addon (`script.pvflow`):** Der Stand 1.1.12
-> läuft, wird aber **nicht mehr weiterentwickelt** (eingefroren).
-> Der aktuelle Stand liegt im Bildschirmschoner `screensaver.pvflow`.
-> **Geplant:** Das Overlay wird zu einem späteren Zeitpunkt aus dem
-> Stand des Bildschirmschoners als normales, ausführbares Addon
-> nachgezogen. Bis dahin bleibt `script.pvflow` auf 1.1.12.
+> **ℹ️ Hinweis zu `script.pvflow` ab 2.0.0:** Das Addon wurde komplett
+> neu auf Basis des Bildschirmschoner-Stands geschrieben: es läuft
+> jetzt voll autonom (eigener REST-Abruf, kein Hintergrund-Service,
+> keine State-Datei) und wird wie ein normales Programm-Addon aus dem
+> Addon-Menü gestartet. Geschlossen wird es per Close-Button unten
+> rechts (oder Escape/Back). Die alte v1.x-Reihe (Overlay + Service)
+> wird nicht weitergeführt.
 
 ## Screenshots
 
@@ -33,24 +33,23 @@ Home Assistant.
 ## Installation
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `screensaver.pvflow-1.7.0.zip` oder `script.pvflow-1.1.12.zip`).
+   (z. B. `script.pvflow-2.0.0.zip` oder eine Screensaver-ZIP).
 2. Kodi starten → **Einstellungen** (Zahnrad) → **System** → **Add-ons**.
 3. **Unbekannte Quellen** aktivieren (das Addon ist nicht im offiziellen
    Kodi-Repository).
 4. **Add-on-Installieren** (linke Seite) → über das Datei-Öffnen-Icon
    (von ZIP-Datei installieren) die heruntergeladene ZIP auswählen.
-5. Nach der Installation: **Add-ons → Meine Add-ons → Programs**
+5. Nach der Installation: **Add-ons → Meine Add-ons → Programme**
    (bzw. Kodi-Settings → Add-ons) → *PV Energiefluss* bzw. *PV Energiefluss
    Bildschirmschoner* → **Konfiguration** → HA-Adresse und Token eintragen
    (siehe [Konfiguration](#konfiguration)).
-6. Beim Screensaver-Addon: **Kodi-Einstellungen → Interface →
+6. `script.pvflow` (ab 2.0.0) startet aus **Add-ons → Programme → PV
+   Energiefluss**; der Close-Button sitzt unten rechts im Fenster.
+7. Beim Screensaver-Addon: **Kodi-Einstellungen → Interface →
    Bildschirmschoner → Zeit bis Aktivierung**, damit der Bildschirmschoner
    überhaupt startet.
 
 Ein Update funktioniert genauso: neue ZIP installieren, Kodi neu starten.
-Ausnahme: `script.pvflow` wird nicht mehr weiterentwickelt (siehe
-Hinweis oben) — das Overlay wird später aus dem Stand des
-Bildschirmschoners als normales Addon nachgezogen.
 
 ## Home Assistant: Long-Lived Access Token erstellen
 
@@ -79,9 +78,9 @@ Beide Addons haben eigene Einstellungen (Kodi → Addons → Einstellungen):
 - **Long-Lived Access Token** — wird zur Laufzeit aus den Einstellungen gelesen, niemals im Quellcode gespeichert
 - **Abfrageintervall** — Standard 10 s
 
-### Screensaver-Addon (ab 1.6.x)
+### Addon `script.pvflow` (ab 2.0.0) und Screensaver (ab 1.6.x)
 
-Zusätzlich konfigurierbar:
+Beide haben dieselben Einstellungen:
 
 - **Boxen** einzeln an/aus (PV Ost, PV West, Kostal, Front PV, Haus, Netz,
   Speicher) — ausblenden blendet Grafik, Beschriftungen und Pfeile aus
@@ -111,13 +110,13 @@ Fehlende Entitäten werden als „—" angezeigt und bremsen nichts aus.
 ## Struktur
 
 ```
-script.pvflow/        # Overlay-Addon
-  addon.py            # Einstiegs-/Service-Logik
-  service.py          # Hintergrund-Service
-  pvcommon.py         # gemeinsame Helfer (Format, Entitäten)
+script.pvflow/        # Vollbild-Addon (ab 2.0.0: Neuaufbau vom Screensaver)
+  addon.py            # Fenster + REST-Polling + Close-Button
+  chart.py            # Sonnenbahn-Berechnung (PNG-Generator)
+  pvcommon.py         # gemeinsame Helfer (Format, Pfade)
   resources/
-    settings.xml      # HA-URL, Token, Intervall
-    skins/            # Overlay-XML (1080p/720p)
+    settings.xml      # HA-URL, Token, Intervall, Boxen/Entitaeten/Labels
+    skins/            # main.xml (1080p/720p) + media/
 
 screensaver.pvflow/   # Bildschirmschoner-Addon
   entrypoint.py       # screensaver.xml-Fenster + REST-Polling
