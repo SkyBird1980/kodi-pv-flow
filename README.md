@@ -6,11 +6,11 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` — PV Energiefluss | 2.0.0 | Vollbild-Addon (autonom, per REST) — Neuaufbau auf Basis des Screensaver-Stands |
+| `script.pvflow` — PV Energiefluss | 2.0.12 | Vollbild-Addon (autonom, per REST) — Neuaufbau auf Basis des Screensaver-Stands |
 | `screensaver.pvflow` — PV Energiefluss Bildschirmschoner | 1.7.8 | Bildschirmschoner (gepflegt) |
 
 Installierbare ZIPs pro Version liegen in
-[`dist/`](dist/) — z. B. `script.pvflow-2.0.0.zip`.
+[`dist/`](dist/) — z. B. `script.pvflow-2.0.12.zip`.
 
 Beide Addons können **parallel installiert** bleiben — sie haben eigene
 Einstellungen und holen ihre Daten unabhängig voneinander per REST aus
@@ -33,7 +33,7 @@ Home Assistant.
 ## Installation
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `script.pvflow-2.0.0.zip` oder eine Screensaver-ZIP).
+   (z. B. `script.pvflow-2.0.12.zip` oder eine Screensaver-ZIP).
 2. Kodi starten → **Einstellungen** (Zahnrad) → **System** → **Add-ons**.
 3. **Unbekannte Quellen** aktivieren (das Addon ist nicht im offiziellen
    Kodi-Repository).
@@ -43,8 +43,11 @@ Home Assistant.
    (bzw. Kodi-Settings → Add-ons) → *PV Energiefluss* bzw. *PV Energiefluss
    Bildschirmschoner* → **Konfiguration** → HA-Adresse und Token eintragen
    (siehe [Konfiguration](#konfiguration)).
-6. `script.pvflow` (ab 2.0.0) startet aus **Add-ons → Programme → PV
+6. `script.pvflow` startet aus **Add-ons → Programme → PV
    Energiefluss**; der Close-Button sitzt unten rechts im Fenster.
+   Nach dem Schließen springt das Addon sauber zurück (auch wenn es
+   aus den „Programmen" gestartet wurde — kein Hängenbleiben im
+   Addon-Listing).
 7. Beim Screensaver-Addon: **Kodi-Einstellungen → Interface →
    Bildschirmschoner → Zeit bis Aktivierung**, damit der Bildschirmschoner
    überhaupt startet.
@@ -111,10 +114,11 @@ Fehlende Entitäten werden als „—" angezeigt und bremsen nichts aus.
 
 ```
 script.pvflow/        # Vollbild-Addon (ab 2.0.0: Neuaufbau vom Screensaver)
-  addon.py            # Fenster + REST-Polling + Close-Button
+  addon.py            # Fenster + REST-Polling + Close-Button + Return-Helper
   chart.py            # Sonnenbahn-Berechnung (PNG-Generator)
   pvcommon.py         # gemeinsame Helfer (Format, Pfade)
   resources/
+    prompt.md         # Rebuild-Prompt (z. B. für KI-Agenten)
     settings.xml      # HA-URL, Token, Intervall, Boxen/Entitaeten/Labels
     skins/            # main.xml (1080p/720p) + media/
 
@@ -123,6 +127,7 @@ screensaver.pvflow/   # Bildschirmschoner-Addon
   chart.py            # Sonnenbahn-Berechnung (PNG-Generator)
   pvcommon.py         # Format-Logik (testbar ohne Kodi)
   resources/
+    prompt.md         # Rebuild-Prompt (z. B. für KI-Agenten)
     settings.xml
     skins/            # screensaver.xml (1080p/720p) + media/
     screenshots/      # Vorschaubild (wird im Addon-Info-Bild angezeigt)
