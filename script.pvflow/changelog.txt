@@ -3,6 +3,11 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.13 (11.12.2026)
+- [NEW] Neue Sonne: Kawaii-Gesicht mit Wangen und Strahlen,
+  weisser Hintergrund entfernt (transparent). Die Sonne wird
+  jetzt doppelt so gross dargestellt (Control 313: 4 % -> 8 %).
+
 v2.0.12 (11.12.2026)
 - [FIX] Kurzes MyPrograms-Aufblitzen vor dem Sprung zu Home:
   Der Helper wartete bisher blind 1.5 s, bis das Hauptfenster

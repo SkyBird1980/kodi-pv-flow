@@ -3,6 +3,11 @@ PV Energiefluss Bildschirmschoner (screensaver.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v1.7.9
+- [NEW] Neue Sonne: Kawaii-Gesicht mit Wangen und Strahlen,
+  weisser Hintergrund entfernt (transparent). Die Sonne wird
+  jetzt doppelt so gross dargestellt (Control 313: 4 % -> 8 %).
+
 v1.7.8
 - [fix] Netz-Vorzeichen korrigiert: Der Standard ist jetzt
   "positiv = Bezug" (frueher hart auf "positiv = Einspeisung"
