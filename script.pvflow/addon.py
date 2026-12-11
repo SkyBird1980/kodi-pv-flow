@@ -1203,35 +1203,43 @@ def _consume_return_marker():
 
 
 def _run_return(target):
-    """Helper-Instanz: erst NACH dem Ende des Hauptskripts (Busy-Dialog
-    weg) zum Ziel-Fenster zurueckkehren. ActivateWindow aus einem
-    laufenden Skript heraus wird von Kodi abgelehnt ('active modal
-    dialogs'), und jeder abgelehnte Versuch erzeugt einen Fehlereton.
+    """Helper-Instanz: zum Ziel-Fenster zurueckkehren.
+
+    Feldbeleg (kodi.log, v2.0.10): ActivateWindow(10000) aus dem
+    Helper wird von Kodi stillschweigend abgelehnt/ueberlagert - der
+    Nutzer landet weiter in MyPrograms (10001), weil Kodi das kaputte
+    Plugin-Listing-Fenster im Stack behaelt und wieder aktiviert.
+
+    Deshalb: ReplaceWindow statt ActivateWindow. ReplaceWindow ERSETZT
+    das aktuelle Fenster (das kaputte MyPrograms) statt sich darueber
+    zu stapeln - danach kann Kodi nicht dorthin zurueckfallen. Mit
+    Verifikation ueber getCurrentWindowId() und mehrfachen Versuchen.
     """
     xbmc.log('[pvflow] return-helper gestartet, ziel=%s' % target,
              xbmc.LOGINFO)
     # Kurz warten, damit das Ende der Hauptinstanz (Container-Refresh,
-    # Busy-Dialog) abgeschlossen wird. KEIN langes Busy-Warten: der
-    # Busy-Dialog der HELPER-Eigenen Laufzeit schliesst erst nach dem
-    # Skript-Ende - warten waere ein Deadlock bis zum Timeout.
+    # Busy-Dialog, fehlgeschlagenes GetDirectory) abgeschlossen wird.
     time.sleep(1.5)
-    for attempt in range(6):
+    for attempt in range(8):
         try:
             cur = xbmcgui.getCurrentWindowId()
         except Exception:  # noqa: BLE001
             cur = -1
         if cur == target:
-            xbmc.log('[pvflow] return-helper: bereits am Ziel %s' % target,
+            xbmc.log('[pvflow] return-helper: Ziel %s erreicht '
+                     '(Versuch %d)' % (target, attempt + 1),
                      xbmc.LOGINFO)
             return
         try:
-            xbmc.executebuiltin('ActivateWindow(%d)' % target)
-            xbmc.log('[pvflow] return-helper: ActivateWindow(%s) '
-                     '(Versuch %d)' % (target, attempt + 1),
-                     xbmc.LOGINFO)
-        except Exception:  # noqa: BLE001
-            xbmc.log('[pvflow] return-helper: ActivateWindow '
-                     'fehlgeschlagen', xbmc.LOGERROR)
+            # ReplaceWindow ersetzt das aktuelle Fenster - kein
+            # Zurueckfallen in das kaputte MyPrograms-Listing moeglich.
+            xbmc.executebuiltin('ReplaceWindow(%d)' % target)
+            xbmc.log('[pvflow] return-helper: ReplaceWindow(%s) '
+                     '(Versuch %d, vorher current=%s)'
+                     % (target, attempt + 1, cur), xbmc.LOGINFO)
+        except Exception as exc:  # noqa: BLE001
+            xbmc.log('[pvflow] return-helper: ReplaceWindow '
+                     'fehlgeschlagen: %r' % exc, xbmc.LOGERROR)
         time.sleep(0.5)
     try:
         xbmc.log('[pvflow] return-helper: Ende, current=%s'

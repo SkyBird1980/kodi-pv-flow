@@ -3,6 +3,16 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.11 (11.12.2026)
+- [FIX] Nach dem Beenden landete der Nutzer weiter in MyPrograms
+  (10001): ActivateWindow(10000) aus dem Helper wurde von Kodi 22
+  stillschweigend abgelehnt/ueberlagert, das kaputte Plugin-Listing-
+  Fenster blieb im Stack. Jetzt ReplaceWindow(10000) statt
+  ActivateWindow: ReplaceWindow ERSETZT das aktuelle Fenster, ein
+  Zurueckfallen in MyPrograms ist damit unmöglich. Zusaetzlich
+  Verifikation ueber getCurrentWindowId() mit bis zu 8 Versuchen
+  (alle 0.5 s) und Logging jedes Versuchs.
+
 v2.0.10 (11.12.2026)
 - [FIX] Endlosschleife beim Beenden endgueltig behoben. Urasache
   endlich belegt (kodi.log 09:23, argv-Debug-Log): Kodi 22 uebergibt
