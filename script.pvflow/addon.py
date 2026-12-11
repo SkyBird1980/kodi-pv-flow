@@ -1094,14 +1094,23 @@ def _return_target_from_argv():
     """Helper-Modus erkennen: 'plugin://script.pvflow/return-<id>'.
 
     Der Rueckkehr-Helper wird per RunPlugin aus der Hauptinstanz
-    gestartet; Kodi uebergibt den Pfad dann in sys.argv[2].
+    gestartet. Kodi uebergibt den Pfad-Teil der Plugin-URL in sys.argv;
+    je nach Kodi-Version landete der Wert in argv[1] ODER argv[2] -
+    deshalb wird JEDES Argument geprueft, mit oder fuehrendem Slash.
+    Wichtig: Wenn dieses Matching fehlschlaegt, oeffnet die Helper-
+    Instanz das Dialog-Fenster und startet beim Schliessen einen
+    naechsten Helper -> Endlosschleife (v2.0.6-Bug).
     """
+    pat = re.compile(r'^/?return-(\d+)$')
     try:
-        arg = sys.argv[2] if len(sys.argv) > 2 else ''
+        args = list(sys.argv[1:])
     except Exception:  # noqa: BLE001
-        arg = ''
-    m = re.match(r'^/return-(\d+)$', (arg or '').strip())
-    return int(m.group(1)) if m else None
+        args = []
+    for arg in args:
+        m = pat.match((arg or '').strip())
+        if m:
+            return int(m.group(1))
+    return None
 
 
 def _run_return(target):
@@ -1112,16 +1121,12 @@ def _run_return(target):
     """
     xbmc.log('[pvflow] return-helper gestartet, ziel=%s' % target,
              xbmc.LOGINFO)
-    for _ in range(24):  # max ~6 s auf den Busy-Dialog warten
-        try:
-            busy = xbmc.getCondVisibility('Window.IsActive(busy)')
-        except Exception:  # noqa: BLE001
-            busy = False
-        if not busy:
-            break
-        time.sleep(0.25)
-    time.sleep(1.2)  # Plugin-Container-Refresh abwarten lassen
-    for attempt in range(5):
+    # Kurz warten, damit das Ende der Hauptinstanz (Container-Refresh,
+    # Busy-Dialog) abgeschlossen wird. KEIN langes Busy-Warten: der
+    # Busy-Dialog der HELPER-Eigenen Laufzeit schliesst erst nach dem
+    # Skript-Ende - warten waere ein Deadlock bis zum Timeout.
+    time.sleep(1.5)
+    for attempt in range(6):
         try:
             cur = xbmcgui.getCurrentWindowId()
         except Exception:  # noqa: BLE001
@@ -1130,13 +1135,6 @@ def _run_return(target):
             xbmc.log('[pvflow] return-helper: bereits am Ziel %s' % target,
                      xbmc.LOGINFO)
             return
-        try:
-            busy = xbmc.getCondVisibility('Window.IsActive(busy)')
-        except Exception:  # noqa: BLE001
-            busy = False
-        if busy:
-            time.sleep(0.4)
-            continue
         try:
             xbmc.executebuiltin('ActivateWindow(%d)' % target)
             xbmc.log('[pvflow] return-helper: ActivateWindow(%s) '

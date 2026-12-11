@@ -3,6 +3,16 @@ PV Energiefluss (script.pvflow)
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.0.7 (11.12.2026)
+- [FIX] Kritisch: Der RunPlugin-Rueckkehr-Helper hat seinen eigenen Modus
+  nicht erkannt (las sys.argv[2] mit fuehrendem Slash, Kodi liefert den
+  Pfad aber in argv[1] ohne Slash). Die Helper-Instanz oeffnete deshalb
+  normal das Hauptfenster - und schickte beim Schliessen wieder einen
+  Helper los: Endlosschleife, Addon liess sich nicht mehr beenden. Jetzt:
+  jedes Argument wird geprueft, und im Helper-Modus oeffnet nie ein
+  Fenster. Ausserdem: kein langes Busy-Warten mehr (wuerde gegen den
+  eigenen Busy-Dialog der Helper-Laufzeit ins Deadlock laufen).
+
 v2.0.6 (11.12.2026)
 - [FIX] Fehlergeraeusche beim Beenden: ActivateWindow aus dem laufenden
   Skript heraus wird von Kodi abgelehnt, solange der Busy-Dialog aktiv
