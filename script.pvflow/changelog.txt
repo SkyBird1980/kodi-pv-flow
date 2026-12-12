@@ -1,7 +1,43 @@
 PV Energiefluss (script.pvflow)
 
+Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
+ angeglichen: animierte Szene, PV 1-4, Debug-Modus. Es bleibt ein
+ eigenstaendiges Programm-Addon (Plugin-Start aus dem Addon-Menue,
+ Close-Button/Escape-Back, Rueckkehr-Helper).
+
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
+
+v2.1.6 (12.12.2026)
+- [CHANGE] Komplett an screensaver.pvflow 2.1.6 angeglichen:
+  * Animierte Szene (scene.py): Sonne mit rotierendem Strahlen-
+    kranz (12 Frames), Wolken-Drift am Tag, Sterne-Funkeln in der
+    Nacht (18 Sterne, Flipbook), gestrichelte fliessende
+    Leistungspfeile (Dash-Flipbook, 4 Phasen, versetzte Phasen),
+    Batterie-Puls beim Laden/Entladen. Animation im 0.1-s-Takt
+    (10 Hz), Daten-Render bleibt im 1-s-Takt; die Szene laeuft
+    auch ohne HA-Daten weiter.
+  * PV-Boxen heissen jetzt PV 1 / PV 2 (wie die HA-Card) statt
+    PV Ost / PV West; optional PV 3 / PV 4 (Settings)
+    inkl. kWp-Unterschriften (lbl_pv3_kwp/lbl_pv4_kwp).
+  * Alle vier PV-DC-Pfeile amber (Card-Paritaet) und auf den
+    Kostal WR ausgerichtet; Pfeil von PV 2 liegt wieder unter
+    der PV-2-Box (Schweif unter Box, Spitze zum WR).
+  * Debug-Modus debug_show_all: alle Boxen + Pfeile + Labels
+    einblenden (Screenshots/Demo).
+  * Settings.xml 1:1 vom Screensaver uebernommen (Kategorien
+    PV 1-4, Entitaets-/Label-/Intervall-Felder).
+- [FIX] Close-Button-Control-ID 330 -> 390: ID 330 ist im
+  Screensaver-Skin der erste Stern (Sterne-Flipbook 330..347);
+  mit der Uebernahme der Szenen-Controls haette die ID kollidiert.
+  Skin-XMLs (main.xml 1080p+720p) vom screensaver.xml abgeleitet
+  (type=dialog + Beenden-Button auf 390).
+- [KEEP] Plugin-Start, Close-Button, Escape/Back und der
+  Rueckkehr-Helper (argv + Marker-Datei, ReplaceWindow) bleiben
+  wie in v2.0.x - weiterhin als Programm aufrufbar und beendbar.
+- [NEW] Tests uebernommen/angepasst: test_scene.py (20),
+  test_scene_entry.py (32, xbmc-gemockt, inkl. Close-Button-
+  Logik-Tests); alle gruen.
 
 v2.0.13 (11.12.2026)
 - [NEW] Neue Sonne: Kawaii-Gesicht mit Wangen und Strahlen,

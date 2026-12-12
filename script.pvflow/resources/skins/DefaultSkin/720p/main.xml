@@ -13,55 +13,197 @@
       <left>0%</left><top>0%</top><width>100%</width><height>13.889%</height>
       <texture>banner_night.png</texture>
     </control>
+    <control type="image" id="330">
+      <left>0.000%</left><top>0.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="331">
+      <left>61.000%</left><top>7.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="332">
+      <left>22.000%</left><top>4.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="333">
+      <left>83.000%</left><top>1.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="334">
+      <left>44.000%</left><top>8.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="335">
+      <left>5.000%</left><top>5.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="336">
+      <left>66.000%</left><top>2.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="337">
+      <left>27.000%</left><top>9.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="338">
+      <left>88.000%</left><top>6.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="339">
+      <left>49.000%</left><top>3.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="340">
+      <left>10.000%</left><top>0.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="341">
+      <left>71.000%</left><top>7.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="342">
+      <left>32.000%</left><top>4.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="343">
+      <left>93.000%</left><top>1.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="344">
+      <left>54.000%</left><top>8.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="345">
+      <left>15.000%</left><top>5.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="346">
+      <left>76.000%</left><top>2.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="347">
+      <left>37.000%</left><top>9.800%</top><width>1.4%</width><height>2.593%</height>
+      <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="360">
+      <left>6%</left><top>1.5%</top><width>9%</width><height>4.63%</height>
+      <texture>cloud_0.png</texture>
+    </control>
+    <control type="image" id="361">
+      <left>46%</left><top>4.5%</top><width>12%</width><height>6.173%</height>
+      <texture>cloud_1.png</texture>
+    </control>
+    <control type="image" id="362">
+      <left>78%</left><top>7.5%</top><width>7%</width><height>3.6%</height>
+      <texture>cloud_2.png</texture>
+    </control>
     <control type="image" id="490">
-      <left>8.333%</left><top>15.741%</top><width>19.792%</width><height>13.889%</height>
+      <left>10.000%</left><top>18.561%</top><width>15.556%</width><height>11.364%</height>
       <texture>panel_src.png</texture>
     </control>
     <control id="401" type="label">
-      <left>8.333%</left><top>17.037%</top><width>19.792%</width><height>2.407%</height>
+      <left>10.000%</left><top>19.461%</top><width>15.556%</width><height>2.407%</height>
       <label>PV Ost</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
     </control>
     <control type="label" id="400">
-      <left>8.333%</left><top>19.63%</top><width>19.792%</width><height>5%</height>
+      <left>10.000%</left><top>21.561%</top><width>15.556%</width><height>3.600%</height>
       <label>0 W</label>
       <textcolor>FFFFFFFF</textcolor>
       <font>font14</font>
       <align>center</align>
     </control>
     <control id="402" type="label">
-      <left>8.333%</left><top>24.815%</top><width>19.792%</width><height>2.407%</height>
+      <left>10.000%</left><top>25.761%</top><width>15.556%</width><height>2.407%</height>
       <label>6,15 kWp</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
     </control>
     <control type="image" id="491">
-      <left>31.25%</left><top>15.741%</top><width>19.792%</width><height>13.889%</height>
+      <left>47.778%</left><top>18.561%</top><width>15.556%</width><height>11.364%</height>
       <texture>panel_src.png</texture>
     </control>
     <control id="411" type="label">
-      <left>31.25%</left><top>17.037%</top><width>19.792%</width><height>2.407%</height>
+      <left>47.778%</left><top>19.461%</top><width>15.556%</width><height>2.407%</height>
       <label>PV West</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
     </control>
     <control type="label" id="410">
-      <left>31.25%</left><top>19.63%</top><width>19.792%</width><height>5%</height>
+      <left>47.778%</left><top>21.561%</top><width>15.556%</width><height>3.600%</height>
       <label>0 W</label>
       <textcolor>FFFFFFFF</textcolor>
       <font>font14</font>
       <align>center</align>
     </control>
     <control id="412" type="label">
-      <left>31.25%</left><top>24.815%</top><width>19.792%</width><height>2.407%</height>
+      <left>47.778%</left><top>25.761%</top><width>15.556%</width><height>2.407%</height>
       <label>6,15 kWp</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
       <align>center</align>
+    </control>
+    <control type="image" id="435">
+      <left>29.556%</left><top>18.561%</top><width>15.111%</width><height>11.364%</height>
+      <texture>panel_src.png</texture>
+    </control>
+    <control id="436" type="label">
+      <left>29.556%</left><top>19.461%</top><width>15.111%</width><height>2.407%</height>
+      <label>PV 3</label>
+      <textcolor>FFB8A35E</textcolor>
+      <font>font12</font>
+      <align>center</align>
+    </control>
+    <control type="label" id="437">
+      <left>29.556%</left><top>21.561%</top><width>15.111%</width><height>3.600%</height>
+      <label>0 W</label>
+      <textcolor>FFFFFFFF</textcolor>
+      <font>font14</font>
+      <align>center</align>
+    </control>
+    <control type="label" id="438">
+      <left>29.556%</left><top>25.761%</top><width>15.111%</width><height>2.407%</height>
+      <label>4,60 kWp</label>
+      <textcolor>FFB8A35E</textcolor>
+      <font>font12</font>
+      <align>center</align>
+    </control>
+    <control type="image" id="475">
+      <left>10.444%</left><top>56.818%</top><width>15.111%</width><height>11.364%</height>
+      <texture>panel_src.png</texture>
+    </control>
+    <control id="476" type="label">
+      <left>10.444%</left><top>57.718%</top><width>15.111%</width><height>2.407%</height>
+      <label>PV 4</label>
+      <textcolor>FFB8A35E</textcolor>
+      <font>font12</font>
+      <align>center</align>
+    </control>
+    <control type="label" id="477">
+      <left>10.444%</left><top>59.818%</top><width>15.111%</width><height>3.600%</height>
+      <label>0 W</label>
+      <textcolor>FFFFFFFF</textcolor>
+      <font>font14</font>
+      <align>center</align>
+    </control>
+    <control type="label" id="478">
+      <left>10.444%</left><top>64.018%</top><width>15.111%</width><height>2.407%</height>
+      <label>4,60 kWp</label>
+      <textcolor>FFB8A35E</textcolor>
+      <font>font12</font>
+      <align>center</align>
+    </control>
+    <control type="image" id="515">
+      <left>28.500%</left><top>30.000%</top><width>3.333%</width><height>5.926%</height>
+      <texture>arrow_d_amber_p0.png</texture>
+    </control>
+    <control type="image" id="516">
+      <left>22.000%</left><top>51.000%</top><width>3.333%</width><height>5.926%</height>
+      <texture>arrow_u_amber_p0.png</texture>
     </control>
     <control type="image" id="492">
       <left>69.271%</left><top>14.815%</top><width>22.396%</width><height>15.741%</height>
@@ -408,6 +550,10 @@
       <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
       <texture>batt_fill_idle_100.png</texture>
     </control>
+    <control type="image" id="370">
+      <left>26.042%</left><top>54.167%</top><width>7.292%</width><height>24.259%</height>
+      <texture>batt_pulse_0.png</texture>
+    </control>
     <control type="label" id="451">
       <left>21.875%</left><top>58.0%</top><width>15.625%</width><height>3.5%</height>
       <label>0 %</label>
@@ -497,12 +643,12 @@
       <align>center</align>
     </control>
     <control type="image" id="500">
-      <left>19.948%</left><top>29.907%</top><width>3.333%</width><height>5.926%</height>
-      <texture>arrow_rd_amber.png</texture>
+      <left>23.500%</left><top>30.000%</top><width>3.333%</width><height>5.926%</height>
+      <texture>arrow_rd_amber_p0.png</texture>
     </control>
     <control type="image" id="501">
-      <left>31.406%</left><top>29.907%</top><width>3.333%</width><height>5.926%</height>
-      <texture>arrow_ld_amber.png</texture>
+      <left>46.500%</left><top>30.000%</top><width>3.333%</width><height>5.926%</height>
+      <texture>arrow_ld_amber_p0.png</texture>
     </control>
     <control type="image" id="502">
       <left>39.6%</left><top>40.556%</top><width>18.3%</width><height>5.926%</height>
@@ -551,7 +697,7 @@
       <align>center</align>
     </control>
     <control type="label" id="512">
-      <left>53.125%</left><top>27.778%</top><width>15.625%</width><height>2.407%</height>
+      <left>40.000%</left><top>46.000%</top><width>15.625%</width><height>2.407%</height>
       <label>Laden - Ueberschuss</label>
       <textcolor>FF24BFBB</textcolor>
       <font>font12</font>
@@ -583,7 +729,7 @@
       <align>left</align>
     </control>
     <control type="label" id="311">
-      <left>60%</left><top>96.481%</top><width>26%</width><height>2.778%</height>
+      <left>66.667%</left><top>96.481%</top><width>31.25%</width><height>2.778%</height>
       <label>--:--</label>
       <textcolor>FFB8A35E</textcolor>
       <font>font12</font>
@@ -593,7 +739,11 @@
       <left>0%</left><top>0%</top><width>100%</width><height>100%</height>
       <texture>sun_chart.png</texture>
     </control>
-    <control type="image" id="313">
+        <control type="image" id="365">
+      <left>46%</left><top>3%</top><width>8%</width><height>8%</height>
+      <texture>sun_rays_00.png</texture>
+    </control>
+<control type="image" id="313">
       <left>46%</left><top>3%</top><width>8%</width><height>8%</height>
       <texture>sun.png</texture>
     </control>
@@ -610,7 +760,7 @@
       <font>font14</font>
       <align>center</align>
     </control>
-    <control type="button" id="330">
+    <control type="button" id="390">
       <left>88.5%</left><top>95.8%</top><width>9.5%</width><height>3.4%</height>
       <label>Beenden</label>
       <textcolor>FFB8A35E</textcolor>

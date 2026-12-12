@@ -6,7 +6,7 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` — PV Energiefluss | 2.0.13 | Vollbild-Addon (autonom, per REST) — Neuaufbau auf Basis des Screensaver-Stands |
+| `script.pvflow` — PV Energiefluss | 2.1.6 | Vollbild-Addon (autonom, per REST) — ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1–4), bleibt Programm-Addon mit Plugin-Start |
 | `screensaver.pvflow` — PV Energiefluss Bildschirmschoner II | 2.1.6 | Bildschirmschoner (animiert, featuregleich zur HA-Card) — **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
 
 Installierbare ZIPs pro Version liegen in
@@ -28,9 +28,12 @@ Home Assistant.
 > neu auf Basis des Bildschirmschoner-Stands geschrieben: es läuft
 > jetzt voll autonom (eigener REST-Abruf, kein Hintergrund-Service,
 > keine State-Datei) und wird wie ein normales Programm-Addon aus dem
-> Addon-Menü gestartet. Geschlossen wird es per Close-Button unten
-> rechts (oder Escape/Back). Die alte v1.x-Reihe (Overlay + Service)
-> wird nicht weitergeführt.
+> Addon-Menü gestartet. Ab v2.1.0 ist es zudem **featuregleich zum
+> Screensaver-Stand**: animierte Szene (Sonne, Wolken, Sterne,
+> fliessende Pfeile, Batterie-Puls) und PV 1–4 statt PV Ost/West.
+> Geschlossen wird es per Close-Button unten rechts (Control-ID 390,
+> oder Escape/Back). Die alte v1.x-Reihe (Overlay + Service) wird
+> nicht weitergeführt.
 
 ## Screenshots
 
@@ -45,7 +48,7 @@ Home Assistant.
 ## Installation
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `screensaver.pvflow-2.1.6.zip` oder `script.pvflow-2.0.13.zip`).
+   (z. B. `screensaver.pvflow-2.1.6.zip` oder `script.pvflow-2.1.6.zip`).
 2. Kodi starten → **Einstellungen** (Zahnrad) → **System** → **Add-ons**.
 3. **Unbekannte Quellen** aktivieren (das Addon ist nicht im offiziellen
    Kodi-Repository).
@@ -129,10 +132,17 @@ Fehlende Entitäten werden als „—" angezeigt und bremsen nichts aus.
 ## Struktur
 
 ```
-script.pvflow/        # Vollbild-Addon (ab 2.0.0: Neuaufbau vom Screensaver)
-  addon.py            # Fenster + REST-Polling + Close-Button + Return-Helper
+script.pvflow/        # Vollbild-Addon (ab 2.1.0: featuregleich zum
+                      # Screensaver-Stand; bleibt Programm-Addon)
+  addon.py            # Fenster + REST-Polling + 0.1-s-Animation +
+                      # Close-Button + Return-Helper
+  scene.py            # Animations-Logik (Strahlen, Sterne, Dash-Pfeile,
+                      # Batterie-Puls, Wolken — rein testbar)
   chart.py            # Sonnenbahn-Berechnung (PNG-Generator)
   pvcommon.py         # gemeinsame Helfer (Format, Pfade)
+  test_scene.py       # Tests fuer scene.py (ohne Kodi)
+  test_scene_entry.py # Tests fuer addon.py (xbmc-Stubs, inkl.
+                      # Close-Button-Logik)
   resources/
     prompt.md         # Rebuild-Prompt (z. B. für KI-Agenten)
     settings.xml      # HA-URL, Token, Intervall, Boxen/Entitaeten/Labels
@@ -167,6 +177,11 @@ ohne Kodi testbar:
 cd screensaver.pvflow
 python test_scene.py          # Animations-Logik (scene.py)
 python test_scene_entry.py    # Entrypoint mit xbmc-Stubs
+
+cd script.pvflow
+python test_scene.py          # Animations-Logik (scene.py)
+python test_scene_entry.py    # addon.py mit xbmc-Stubs (inkl.
+                              # Close-Button-Logik, ID 390)
 ```
 
 ## Lizenz

@@ -16,9 +16,9 @@ Aufbau:
                        rendert jeden Sekundentick neu.
     pvcommon           Pfad-/Format-Helfer.
 
-Historie: Ab v2.0.0 kompletter Neuaufbau auf Basis des Screensaver-Stands
-(screensaver.pvflow 1.7.x) - der alte Overlay+Service-Aufbau (v1.x) wird
-nicht weitergefuehrt.
+Historie: Ab v2.1.0 kompletter Abgleich mit screensaver.pvflow 2.1.6
+(animierte Szene, PV 1-4, Debug-Modus) - Plugin-Start, Close-Button und
+Rueckkehr-Helper bleiben wie in v2.0.x erhalten.
 """
 
 import json
@@ -33,14 +33,16 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
+import scene
 from pvcommon import (ADDON_ID, VERSION, addon_path, format_kwh,
                       format_kwh_bare, format_watt, is_ok, media_path, num)
 
 # Control-ID des Close-Buttons (unten rechts im Skin-XML); Klick schliesst
-# das Fenster, damit doModal() zurueckgibt.
-CID_CLOSE_BUTTON = 330
+# das Fenster, damit doModal() zurueckgibt. v2.1.6: ID 390 (war 330 -
+# die ID ist imScreensaver-Skin der erste Stern; 390 ist frei).
+CID_CLOSE_BUTTON = 390
 
-# IDs, deren Klick das Fenster schliessen soll. 330 = Close-Button
+# IDs, deren Klick das Fenster schliessen soll. 390 = Close-Button
 # (Skin-XML); 146 = virtuelles Fenster 'Programm Addons' (Kodi 21+)
 # - Kodi sendet beim Schliessen dieses Fensters oft einen Klick auf
 # 146, den wir als Schliessen werten.
@@ -58,6 +60,8 @@ PREVIOUS_WINDOWS = (
 )
 
 TICK = 1.0                    # Sekunden pro Render-Durchlauf
+ANIM_TICK = 0.1               # Sekunden pro Animationsschritt (10 Hz)
+ANIM_TICK = 0.1               # Sekunden pro Animationsschritt (10 Hz)
 ARROW_MIN_W = 15.0            # Pfeile erst ab dieser Leistung sichtbar
 BATT_FLOW_W = 20.0            # Batterie-Ladefluss-Schwelle
 GRID_FLOW_W = 15.0            # Netz-Fluss-Schwelle
@@ -114,6 +118,23 @@ CID_ARROW_DIS = 509
 CID_ARROW_EXP_LABEL_K = 510
 CID_ARROW_EXP_LABEL_F = 511
 CID_ARROW_SURPLUS_LABEL = 512
+# Optionale PV-Boxen 3-4 (3. + 4. Kostal-String). PV 1 / PV 2 nutzen
+# die historischen Ost/West-Controls (Panel 490/491, Label 400/401/402
+# bzw. 410/411/412, Pfeile 500/501) - wie die HA-Card, wo die beiden
+# grossen Haupt-Boxen "PV 1" / "PV 2" heissen.
+#   PV3: 435(image) 436(title) 437(wert) 438(kwp)
+#   PV4: 475(image) 476(title) 477(wert) 478(kwp)
+#   DC-Pfeile: 515 (PV3->WR), 516 (PV4->WR)
+CID_PV3_BOX = 435
+CID_PV3_TITLE = 436
+CID_PV3_WERT = 437
+CID_PV3_KWP = 438
+CID_PV4_BOX = 475
+CID_PV4_TITLE = 476
+CID_PV4_WERT = 477
+CID_PV4_KWP = 478
+CID_ARROW_PV3 = 515
+CID_ARROW_PV4 = 516
 # Alle Pfeil-/Label-Controls fuer den Debug-Modus (debug_show_all).
 ARROW_ALL_CIDS = (
     CID_ARROW_PV_OST, CID_ARROW_PV_WEST, CID_ARROW_KOSTAL,
@@ -121,8 +142,40 @@ ARROW_ALL_CIDS = (
     CID_ARROW_IMPORT, CID_ARROW_SURPLUS, CID_ARROW_CHG,
     CID_ARROW_DIS, CID_ARROW_EXP_LABEL_K, CID_ARROW_EXP_LABEL_F,
     CID_ARROW_SURPLUS_LABEL,
+    CID_ARROW_PV3, CID_ARROW_PV4,
 )
 CID_BATT_FILL_BASE = 600      # Fill-Texture: 600 + 4*stufe + modus
+
+# --- Animations-Controls (Szene, siehe scene.py) ----------------------
+CID_STAR_BASE = 330           # 330..347: 18 Sterne (Flipbook-Funkeln)
+STAR_COUNT = 18
+CID_CLOUD_BASE = 360          # 360..362: 3 Wolken (Drift per setPosition)
+CLOUD_COUNT = 3
+CID_SUN_RAYS = 365            # Sonnen-Strahlenkranz (Flipbook-Drehung)
+CID_BATT_PULSE = 370          # Batterie-Puls-Overlay (2 Frames)
+
+# Pfeil-Control -> (Texturen-Basisname, Dash-Phasenversetzung). Die
+# Texturen heissen arrow_<basis>_p<phase>.png (4 Phasen, Dash-Flipbook).
+# Versetzte Phasen lassen benachbarte Pfeile asynchron fliessen.
+# Farbpschema wie die HA-Card: ALLE vier PV-DC-Fluesse sind AMBER
+# (PV 1/2/3 fallen nach rechts/unten auf den Kostal WR, PV 4 steigt
+# von unten links nach oben rechts). Richtung der Pfeile bleibt pro
+# String erhalten (rd=rechts-runter, ld=links-runter, d=runter,
+# u=hoch), nur die Farbe ist ueberall amber.
+ARROW_TEX = {
+    CID_ARROW_PV_OST: ('rd_amber', 0.00),
+    CID_ARROW_PV_WEST: ('ld_amber', 0.25),
+    CID_ARROW_KOSTAL: ('r_ac_long', 0.50),
+    CID_ARROW_FRONT: ('ld_ac', 0.75),
+    CID_ARROW_GRID_EXP_K: ('rd_exp', 0.00),
+    CID_ARROW_GRID_EXP_F: ('d_exp', 0.50),
+    CID_ARROW_IMPORT: ('lu_imp', 0.25),
+    CID_ARROW_SURPLUS: ('ld_ac', 0.00),
+    CID_ARROW_CHG: ('d_chg', 0.75),
+    CID_ARROW_DIS: ('u_dis', 0.50),
+    CID_ARROW_PV3: ('d_amber', 0.50),
+    CID_ARROW_PV4: ('u_amber', 0.75),
+}
 
 BATT_FILL_MODES = ('chg', 'dis', 'idle')
 BATT_LEVELS = 21              # 0..100 % in 5-%-Schritten
@@ -154,8 +207,10 @@ FRONT_CHANNELS = ('1', '2', '3', '4')
 # Jede Entitaet hat ein eigenes Settings-Feld (kein Komma-Format mehr);
 # ent_extra bleibt die Ausnahme (Kommagetrennt fuer mehrere Extras).
 BOX_DEFAULTS = {
-    'pv_ost': 'sensor.wechselrichter_dc1_power',
-    'pv_west': 'sensor.wechselrichter_dc2_power',
+    'pv1': 'sensor.wechselrichter_dc1_power',
+    'pv2': 'sensor.wechselrichter_dc2_power',
+    'pv3': '',
+    'pv4': '',
     'kostal_ac': 'sensor.wechselrichter_ac_power',
     'front_ac': 'sensor.opendtu_ac_power',
     'front_ch1': 'sensor.front_ch1_power',
@@ -189,8 +244,9 @@ def entities_from(addon):
             val = ''
         if val:
             ents.append(val)
-        else:
+        elif default:
             ents.append(default)
+        # Leerer Default (pv3/pv4): nichts abfragen, Box bleibt aus.
     try:
         extra = (addon.getSetting('ent_extra') or '').strip()
     except Exception:  # noqa: BLE001
@@ -213,8 +269,7 @@ CID_BOX_PV_OST_TITLE = 401
 CID_BOX_PV_OST_KWP = 402
 CID_BOX_PV_WEST_TITLE = 411
 CID_BOX_PV_WEST_KWP = 412
-# CID_BOX_FRONT_TITLE = 422  # existiert nicht im Skin-XML (Front-Box hat
-#                              keinen separaten Titel-Label)
+CID_BOX_FRONT_TITLE = 422
 CID_BOX_FRONT_ODTU = 423
 CID_BOX_FRONT_WP = 424
 CID_BOX_KOSTAL_TITLE = 432
@@ -224,10 +279,14 @@ CID_BOX_NETZ_TITLE = 465
 # Default-Beschriftungen pro Box (settings-Standard). Leerer String im
 # Settings-Feld blendet das Label aus; ein Feld mit Text schreibt es.
 LABEL_DEFAULTS = {
-    'pv_ost_title': 'PV Ost',
-    'pv_ost_kwp': '6,15 kWp',
-    'pv_west_title': 'PV West',
-    'pv_west_kwp': '6,15 kWp',
+    'pv1_title': 'PV 1',
+    'pv1_kwp': '6,15 kWp',
+    'pv2_title': 'PV 2',
+    'pv2_kwp': '6,15 kWp',
+    'pv3_title': 'PV 3',
+    'pv3_kwp': '4,60 kWp',
+    'pv4_title': 'PV 4',
+    'pv4_kwp': '4,60 kWp',
     'front_odtu': 'OpenDTU (Hoymiles)',
     'front_wp': '3x 430 Wp',
     'kostal_title': 'Kostal WR',
@@ -271,15 +330,21 @@ def label_from(addon, key):
 # Alle Controls, die anfaenglich ausgeblendet werden (Startzustand per Code).
 INITIALLY_HIDDEN = (
     [CID_BANNER_NIGHT, CID_ERR, CID_MODE, CID_SUN, CID_SUN_CHART]
+    + [CID_STAR_BASE + i for i in range(STAR_COUNT)]
+    + [CID_CLOUD_BASE + i for i in range(CLOUD_COUNT)]
+    + [CID_SUN_RAYS, CID_BATT_PULSE]
     + list(range(401, 403))
     + list(range(411, 413))
-    + list(range(423, 425))
+    + list(range(422, 425))
     + list(range(432, 433))
     + list(range(441, 443))
     + list(range(453, 456))
-    + list(range(461, 466))
+    + list(range(461, 468))
     + list(range(490, 496))
     + list(range(500, 513))
+    + [CID_PV3_BOX, CID_PV3_TITLE, CID_PV3_WERT, CID_PV3_KWP,
+       CID_PV4_BOX, CID_PV4_TITLE, CID_PV4_WERT, CID_PV4_KWP,
+       CID_ARROW_PV3, CID_ARROW_PV4]
     + [CID_BATT_FILL_BASE + 4 * lvl + mod
        for lvl in range(BATT_LEVELS) for mod in range(3)]
 )
@@ -353,9 +418,21 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._texts = {}
         # Box-Schalter (Live aus den Settings in _render gelesen).
         self._boxes = {
-            'pv_ost': True, 'pv_west': True, 'kostal': True,
+            'kostal': True,
             'front_pv': True, 'haus': True, 'netz': True, 'batt': True,
+            'pv1': True, 'pv2': True, 'pv3': False, 'pv4': False,
         }
+        # Animations-Zustand (Instanz-Zustand -> wird bei Daten-Updates
+        # NICHT zurueckgesetzt; das war der Card-Bug mit CSS-Keyframes).
+        self._anim_t = 0.0          # Animations-Uhr (Sekunden)
+        self._night = False         # letzte Tag/Nacht-Umschaltung
+        self._star_frames = [None] * STAR_COUNT   # aktueller Frame je Stern
+        self._ray_frame = None
+        self._pulse_frame = None
+        self._cloud_x = [None] * CLOUD_COUNT      # letzte Wolken-X (px)
+        self._dash_frames = {}                    # cid -> letzter Frame
+        self._m = None                            # letzte Metriken (Scene)
+        self._arrows_on = {}                      # cid -> Sichtbarkeit
 
     # -- Lifecycle ----------------------------------------------------
 
@@ -498,7 +575,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         try:
             ents = self._settings_entities(addon)
             return fetch_states(url, token, ents), None
-        except Exception as exc:  # noqa: BLE001 - Abruf darf den Loop nicht killen
+        except Exception as exc:  # noqa: BLE001 - Screensaver darf nicht sterben
             return None, 'HA nicht erreichbar: %s' % exc
 
     def _fetch_interval(self, addon):
@@ -513,7 +590,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
     def _ent(self, addon, setting_key, default_key):
         """Liest einen Entitaeten-Namen aus den Settings.
 
-        setting_key: Settings-Feld (z. B. 'ent_pv_ost'); jede Entitaet
+        setting_key: Settings-Feld (z. B. 'ent_pv1'); jede Entitaet
         hat ein eigenes Feld (kein Komma-Format mehr).
         default_key: Schluessel in BOX_DEFAULTS fuer den Fallback
         """
@@ -553,13 +630,21 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
     def _loop(self):
         """Immer autonom: im Settings-Intervall abrufen, jeden Tick rendern.
 
+        Zwei Rhythmen (Card-Lektion: Animation und Daten getrennt):
+        * ANIM_TICK (0.1 s): Animations-Uhr weiterzahlen + Szene
+          (Sterne/Wolken/Strahlen/Dash-Pfeile/Puls) animieren. Die
+          Szene laeuft AUCH ohne HA-Daten (Fehlerzustand, "Warte auf
+          Daten") - sonst wirkte die Animation bei Ausfaellen ein.
+        * TICK (1.0 s): Daten-Render (Werte, Boxen, Pfeil-Sichtbarkeit)
+          + Uhrzeit. Der Fetch follows das Settings-Intervall.
+
         Bei Abruffehler bleiben die letzten Werte sichtbar, die Fehlerzeile
-        informiert zusaetzlich. Die Uhrzeit wird
-        unabhaengig von HA-Daten und Fehlerzustaenden jeden Tick gesetzt.
+        informiert zusaetzlich.
         """
         states = None
         last_fetch = 0.0
         chart_day = None
+        last_data = 0.0
         while not self._stop.is_set():
             if self._monitor is not None and self._monitor.abortRequested():
                 break
@@ -572,6 +657,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
                     fresh, err = self._fetch_own()
                     if err is None:
                         states = fresh
+                        last_data = now
                         self._vis(CID_ERR, False)
                         # Bahn fruehestens taeglich neu berechnen, sobald
                         # die Positionsdaten (zone.home) da sind.
@@ -587,16 +673,21 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
                             # Noch nie Daten: Fehler anzeigen.
                             self._err(err)
                     # Bei bekannten Staaten: letzte Werte bleiben sichtbar.
-                if states is not None:
+                # Daten-Render im 1-s-Takt (nie ofter als noetig).
+                if states is not None and now - last_data >= TICK:
+                    last_data = now
                     self._render(states)
-                else:
+                elif states is None:
                     self._err('Warte auf Daten ...')
+                # Animations-Uhr + Szene: IMMER, unabhaengig von Daten.
+                self._anim_t += ANIM_TICK
+                self._render_scene()
             except Exception as exc:  # noqa: BLE001 - Loop darf nicht sterben
-                self._err('Addon-Fehler: %s' % exc)
+                self._err('Screensaver-Fehler: %s' % exc)
             # Uhrzeit IMMER aktualisieren - unabhaengig von HA-Daten,
             # Fehlerzustaenden oder Render-Pfaden.
             self._lbl(CID_CLOCK, time.strftime('%H:%M'))
-            if self._stop.wait(TICK):
+            if self._stop.wait(ANIM_TICK):
                 break
 
     # -- Rendern --------------------------------------------------------
@@ -610,21 +701,39 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
 
         # Box-Schalter aus den Settings (Live-Aenderung moeglich).
         addon = xbmcaddon.Addon(ADDON_ID)
-        for box, setting in (('pv_ost', 'show_pv_ost'),
-                             ('pv_west', 'show_pv_west'),
-                             ('kostal', 'show_kostal'),
-                             ('front_pv', 'show_front_pv'),
-                             ('haus', 'show_haus'),
-                             ('netz', 'show_netz'),
-                             ('batt', 'show_batt')):
+        # Debug-Modus (Settings): ALLE Boxen + Pfeile + Labels einblenden,
+        # unabhaengig von den einzelnen show_*-Schaltern - fuer
+        # Screenshots/Demo. Wird von _render_arrows zusaetzlich beachtet.
+        try:
+            debug_all = addon.getSetting('debug_show_all') == 'true'
+        except Exception:  # noqa: BLE001
+            debug_all = False
+        for box, setting, default in (
+                ('kostal', 'show_kostal', True),
+                ('front_pv', 'show_front_pv', True),
+                ('haus', 'show_haus', True),
+                ('netz', 'show_netz', True),
+                ('batt', 'show_batt', True),
+                ('pv1', 'show_pv1', True), ('pv2', 'show_pv2', True),
+                ('pv3', 'show_pv3', False), ('pv4', 'show_pv4', False)):
             try:
-                self._boxes[box] = addon.getSetting(setting) != 'false'
+                if debug_all:
+                    self._boxes[box] = True
+                else:
+                    raw = addon.getSetting(setting)
+                    if raw == 'true':
+                        self._boxes[box] = True
+                    elif raw == 'false':
+                        self._boxes[box] = False
+                    else:
+                        # Leerer/unbekannter Wert: Default aus settings.xml.
+                        self._boxes[box] = default
             except Exception:  # noqa: BLE001
-                self._boxes[box] = True
+                self._boxes[box] = default
         self._show_front = self._boxes['front_pv']
 
         m = self._metrics(states, addon)
-        self._render_banner(m['night'])
+        self._m = m
         # Sonne ist optional: ein Fehler darf den Haupt-Render nicht killen.
         try:
             self._render_sun(m)
@@ -650,8 +759,10 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         nicht hart verdrahtet - so kann der Nutzer jede Box einzeln
         umkonfigurieren oder abschalten.
         """
-        e_pv_ost = self._ent(addon, 'ent_pv_ost', 'pv_ost')
-        e_pv_west = self._ent(addon, 'ent_pv_west', 'pv_west')
+        e_pv1 = self._ent(addon, 'ent_pv1', 'pv1')
+        e_pv2 = self._ent(addon, 'ent_pv2', 'pv2')
+        e_pv3 = self._ent(addon, 'ent_pv3', 'pv3')
+        e_pv4 = self._ent(addon, 'ent_pv4', 'pv4')
         e_k_ac = self._ent(addon, 'ent_kostal_ac', 'kostal_ac')
         e_front = self._ent(addon, 'ent_front_ac', 'front_ac')
         e_haus = self._ent(addon, 'ent_haus', 'haus')
@@ -666,8 +777,10 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         e_v_c = self._ent(addon, 'ent_netz_v_l3', 'netz_v_l3')
         e_ch = self._front_channels(addon)
 
-        dc_ost = num(states, e_pv_ost)
-        dc_west = num(states, e_pv_west)
+        dc_pv1 = num(states, e_pv1) if e_pv1 else 0.0
+        dc_pv2 = num(states, e_pv2) if e_pv2 else 0.0
+        dc_pv3 = num(states, e_pv3) if e_pv3 else 0.0
+        dc_pv4 = num(states, e_pv4) if e_pv4 else 0.0
         k_ac = num(states, e_k_ac)
         front = num(states, e_front)
         batt_p = num(states, e_batt_p)
@@ -711,8 +824,10 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             'night': night,
             'sun_elev': elev if isinstance(elev, (int, float)) else None,
             'sun_az': azim if isinstance(elev, (int, float)) else None,
-            'dc_ost': dc_ost,
-            'dc_west': dc_west,
+            'dc_pv1': dc_pv1,
+            'dc_pv2': dc_pv2,
+            'dc_pv3': dc_pv3,
+            'dc_pv4': dc_pv4,
             'k_ac': k_ac,
             'front': front,
             'od_online': (is_ok(states, e_front)
@@ -735,7 +850,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             'v_c': num(states, e_v_c),
             'house': num(states, e_haus),
             'autarky': num(states, e_autarky),
-            'pv_dc': (dc_ost + dc_west
+            'pv_dc': (dc_pv1 + dc_pv2 + dc_pv3 + dc_pv4
                       + num(states, 'sensor.opendtu_dc_power')),
             'k_day': (num(states, 'sensor.wechselrichter_energy_pv1_day')
                       + num(states, 'sensor.wechselrichter_energy_pv2_day')),
@@ -748,11 +863,101 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
                         and k_ac < 0),
         }
 
-    def _render_banner(self, night):
-        if self._banner != night:
+    def _render_scene(self):
+        """Animierte Szene im ANIM_TICK-Takt (10 Hz) - Card-Paritaet.
+
+        Laeuft unabhaengig vom Daten-Render (und ohne HA-Daten mit
+        Zeit-Fallback), damit die Animation nie einfriert:
+        * Tag/Nacht-Umschaltung: Banner + Sterne/Wolken-Gruppe.
+        * Sterne: Flipbook-Funkeln (deterministische Phase je Stern).
+        * Wolken: Drift per setPosition mit Wrap (nur bei Tag).
+        * Sonnen-Strahlen: Dreh-Flipbook (Position macht _render_sun).
+        * Pfeile: Dash-Flipbook nur fuer sichtbare Pfeile.
+        * Batterie: Puls-Overlay waehrend Laden/Entladen.
+
+        Jeder GUI-Schreibruf wird gegen einen Zustands-Cache geprueft
+        (nur echte Changes gehen an Kodi) - das ist das bewaehrte
+        Worker-Thread-Muster dieses Add-ons.
+        """
+        m = self._m
+        if m is not None:
+            night = m.get('night', False)
+        else:
+            # Ohne Daten: Zeit-Fallback wie in _metrics.
+            hour = time.localtime().tm_hour
+            night = hour >= 21 or hour < 7
+
+        # Tag/Nacht: Banner + Szenengruppen umschalten (nur bei Wechsel).
+        if night != self._banner:
             self._banner = night
             self._vis(CID_BANNER_DAY, not night)
             self._vis(CID_BANNER_NIGHT, night)
+            for i in range(STAR_COUNT):
+                self._vis(CID_STAR_BASE + i, night)
+            for i in range(CLOUD_COUNT):
+                self._vis(CID_CLOUD_BASE + i, not night)
+            if night:
+                # Beim Uebergang Sterne neu phasen (Frame-Cache leeren).
+                self._star_frames = [None] * STAR_COUNT
+
+        screen_w = max(1, self.getWidth())
+        screen_h = max(1, self.getHeight())
+
+        # Sterne: Helligkeits-Flipbook (4 Stufen), Phase je Stern.
+        if night:
+            for i in range(STAR_COUNT):
+                fr = scene.star_frame(self._anim_t, i)
+                if self._star_frames[i] != fr:
+                    self._star_frames[i] = fr
+                    self._tex(CID_STAR_BASE + i, 'star_%d.png' % fr)
+
+        # Wolken: Drift (nur bei Tag; Position in Pixel, Wrap ausserhalb).
+        if not night:
+            span = 1.0 + 2.0 * scene.CLOUD_WRAP_PAD
+            starts = scene.cloud_start_x(0, CLOUD_COUNT)
+            for i in range(CLOUD_COUNT):
+                ctrl = self._ctrl(CID_CLOUD_BASE + i)
+                if ctrl is None:
+                    continue
+                x0 = starts[i] if i < len(starts) else (i + 0.5) / CLOUD_COUNT
+                frac = scene.cloud_x(self._anim_t, x0, span)
+                pos_x = int(round(frac * screen_w
+                                  - scene.CLOUD_WRAP_PAD * screen_w))
+                if self._cloud_x[i] != pos_x:
+                    self._cloud_x[i] = pos_x
+                    ctrl.setPosition(pos_x, ctrl.getPosition()[1])
+
+        # Sonnen-Strahlen: Dreh-Flipbook (nur wenn die Sonne sichtbar ist;
+        # Sichtbarkeit/Position macht _render_sun im 1-s-Takt).
+        rays = self._ctrl(CID_SUN_RAYS)
+        if rays is not None and rays.isVisible():
+            fr = scene.sun_ray_frame(self._anim_t)
+            if self._ray_frame != fr:
+                self._ray_frame = fr
+                self._tex(CID_SUN_RAYS,
+                          'sun_rays_%02d.png' % fr)
+
+        # Pfeile: Dash-Flipbook nur fuer gerade sichtbare Pfeile.
+        for cid, (basis, offset) in ARROW_TEX.items():
+            if not self._arrows_on.get(cid):
+                continue
+            fr = scene.dash_frame(self._anim_t, offset)
+            if self._dash_frames.get(cid) != fr:
+                self._dash_frames[cid] = fr
+                self._tex(cid, 'arrow_%s_p%d.png' % (basis, fr))
+
+        # Batterie-Puls: nur bei aktiver Batterie und Lade-/Entladefluss.
+        pulse_on = bool(
+            m is not None and self._boxes['batt']
+            and (m.get('charging') or m.get('discharging')))
+        self._vis(CID_BATT_PULSE, pulse_on)
+        if pulse_on:
+            fr = scene.batt_pulse_frame(self._anim_t)
+            if self._pulse_frame != fr:
+                self._pulse_frame = fr
+                self._tex(CID_BATT_PULSE, 'batt_pulse_%d.png' % fr)
+        else:
+            self._pulse_frame = None
 
     def _render_sun(self, m):
         """Sonne positioniert nach Sonnenstand (Azimut/Elevation).
@@ -763,20 +968,28 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         liess). Bildschirm = Suedblick: Osten links, Sued Mitte,
         Westen rechts -> screen_x = (azim - 90) / 180, gefaltet.
         Elevation: -90 (Nadir) bis +90 (Zenit).
+
+        Der Strahlenkranz (365) teilt die Sonne-Position (gleiches
+        Control-Maß aus der XML) und wird hier sichtbar/versteckt mit-
+        gefahren; die Drehframes macht _render_scene (10 Hz).
         """
         elev = m.get('sun_elev')
         azim = m.get('sun_az')
         if elev is None or azim is None or m.get('night'):
             self._vis(CID_SUN, False)
+            self._vis(CID_SUN_RAYS, False)
             return
         # Nur wenn die Sonne ueber dem Horizont ist zeigen.
         if elev <= SUN_ELEW_MIN:
             self._vis(CID_SUN, False)
+            self._vis(CID_SUN_RAYS, False)
             return
         ctrl = self._ctrl(CID_SUN)
+        rays = self._ctrl(CID_SUN_RAYS)
         if ctrl is None:
             return
         self._vis(CID_SUN, True)
+        self._vis(CID_SUN_RAYS, True)
         x, y, size = sun_position(elev, azim)
         # Kodi's xbmcgui.Control.setPosition erwartet zwei Pixelkoordinaten,
         # keine vier normalisierten Werte. width/height bleiben so, wie sie
@@ -797,6 +1010,8 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         pos_x = max(0, min(max_x, pos_x))
         pos_y = max(0, min(max_y, pos_y))
         ctrl.setPosition(pos_x, pos_y)
+        if rays is not None:
+            rays.setPosition(pos_x, pos_y)
 
     def _update_sun_chart(self, states, chart_day):
         """Berechnet die heutige Sonnenbahn als sun_chart.png neu.
@@ -862,10 +1077,6 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
 
     def _render_panels(self, m, addon):
         # Box-Texte aus den Settings (pro Label-Feld konfigurierbar).
-        t_pv_ost_title = label_from(addon, 'pv_ost_title')
-        t_pv_ost_kwp = label_from(addon, 'pv_ost_kwp')
-        t_pv_west_title = label_from(addon, 'pv_west_title')
-        t_pv_west_kwp = label_from(addon, 'pv_west_kwp')
         t_front_odtu = label_from(addon, 'front_odtu')
         t_front_wp = label_from(addon, 'front_wp')
         t_kostal_title = label_from(addon, 'kostal_title')
@@ -873,34 +1084,60 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         t_haus_verbr = label_from(addon, 'haus_verbr')
         t_netz_title = label_from(addon, 'netz_title')
         t_batt_hvs = label_from(addon, 'batt_hvs')
+        t_pv1_title = label_from(addon, 'pv1_title')
+        t_pv1_kwp = label_from(addon, 'pv1_kwp')
+        t_pv2_title = label_from(addon, 'pv2_title')
+        t_pv2_kwp = label_from(addon, 'pv2_kwp')
+        t_pv3_title = label_from(addon, 'pv3_title')
+        t_pv3_kwp = label_from(addon, 'pv3_kwp')
+        t_pv4_title = label_from(addon, 'pv4_title')
+        t_pv4_kwp = label_from(addon, 'pv4_kwp')
         self._texts = {
-            'pv_ost_title': t_pv_ost_title, 'pv_ost_kwp': t_pv_ost_kwp,
-            'pv_west_title': t_pv_west_title, 'pv_west_kwp': t_pv_west_kwp,
+            'pv1_title': t_pv1_title, 'pv1_kwp': t_pv1_kwp,
+            'pv2_title': t_pv2_title, 'pv2_kwp': t_pv2_kwp,
+            'pv3_title': t_pv3_title, 'pv3_kwp': t_pv3_kwp,
+            'pv4_title': t_pv4_title, 'pv4_kwp': t_pv4_kwp,
             'front_odtu': t_front_odtu, 'front_wp': t_front_wp,
             'kostal_title': t_kostal_title,
             'haus_title': t_haus_title, 'haus_verbr': t_haus_verbr,
             'netz_title': t_netz_title, 'batt_hvs': t_batt_hvs,
         }
 
-        # PV Ost: Box-Grafik + Titel + kWp + Wert verbergen bei Aus.
-        ost_on = self._boxes['pv_ost']
-        self._vis(CID_BOX_PANEL_PV_OST, ost_on)
-        self._show_label(CID_BOX_PV_OST_TITLE, t_pv_ost_title, ost_on)
-        self._show_label(CID_BOX_PV_OST_KWP, t_pv_ost_kwp, ost_on)
-        self._lbl(CID_PANEL_PV_OST, format_watt(m['dc_ost']) + ' W')
-        self._vis(CID_PANEL_PV_OST, ost_on)
+        # PV 1 (frueher "PV Ost"): Haupt-String, oben links. Wie die
+        # HA-Card: die beiden grossen Haupt-Boxen heissen PV 1 / PV 2.
+        pv1_on = self._boxes['pv1']
+        self._vis(CID_BOX_PANEL_PV_OST, pv1_on)
+        self._show_label(CID_BOX_PV_OST_TITLE, t_pv1_title, pv1_on)
+        self._show_label(CID_BOX_PV_OST_KWP, t_pv1_kwp, pv1_on)
+        self._lbl(CID_PANEL_PV_OST, format_watt(m['dc_pv1']) + ' W')
+        self._vis(CID_PANEL_PV_OST, pv1_on)
 
-        # PV West
-        west_on = self._boxes['pv_west']
-        self._vis(CID_BOX_PANEL_PV_WEST, west_on)
-        self._show_label(CID_BOX_PV_WEST_TITLE, t_pv_west_title, west_on)
-        self._show_label(CID_BOX_PV_WEST_KWP, t_pv_west_kwp, west_on)
-        self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_west']) + ' W')
-        self._vis(CID_PANEL_PV_WEST, west_on)
+        # PV 2 (frueher "PV West"): Haupt-String, oben rechts.
+        pv2_on = self._boxes['pv2']
+        self._vis(CID_BOX_PANEL_PV_WEST, pv2_on)
+        self._show_label(CID_BOX_PV_WEST_TITLE, t_pv2_title, pv2_on)
+        self._show_label(CID_BOX_PV_WEST_KWP, t_pv2_kwp, pv2_on)
+        self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_pv2']) + ' W')
+        self._vis(CID_PANEL_PV_WEST, pv2_on)
+
+        # Optionale PV-Boxen 3-4 (3. + 4. Kostal-String). Erscheinen
+        # nur, wenn die Box in den Settings aktiviert ist. kWp-Sublabel
+        # wie auf der HA-Card (wr3_sub/wr4_sub).
+        for key, box_cid, title_cid, wert_cid, kwp_cid, val_key in (
+                ('pv3', CID_PV3_BOX, CID_PV3_TITLE, CID_PV3_WERT,
+                 CID_PV3_KWP, 'dc_pv3'),
+                ('pv4', CID_PV4_BOX, CID_PV4_TITLE, CID_PV4_WERT,
+                 CID_PV4_KWP, 'dc_pv4')):
+            on = self._boxes[key]
+            self._vis(box_cid, on)
+            self._show_label(title_cid, self._texts[key + '_title'], on)
+            self._show_label(kwp_cid, self._texts[key + '_kwp'], on)
+            self._lbl(wert_cid, format_watt(m[val_key]) + ' W')
+            self._vis(wert_cid, on)
 
         # Front PV: Panel + Titel + OpenDTU-Zeile + Kanalzeile + Wp-Zeile
         if not self._show_front:
-            for cid in (CID_BOX_PANEL_FRONT,
+            for cid in (CID_BOX_PANEL_FRONT, CID_BOX_FRONT_TITLE,
                         CID_BOX_FRONT_ODTU, CID_PANEL_FRONT,
                         CID_PANEL_FRONT_CHANNELS, CID_BOX_FRONT_WP):
                 self._vis(cid, False)
@@ -935,7 +1172,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._lbl(CID_PANEL_KOSTAL, format_watt(m['k_ac']) + ' W AC')
         self._vis(CID_PANEL_KOSTAL, k_on)
         self._lbl(CID_PANEL_KOSTAL_DC,
-                  'DC ' + format_watt(m['dc_ost'] + m['dc_west']) + ' W')
+                  'DC ' + format_watt(m['dc_pv1'] + m['dc_pv2']) + ' W')
         self._vis(CID_PANEL_KOSTAL_DC, k_on)
 
         # Haus
@@ -1026,39 +1263,48 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             if xbmcaddon.Addon(ADDON_ID).getSetting('debug_show_all') == 'true':
                 for cid in ARROW_ALL_CIDS:
                     self._vis(cid, True)
+                for cid in ARROW_TEX:
+                    self._arrows_on[cid] = True
                 return
         except Exception:  # noqa: BLE001
             pass
         # Pfeile: nur zeigen, wenn die zugehoerige Box aktiv ist.
-        self._vis(CID_ARROW_PV_OST,
-                  self._boxes['pv_ost'] and m['dc_ost'] >= ARROW_MIN_W)
-        self._vis(CID_ARROW_PV_WEST,
-                  self._boxes['pv_west'] and m['dc_west'] >= ARROW_MIN_W)
-        self._vis(CID_ARROW_KOSTAL,
-                  self._boxes['kostal'] and m['k_ac'] >= ARROW_MIN_W)
-        self._vis(CID_ARROW_FRONT,
-                  self._boxes['front_pv'] and m['front'] >= ARROW_MIN_W)
-        self._vis(CID_ARROW_IMPORT,
-                  self._boxes['netz'] and m['grid_importing'])
-        self._vis(CID_ARROW_GRID_EXP_K,
-                  self._boxes['netz'] and self._boxes['kostal']
-                  and m['grid_exporting'] and m['k_ex'] > 5)
-        self._vis(CID_ARROW_GRID_EXP_F,
-                  self._boxes['netz'] and self._boxes['front_pv']
-                  and m['grid_exporting'] and m['f_ex'] > 5)
-        self._vis(CID_ARROW_EXP_LABEL_K,
-                  self._boxes['netz'] and self._boxes['kostal']
-                  and m['grid_exporting'] and m['k_ex'] > 5)
-        self._vis(CID_ARROW_EXP_LABEL_F,
-                  self._boxes['netz'] and self._boxes['front_pv']
-                  and m['grid_exporting'] and m['f_ex'] > 5)
-        self._vis(CID_ARROW_SURPLUS,
-                  self._boxes['haus'] and self._boxes['batt']
-                  and m['surplus'])
-        self._vis(CID_ARROW_SURPLUS_LABEL,
-                  self._boxes['haus'] and self._boxes['batt'] and m['surplus'])
-        self._vis(CID_ARROW_CHG, self._boxes['batt'] and m['charging'])
-        self._vis(CID_ARROW_DIS, self._boxes['batt'] and m['discharging'])
+        # PV 1 / PV 2 nutzen die historischen Ost/West-Pfeil-Controls
+        # (500/501); nur PV 3 / PV 4 haben zusaetzliche Pfeile (515/516).
+        arrow_vis = {
+            CID_ARROW_PV_OST:
+                self._boxes['pv1'] and m['dc_pv1'] >= ARROW_MIN_W,
+            CID_ARROW_PV_WEST:
+                self._boxes['pv2'] and m['dc_pv2'] >= ARROW_MIN_W,
+            CID_ARROW_PV3:
+                self._boxes['pv3'] and m['dc_pv3'] >= ARROW_MIN_W,
+            CID_ARROW_PV4:
+                self._boxes['pv4'] and m['dc_pv4'] >= ARROW_MIN_W,
+            CID_ARROW_KOSTAL:
+                self._boxes['kostal'] and m['k_ac'] >= ARROW_MIN_W,
+            CID_ARROW_FRONT:
+                self._boxes['front_pv'] and m['front'] >= ARROW_MIN_W,
+            CID_ARROW_IMPORT:
+                self._boxes['netz'] and m['grid_importing'],
+            CID_ARROW_GRID_EXP_K:
+                (self._boxes['netz'] and self._boxes['kostal']
+                 and m['grid_exporting'] and m['k_ex'] > 5),
+            CID_ARROW_GRID_EXP_F:
+                (self._boxes['netz'] and self._boxes['front_pv']
+                 and m['grid_exporting'] and m['f_ex'] > 5),
+            CID_ARROW_SURPLUS:
+                (self._boxes['haus'] and self._boxes['batt']
+                 and m['surplus']),
+            CID_ARROW_CHG: self._boxes['batt'] and m['charging'],
+            CID_ARROW_DIS: self._boxes['batt'] and m['discharging'],
+        }
+        for cid, on in arrow_vis.items():
+            self._vis(cid, on)
+            self._arrows_on[cid] = on
+        # Beschriftungen (statisch, kein Dash-Flipbook).
+        self._vis(CID_ARROW_EXP_LABEL_K, arrow_vis[CID_ARROW_GRID_EXP_K])
+        self._vis(CID_ARROW_EXP_LABEL_F, arrow_vis[CID_ARROW_GRID_EXP_F])
+        self._vis(CID_ARROW_SURPLUS_LABEL, arrow_vis[CID_ARROW_SURPLUS])
 
     def _render_footer(self, m):
         self._lbl(CID_FOOTER_SUMMARY,

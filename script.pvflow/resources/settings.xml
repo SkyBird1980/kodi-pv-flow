@@ -11,17 +11,29 @@
     <setting id="debug_show_all" type="bool" label="Debug: alle Pfeile einblenden (Screenshots)" default="false"/>
     <setting id="ent_autarky" type="text" label="Autarkie-Entität (leer = sensor.wechselrichter_autarky_day)" default=""/>
   </category>
-  <category label="PV Ost">
-    <setting id="show_pv_ost" type="bool" label="Box anzeigen" default="true"/>
-    <setting id="ent_pv_ost" type="text" label="DC-Leistung" default="sensor.wechselrichter_dc1_power"/>
-    <setting id="lbl_pv_ost_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV Ost"/>
-    <setting id="lbl_pv_ost_kwp" type="text" label="Beschriftung kWp" default="6,15 kWp"/>
+  <category label="PV 1">
+    <setting id="show_pv1" type="bool" label="Box anzeigen" default="true"/>
+    <setting id="ent_pv1" type="text" label="DC-Leistung" default="sensor.wechselrichter_dc1_power"/>
+    <setting id="lbl_pv1_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV 1"/>
+    <setting id="lbl_pv1_kwp" type="text" label="Beschriftung kWp" default="6,15 kWp"/>
   </category>
-  <category label="PV West">
-    <setting id="show_pv_west" type="bool" label="Box anzeigen" default="true"/>
-    <setting id="ent_pv_west" type="text" label="DC-Leistung" default="sensor.wechselrichter_dc2_power"/>
-    <setting id="lbl_pv_west_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV West"/>
-    <setting id="lbl_pv_west_kwp" type="text" label="Beschriftung kWp" default="6,15 kWp"/>
+  <category label="PV 2">
+    <setting id="show_pv2" type="bool" label="Box anzeigen" default="true"/>
+    <setting id="ent_pv2" type="text" label="DC-Leistung" default="sensor.wechselrichter_dc2_power"/>
+    <setting id="lbl_pv2_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV 2"/>
+    <setting id="lbl_pv2_kwp" type="text" label="Beschriftung kWp" default="6,15 kWp"/>
+  </category>
+  <category label="PV 3 (optional)">
+    <setting id="show_pv3" type="bool" label="Box anzeigen (dritter Kostal-String)" default="false"/>
+    <setting id="ent_pv3" type="text" label="DC-Leistung (leer = Box aus)" default=""/>
+    <setting id="lbl_pv3_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV 3"/>
+    <setting id="lbl_pv3_kwp" type="text" label="Beschriftung kWp" default="4,60 kWp"/>
+  </category>
+  <category label="PV 4 (optional)">
+    <setting id="show_pv4" type="bool" label="Box anzeigen (vierter String)" default="false"/>
+    <setting id="ent_pv4" type="text" label="DC-Leistung (leer = Box aus)" default=""/>
+    <setting id="lbl_pv4_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV 4"/>
+    <setting id="lbl_pv4_kwp" type="text" label="Beschriftung kWp" default="4,60 kWp"/>
   </category>
   <category label="Kostal WR">
     <setting id="show_kostal" type="bool" label="Box anzeigen" default="true"/>
