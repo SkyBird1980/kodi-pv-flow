@@ -8,6 +8,12 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.1.10
+- [FIX] Stern 339 (lag bei L=49%/T=3.8% mitten in der Mondflaeche und
+  schimmerte durch den transparenten Halo) aus dem Skin entfernt.
+  Die ID bleibt als Luecke reserviert; die Animationslogik laeuft
+  weiter ueber 330..347 (17 sichtbare Sterne).
+
 v2.1.9
 - [FIX] Mond an seiner alten Position: Control 350 (moon.png) sitzt
   wieder auf Bildmitte (959, 66) wie im Original-Banner - vorher

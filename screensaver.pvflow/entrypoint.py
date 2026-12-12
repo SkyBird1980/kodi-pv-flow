@@ -122,7 +122,8 @@ ARROW_ALL_CIDS = (
 CID_BATT_FILL_BASE = 600      # Fill-Texture: 600 + 4*stufe + modus
 
 # --- Animations-Controls (Szene, siehe scene.py) ----------------------
-CID_STAR_BASE = 330           # 330..347: 18 Sterne (Flipbook-Funkeln)
+CID_STAR_BASE = 330           # 330..347: 18 Sterne (Flipbook-Funkeln);
+                              # 339 entfaellt seit v2.1.10 (lag im Mond)
 STAR_COUNT = 18
 CID_MOON = 350                # Mond (eigene Textur moon.png, VOR den Sternen)
 CID_CLOUD_BASE = 360          # 360..362: 3 Wolken (Drift per setPosition)

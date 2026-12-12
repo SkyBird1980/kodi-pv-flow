@@ -1,6 +1,6 @@
-# Verifikation des pvflow-ZIPs (v2.1.9) AUS dem ZIP-Inhalt.
+# Verifikation des pvflow-ZIPs (v2.1.10) AUS dem ZIP-Inhalt.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipPath = Join-Path $PSScriptRoot 'dist\screensaver.pvflow-2.1.9.zip'
+$zipPath = Join-Path $PSScriptRoot 'dist\screensaver.pvflow-2.1.10.zip'
 $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 $entries = @($zip.Entries | ForEach-Object { $_.FullName })
 Write-Output ("Eintraege: " + $entries.Count)
@@ -22,7 +22,7 @@ $bytes = [System.Text.Encoding]::UTF8.GetBytes($xmlText)
 Write-Output ("addon.xml non-ascii bytes: " + (@($bytes | Where-Object { $_ -gt 127 }).Count))
 
 $pv = Read-Entry 'screensaver.pvflow/pvcommon.py'
-Write-Output ("pvcommon VERSION 2.1.9: " + $pv.Contains("VERSION = '2.1.9'"))
+Write-Output ("pvcommon VERSION 2.1.10: " + $pv.Contains("VERSION = '2.1.10'"))
 
 $ep = Read-Entry 'screensaver.pvflow/entrypoint.py'
 # v2.1.4: Alle vier PV-Pfeile muessen amber sein (Card-Paritaet).
@@ -91,7 +91,9 @@ foreach ($res in @('1080p', '720p')) {
                  [double]$m350.Groups[2].Value -eq 0.556 -and
                  [double]$m350.Groups[3].Value -eq 6.25 -and
                  [double]$m350.Groups[4].Value -eq 11.111
-    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " mondVorSterne=" + $mondVorSterne + " mondTex=" + $hatMondTex + " bannerHinterSterne=" + $bannerHinterSterne + " pvSwap=" + $pvSwapOk + " pfeil501=" + $pfeil501Ok + " pfeil515=" + $pfeil515Ok + " pfeil515Tex=" + $pfeil515TexOk + " mondPos=" + $mondPosOk)
+    # v2.1.10: Stern 339 (lag im Mond) muss ENTFERNT sein.
+    $kein339 = -not ($x.Contains('id="339"'))
+    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " mondVorSterne=" + $mondVorSterne + " mondTex=" + $hatMondTex + " bannerHinterSterne=" + $bannerHinterSterne + " pvSwap=" + $pvSwapOk + " pfeil501=" + $pfeil501Ok + " pfeil515=" + $pfeil515Ok + " pfeil515Tex=" + $pfeil515TexOk + " mondPos=" + $mondPosOk + " kein339=" + $kein339)
 }
 
 Write-Output ("moon.png da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/moon.png'))
