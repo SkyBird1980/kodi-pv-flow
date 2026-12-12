@@ -1,6 +1,6 @@
-# Verifikation des pvflow-ZIPs (v2.1.8) AUS dem ZIP-Inhalt.
+# Verifikation des pvflow-ZIPs (v2.1.9) AUS dem ZIP-Inhalt.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipPath = Join-Path $PSScriptRoot 'dist\screensaver.pvflow-2.1.8.zip'
+$zipPath = Join-Path $PSScriptRoot 'dist\screensaver.pvflow-2.1.9.zip'
 $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 $entries = @($zip.Entries | ForEach-Object { $_.FullName })
 Write-Output ("Eintraege: " + $entries.Count)
@@ -22,7 +22,7 @@ $bytes = [System.Text.Encoding]::UTF8.GetBytes($xmlText)
 Write-Output ("addon.xml non-ascii bytes: " + (@($bytes | Where-Object { $_ -gt 127 }).Count))
 
 $pv = Read-Entry 'screensaver.pvflow/pvcommon.py'
-Write-Output ("pvcommon VERSION 2.1.8: " + $pv.Contains("VERSION = '2.1.8'"))
+Write-Output ("pvcommon VERSION 2.1.9: " + $pv.Contains("VERSION = '2.1.9'"))
 
 $ep = Read-Entry 'screensaver.pvflow/entrypoint.py'
 # v2.1.4: Alle vier PV-Pfeile muessen amber sein (Card-Paritaet).
@@ -83,10 +83,37 @@ foreach ($res in @('1080p', '720p')) {
     # v2.1.8: Pfeil 515 nutzt ld_amber (nicht d_amber)
     $m515tex = [regex]::Match($x, 'id="515">.*?<texture>arrow_(\w+?)_p0\.png', 'Singleline')
     $pfeil515TexOk = ($m515tex.Success -and $m515tex.Groups[1].Value -eq 'ld_amber')
-    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " mondVorSterne=" + $mondVorSterne + " mondTex=" + $hatMondTex + " bannerHinterSterne=" + $bannerHinterSterne + " pvSwap=" + $pvSwapOk + " pfeil501=" + $pfeil501Ok + " pfeil515=" + $pfeil515Ok + " pfeil515Tex=" + $pfeil515TexOk)
+    # v2.1.9: Mond-Control 350 an alter Position (Banner-Mitte 959,66):
+    # left 46.823% (899px), top 0.556% (6px), 6.25% x 11.111% (120x120px).
+    $m350 = [regex]::Match($x, 'id="350">\s*<left>([\d.]+)%</left><top>([\d.]+)%</top><width>([\d.]+)%</width><height>([\d.]+)%')
+    $mondPosOk = $m350.Success -and
+                 [double]$m350.Groups[1].Value -eq 46.823 -and
+                 [double]$m350.Groups[2].Value -eq 0.556 -and
+                 [double]$m350.Groups[3].Value -eq 6.25 -and
+                 [double]$m350.Groups[4].Value -eq 11.111
+    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " mondVorSterne=" + $mondVorSterne + " mondTex=" + $hatMondTex + " bannerHinterSterne=" + $bannerHinterSterne + " pvSwap=" + $pvSwapOk + " pfeil501=" + $pfeil501Ok + " pfeil515=" + $pfeil515Ok + " pfeil515Tex=" + $pfeil515TexOk + " mondPos=" + $mondPosOk)
 }
 
 Write-Output ("moon.png da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/moon.png'))
 Write-Output ("arrow_d_amber_p0 da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/arrow_d_amber_p0.png'))
 Write-Output ("arrow_ld_amber_p0 da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/arrow_ld_amber_p0.png'))
+
+# v2.1.9: Bild-Bytes aus dem ZIP pruefen (PIL nicht verfuegbar -> MD5-Vergleich).
+# Referenz-MD5 der frisch erzeugten Dateien (make_banner_night.py / make_moon_card.py).
+function Entry-MD5($name) {
+    $e = $zip.Entries | Where-Object { $_.FullName -eq $name }
+    if (-not $e) { return $null }
+    $ms = New-Object System.IO.MemoryStream
+    $s = $e.Open(); $s.CopyTo($ms); $s.Close()
+    return ([System.BitConverter]::ToString((New-Object Security.Cryptography.MD5CryptoServiceProvider).ComputeHash($ms.ToArray())) -replace '-', '')
+}
+$md5Banner = Entry-MD5 'screensaver.pvflow/resources/skins/DefaultSkin/media/banner_night.png'
+$md5Moon = Entry-MD5 'screensaver.pvflow/resources/skins/DefaultSkin/media/moon.png'
+$refBanner = (Get-FileHash 'screensaver.pvflow\resources\skins\DefaultSkin\media\banner_night.png' -Algorithm MD5).Hash
+$refMoon = (Get-FileHash 'screensaver.pvflow\resources\skins\DefaultSkin\media\moon.png' -Algorithm MD5).Hash
+Write-Output ("banner_night.png ZIP==Repo: " + ($md5Banner -eq $refBanner))
+Write-Output ("moon.png ZIP==Repo: " + ($md5Moon -eq $refMoon))
+# Banner muss vollopaces Rechteck sein (Alpha ueberall 255): PNG-IDAT dekodieren
+# ist ohne PIL umstaendlich -> Grobcheck: Lange gegen Original-Referenz groeesser als v2.1.8-Lochversion.
+Write-Output ("banner_night.png Groesse: " + ($zip.Entries | Where-Object { $_.FullName -eq 'screensaver.pvflow/resources/skins/DefaultSkin/media/banner_night.png' }).Length)
 $zip.Dispose()

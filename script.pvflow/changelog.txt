@@ -8,6 +8,19 @@ Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.1.9 (12.12.2026)
+- [FIX] Mond an seiner alten Position: Control 350 (moon.png) sitzt
+  wieder auf Bildmitte (959, 66) wie im Original-Banner - vorher
+  saß er ~40px zu tief.
+- [CHANGE] Nacht-Banner (banner_night.png) neu aus der HA-Card
+  pv-flow-card recreirt: reiner Himmel-Verlauf #0b1026->#1c2a5e,
+  vollopaces Rechteck, ohne Mond/Sterne (die uebernehmen die
+  animierten Controls 330-347 bzw. der Mond-Control 350). Das
+  Inpainting-Artefakt-Loch im alten Banner ist damit beseitigt.
+- [CHANGE] moon.png neu gemalt nach Card-Spec: linker Halbmond
+  (#e2e8f0, R~38), Halo (#cbd5e1, R~55, Deckkraft 0.10), Gesicht
+  (Augen + Laecheln, #64748b) als glatte Bezier-Kurven.
+
 v2.1.8 (12.12.2026)
 - [FIX] Echter Mond als eigener Control (350, moon.png) wird VOR der
   Sternen-Animation gezeichnet: die Sterne bleiben sichtbar und der

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="screensaver.pvflow" name="PV Energiefluss Bildschirmschoner II" version="2.1.8" provider-name="Stefan / Zwicky">
+<addon id="screensaver.pvflow" name="PV Energiefluss Bildschirmschoner II" version="2.1.9" provider-name="Stefan / Zwicky">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -11,7 +11,16 @@
     <description lang="en">Shows the PV power flow (PV, battery, house, grid) during the Kodi screensaver - feature-parity with the Home Assistant card pv-flow-card: the scene is animated. The sun rotates, clouds drift by during the day, stars twinkle at night, the power arrows flow as dashed lines, and the battery pulses while charging/discharging. The screensaver always runs standalone: it fetches values directly from Home Assistant via REST (address/token/interval in the settings). Any remote key ends the screensaver. Note: This addon was created and maintained entirely with AI assistance (OpenClaw agent "Zwicky").</description>
     <disclaimer lang="de">Nur privat. Benoetigt keine anderen Add-ons - Daten kommen direkt von Home Assistant. Vollstaendig KI-generiert (Code, Grafik, Doku).</disclaimer>
     <platform>all</platform>
-    <news>v2.1.8 (12/12/2026)
+    <news>v2.1.9 (12/12/2026)
+		[fix] Mond an seiner alten Position: Control 350 sitzt
+		wieder auf Bildmitte (959, 66) wie im Original-Banner.
+		[change] Nacht-Banner und Mond-Grafik neu aus der
+		HA-Card pv-flow-card recreirt: Banner = reiner
+		Himmel-Verlauf #0b1026->#1c2a5e (ohne Mond/Sterne, die
+		uebernehmen die Controls 330-347 und 350); Mond = linker
+		Halbmond mit Gesicht und Halo gemael Card-Spec.
+	</news>
+	<news>v2.1.8 (12/12/2026)
 		[fix] Echter Mond als eigener Control (350, moon.png) wird
 		VOR der Sternen-Animation gezeichnet - die Sterne bleiben
 		sichtbar und der Mond liegt darueber. Der Mond wurde aus

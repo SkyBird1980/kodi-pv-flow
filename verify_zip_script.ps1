@@ -1,6 +1,6 @@
-# Verifikation des script.pvflow-ZIPs (v2.1.8) AUS dem ZIP-Inhalt.
+# Verifikation des script.pvflow-ZIPs (v2.1.9) AUS dem ZIP-Inhalt.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipPath = Join-Path $PSScriptRoot 'dist\script.pvflow-2.1.8.zip'
+$zipPath = Join-Path $PSScriptRoot 'dist\script.pvflow-2.1.9.zip'
 $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 $entries = @($zip.Entries | ForEach-Object { $_.FullName })
 Write-Output ("Eintraege: " + $entries.Count)
@@ -24,7 +24,7 @@ $bytes = [System.Text.Encoding]::UTF8.GetBytes($xmlText)
 Write-Output ("addon.xml non-ascii bytes: " + (@($bytes | Where-Object { $_ -gt 127 }).Count))
 
 $pv = Read-Entry 'script.pvflow/pvcommon.py'
-Write-Output ("pvcommon VERSION 2.1.8: " + $pv.Contains("VERSION = '2.1.8'"))
+Write-Output ("pvcommon VERSION 2.1.9: " + $pv.Contains("VERSION = '2.1.9'"))
 Write-Output ("pvcommon ADDON_ID script.pvflow: " + $pv.Contains('script.pvflow'))
 
 $ep = Read-Entry 'script.pvflow/addon.py'
@@ -107,7 +107,14 @@ foreach ($res in @('1080p', '720p')) {
     # v2.1.7: Close-Button bei L=80% (nicht mehr 88.5%, Kollision Uhr).
     $m390 = [regex]::Match($x, 'id="390">\s*<left>([\d.]+)%</left>')
     $button390Ok = ($m390.Success) -and ([double]$m390.Groups[1].Value -eq 80.0)
-    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " mondVorSterne=" + $mondVorSterne + " mondTex=" + $hatMondTex + " bannerHinterSterne=" + $bannerHinterSterne + " pvSwap=" + $pvSwapOk + " pfeil501=" + $pfeil501Ok + " pfeil515=" + $pfeil515Ok + " pfeil515Tex=" + $pfeil515TexOk + " close390=" + $hasClose390 + " button330Weg=" + $btn330Weg + " stern330Da=" + $stern330Da + " button390bei80=" + $button390Ok)
+    # v2.1.9: Mond-Control 350 an alter Position (Banner-Mitte 959,66).
+    $m350 = [regex]::Match($x, 'id="350">\s*<left>([\d.]+)%</left><top>([\d.]+)%</top><width>([\d.]+)%</width><height>([\d.]+)%')
+    $mondPosOk = $m350.Success -and
+                 [double]$m350.Groups[1].Value -eq 46.823 -and
+                 [double]$m350.Groups[2].Value -eq 0.556 -and
+                 [double]$m350.Groups[3].Value -eq 6.25 -and
+                 [double]$m350.Groups[4].Value -eq 11.111
+    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " mondVorSterne=" + $mondVorSterne + " mondTex=" + $hatMondTex + " bannerHinterSterne=" + $bannerHinterSterne + " pvSwap=" + $pvSwapOk + " pfeil501=" + $pfeil501Ok + " pfeil515=" + $pfeil515Ok + " pfeil515Tex=" + $pfeil515TexOk + " close390=" + $hasClose390 + " button330Weg=" + $btn330Weg + " stern330Da=" + $stern330Da + " button390bei80=" + $button390Ok + " mondPos=" + $mondPosOk)
 }
 
 Write-Output ("moon.png da: " + [bool]($entries -contains 'script.pvflow/resources/skins/DefaultSkin/media/moon.png'))
@@ -118,4 +125,19 @@ Write-Output ("test_scene.py da: " + [bool]($entries -contains 'script.pvflow/te
 Write-Output ("test_scene_entry.py da: " + [bool]($entries -contains 'script.pvflow/test_scene_entry.py'))
 Write-Output ("icon.png da: " + [bool]($entries -contains 'script.pvflow/icon.png'))
 Write-Output ("LICENSE.txt da: " + [bool]($entries -contains 'script.pvflow/LICENSE.txt'))
+
+# v2.1.9: Bild-Bytes aus dem ZIP pruefen (MD5-Vergleich ZIP gegen Repo).
+function Entry-MD5($name) {
+    $e = $zip.Entries | Where-Object { $_.FullName -eq $name }
+    if (-not $e) { return $null }
+    $ms = New-Object System.IO.MemoryStream
+    $s = $e.Open(); $s.CopyTo($ms); $s.Close()
+    return ([System.BitConverter]::ToString((New-Object Security.Cryptography.MD5CryptoServiceProvider).ComputeHash($ms.ToArray())) -replace '-', '')
+}
+$md5Banner = Entry-MD5 'script.pvflow/resources/skins/DefaultSkin/media/banner_night.png'
+$md5Moon = Entry-MD5 'script.pvflow/resources/skins/DefaultSkin/media/moon.png'
+$refBanner = (Get-FileHash 'script.pvflow\resources\skins\DefaultSkin\media\banner_night.png' -Algorithm MD5).Hash
+$refMoon = (Get-FileHash 'script.pvflow\resources\skins\DefaultSkin\media\moon.png' -Algorithm MD5).Hash
+Write-Output ("banner_night.png ZIP==Repo: " + ($md5Banner -eq $refBanner))
+Write-Output ("moon.png ZIP==Repo: " + ($md5Moon -eq $refMoon))
 $zip.Dispose()

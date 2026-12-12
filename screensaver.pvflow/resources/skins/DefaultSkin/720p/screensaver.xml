@@ -86,7 +86,7 @@
       <texture>star_3.png</texture>
     </control>
     <control type="image" id="350">
-      <left>48%</left><top>6.5%</top><width>3.9%</width><height>6.9%</height>
+      <left>46.823%</left><top>0.556%</top><width>6.25%</width><height>11.111%</height>
       <texture>moon.png</texture>
     </control>
     <control type="image" id="360">
