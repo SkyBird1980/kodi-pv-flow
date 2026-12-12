@@ -9,10 +9,6 @@
       <left>0%</left><top>0%</top><width>100%</width><height>13.889%</height>
       <texture>banner_day.png</texture>
     </control>
-    <control type="image" id="301">
-      <left>0%</left><top>0%</top><width>100%</width><height>13.889%</height>
-      <texture>banner_night.png</texture>
-    </control>
     <control type="image" id="330">
       <left>0.000%</left><top>0.800%</top><width>1.4%</width><height>2.593%</height>
       <texture>star_3.png</texture>
@@ -84,6 +80,10 @@
     <control type="image" id="347">
       <left>37.000%</left><top>9.800%</top><width>1.4%</width><height>2.593%</height>
       <texture>star_3.png</texture>
+    </control>
+    <control type="image" id="301">
+      <left>0%</left><top>0%</top><width>100%</width><height>13.889%</height>
+      <texture>banner_night.png</texture>
     </control>
     <control type="image" id="360">
       <left>6%</left><top>1.5%</top><width>9%</width><height>4.63%</height>

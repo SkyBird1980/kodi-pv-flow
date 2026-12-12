@@ -8,6 +8,15 @@ Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.1.7 (12.12.2026)
+- [FIX] Mond steht jetzt VOR der Sternen-Animation: das Nacht-Banner
+  (Control 301, enthaelt den Mond) wird im Skin nach den Sternen
+  (330-347) gezeichnet. Z-Ordnung = Dokumentreihenfolge, bisher
+  lagen die Sterne-Flipbook-Images ueber dem Mond.
+- [FIX] Close-Button (Control 390) von L=88.5% auf L=80% versetzt:
+  liegt damit links neben der Uhr (Label 312, rechtsbuendig) und
+  nicht mehr in ihrer Quere.
+
 v2.1.6 (12.12.2026)
 - [CHANGE] Komplett an screensaver.pvflow 2.1.6 angeglichen:
   * Animierte Szene (scene.py): Sonne mit rotierendem Strahlen-

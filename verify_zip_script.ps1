@@ -1,6 +1,6 @@
-# Verifikation des script.pvflow-ZIPs (v2.1.6) AUS dem ZIP-Inhalt.
+# Verifikation des script.pvflow-ZIPs (v2.1.7) AUS dem ZIP-Inhalt.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipPath = Join-Path $PSScriptRoot 'dist\script.pvflow-2.1.6.zip'
+$zipPath = Join-Path $PSScriptRoot 'dist\script.pvflow-2.1.7.zip'
 $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 $entries = @($zip.Entries | ForEach-Object { $_.FullName })
 Write-Output ("Eintraege: " + $entries.Count)
@@ -24,7 +24,7 @@ $bytes = [System.Text.Encoding]::UTF8.GetBytes($xmlText)
 Write-Output ("addon.xml non-ascii bytes: " + (@($bytes | Where-Object { $_ -gt 127 }).Count))
 
 $pv = Read-Entry 'script.pvflow/pvcommon.py'
-Write-Output ("pvcommon VERSION 2.1.6: " + $pv.Contains("VERSION = '2.1.6'"))
+Write-Output ("pvcommon VERSION 2.1.7: " + $pv.Contains("VERSION = '2.1.7'"))
 Write-Output ("pvcommon ADDON_ID script.pvflow: " + $pv.Contains('script.pvflow'))
 
 $ep = Read-Entry 'script.pvflow/addon.py'
@@ -86,7 +86,15 @@ foreach ($res in @('1080p', '720p')) {
     $hasClose390 = $x.Contains('id="390"') -and $x.Contains('Beenden')
     $btn330Weg = -not [regex]::IsMatch($x, 'type="button"[^>]*id="330"') -and -not [regex]::IsMatch($x, 'id="330"[^>]*type="button"')
     $stern330Da = $x.Contains('star_3.png')
-    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " pfeil501UNterPV2=" + $arrow501Ok + " close390=" + $hasClose390 + " button330Weg=" + $btn330Weg + " stern330Da=" + $stern330Da)
+    # v2.1.7: Close-Button bei L=80% (nicht mehr 88.5%, Kollision Uhr).
+    $m390 = [regex]::Match($x, 'id="390">\s*<left>([\d.]+)%</left>')
+    $button390Ok = ($m390.Success) -and ([double]$m390.Groups[1].Value -eq 80.0)
+    # v2.1.7: Nacht-Banner (301, enthaelt Mond) muss NACH den Sternen
+    # (330-347) im Dokument stehen (Z-Ordnung = Dokumentreihenfolge).
+    $i301 = $x.IndexOf('id="301"')
+    $i347 = $x.IndexOf('id="347"')
+    $mondVorSterne = ($i301 -gt 0) -and ($i347 -gt 0) -and ($i301 -gt $i347)
+    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " pfeil501UNterPV2=" + $arrow501Ok + " close390=" + $hasClose390 + " button330Weg=" + $btn330Weg + " stern330Da=" + $stern330Da + " button390bei80=" + $button390Ok + " mondVorSterne=" + $mondVorSterne)
 }
 
 Write-Output ("arrow_d_amber_p0 da: " + [bool]($entries -contains 'script.pvflow/resources/skins/DefaultSkin/media/arrow_d_amber_p0.png'))

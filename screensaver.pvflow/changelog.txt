@@ -8,6 +8,12 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.1.7
+- [FIX] Mond steht jetzt VOR der Sternen-Animation: das Nacht-Banner
+  (Control 301, enthaelt den Mond) wird im Skin nach den Sternen
+  (330-347) gezeichnet. Z-Ordnung = Dokumentreihenfolge, bisher
+  lagen die Sterne-Flipbook-Images ueber dem Mond.
+
 v2.1.6
 - [FIX] Pfeil von PV 2 zum Wechselrichter (Control 501) liegt wieder
   unter der PV-2-Box. Der v2.1.4-Fix hatte alle PV-Pfeile auf die
