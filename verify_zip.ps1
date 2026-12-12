@@ -1,6 +1,6 @@
-# Verifikation des pvflow-ZIPs (v2.1.7) AUS dem ZIP-Inhalt.
+# Verifikation des pvflow-ZIPs (v2.1.8) AUS dem ZIP-Inhalt.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipPath = Join-Path $PSScriptRoot 'dist\screensaver.pvflow-2.1.7.zip'
+$zipPath = Join-Path $PSScriptRoot 'dist\screensaver.pvflow-2.1.8.zip'
 $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 $entries = @($zip.Entries | ForEach-Object { $_.FullName })
 Write-Output ("Eintraege: " + $entries.Count)
@@ -22,16 +22,16 @@ $bytes = [System.Text.Encoding]::UTF8.GetBytes($xmlText)
 Write-Output ("addon.xml non-ascii bytes: " + (@($bytes | Where-Object { $_ -gt 127 }).Count))
 
 $pv = Read-Entry 'screensaver.pvflow/pvcommon.py'
-Write-Output ("pvcommon VERSION 2.1.7: " + $pv.Contains("VERSION = '2.1.7'"))
+Write-Output ("pvcommon VERSION 2.1.8: " + $pv.Contains("VERSION = '2.1.8'"))
 
 $ep = Read-Entry 'screensaver.pvflow/entrypoint.py'
 # v2.1.4: Alle vier PV-Pfeile muessen amber sein (Card-Paritaet).
+# v2.1.8: PV3-Pfeil nutzt jetzt ld_amber (nach links-unten, zeigt zum WR).
 Write-Output ("entrypoint PV1=rd_amber: " + $ep.Contains("CID_ARROW_PV_OST: ('rd_amber'"))
 Write-Output ("entrypoint PV2=ld_amber: " + $ep.Contains("CID_ARROW_PV_WEST: ('ld_amber'"))
-Write-Output ("entrypoint PV3=d_amber: " + $ep.Contains("CID_ARROW_PV3: ('d_amber'"))
+Write-Output ("entrypoint PV3=ld_amber: " + $ep.Contains("CID_ARROW_PV3: ('ld_amber'"))
 Write-Output ("entrypoint PV4=u_amber: " + $ep.Contains("CID_ARROW_PV4: ('u_amber'"))
-Write-Output ("entrypoint KEIN PV1=d_chg mehr: " + (-not $ep.Contains("CID_ARROW_PV_OST: ('d_chg'")))
-Write-Output ("entrypoint KEIN PV2=d_exp mehr: " + (-not $ep.Contains("CID_ARROW_PV_WEST: ('d_exp'")))
+Write-Output ("entrypoint CID_MOON=350: " + $ep.Contains("CID_MOON = 350"))
 
 $st = Read-Entry 'screensaver.pvflow/resources/settings.xml'
 Write-Output ("settings category PV 1: " + $st.Contains('<category label="PV 1">'))
@@ -57,20 +57,36 @@ foreach ($res in @('1080p', '720p')) {
     # Altreste muessen weg sein
     $noOld = -not ($x.Contains('id="403"') -or $x.Contains('id="404"') -or $x.Contains('id="405"') -or $x.Contains('id="480"'))
     # v2.1.4: statische Pfeil-Texturen zeigen auf existierende _p0-Frames.
-    $amberStatic = $x.Contains('arrow_rd_amber_p0.png') -and $x.Contains('arrow_ld_amber_p0.png') -and $x.Contains('arrow_d_amber_p0.png') -and $x.Contains('arrow_u_amber_p0.png')
+    $amberStatic = $x.Contains('arrow_rd_amber_p0.png') -and $x.Contains('arrow_ld_amber_p0.png') -and $x.Contains('arrow_u_amber_p0.png')
     $noDeadTex = -not ($x.Contains('>arrow_d_amber.png<') -or $x.Contains('>arrow_u_amber.png<'))
-    # v2.1.6: PV2->WR-Pfeil (501) muss unter der PV2-Box liegen (L=46.5%),
-    # nicht mehr an der WR-Oberkante (L=33%).
-    $m501 = [regex]::Match($x, 'id="501">\s*<left>([\d.]+)%</left><top>([\d.]+)%')
-    $arrow501Ok = ($m501.Success) -and ([double]$m501.Groups[1].Value -eq 46.5) -and ([double]$m501.Groups[2].Value -eq 30.0)
-    # v2.1.7: Nacht-Banner (301, enthaelt Mond) muss NACH den Sternen
-    # (330-347) im Dokument stehen (Z-Ordnung = Dokumentreihenfolge).
-    $i301 = $x.IndexOf('id="301"')
+    # v2.1.8: Mond-Control 350 (moon.png) muss NACH den Sternen (347) stehen
+    # -> liegt im Z-Order VOR den Sternen (Mond darueber, Sterne sichtbar).
     $i347 = $x.IndexOf('id="347"')
-    $mondVorSterne = ($i301 -gt 0) -and ($i347 -gt 0) -and ($i301 -gt $i347)
-    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " pfeil501UNterPV2=" + $arrow501Ok + " mondVorSterne=" + $mondVorSterne)
+    $i350 = $x.IndexOf('id="350"')
+    $mondVorSterne = ($i350 -gt 0) -and ($i347 -gt 0) -and ($i350 -gt $i347)
+    $hatMondTex = $x.Contains('moon.png')
+    # v2.1.8: Nacht-Banner (301) muss VOR den Sternen (330) stehen
+    # -> liegt HINTER den Sternen (Banner im Hintergrund).
+    $i301 = $x.IndexOf('id="301"')
+    $i330 = $x.IndexOf('id="330"')
+    $bannerHinterSterne = ($i301 -gt 0) -and ($i330 -gt 0) -and ($i301 -lt $i330)
+    # v2.1.8: PV2/PV3-Boxen getauscht. PV2 (491) bei L=29.556, PV3 (435) bei L=47.778.
+    $m491 = [regex]::Match($x, 'id="491">\s*<left>([\d.]+)%')
+    $m435 = [regex]::Match($x, 'id="435">\s*<left>([\d.]+)%')
+    $pvSwapOk = ($m491.Success -and [double]$m491.Groups[1].Value -eq 29.556) -and
+                ($m435.Success -and [double]$m435.Groups[1].Value -eq 47.778)
+    # v2.1.8: Pfeil 501 bei L=35.4 (mittig neue PV2-Box), Pfeil 515 bei L=46.0.
+    $m501 = [regex]::Match($x, 'id="501">\s*<left>([\d.]+)%')
+    $m515 = [regex]::Match($x, 'id="515">\s*<left>([\d.]+)%')
+    $pfeil501Ok = ($m501.Success -and [double]$m501.Groups[1].Value -eq 35.4)
+    $pfeil515Ok = ($m515.Success -and [double]$m515.Groups[1].Value -eq 46.0)
+    # v2.1.8: Pfeil 515 nutzt ld_amber (nicht d_amber)
+    $m515tex = [regex]::Match($x, 'id="515">.*?<texture>arrow_(\w+?)_p0\.png', 'Singleline')
+    $pfeil515TexOk = ($m515tex.Success -and $m515tex.Groups[1].Value -eq 'ld_amber')
+    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " mondVorSterne=" + $mondVorSterne + " mondTex=" + $hatMondTex + " bannerHinterSterne=" + $bannerHinterSterne + " pvSwap=" + $pvSwapOk + " pfeil501=" + $pfeil501Ok + " pfeil515=" + $pfeil515Ok + " pfeil515Tex=" + $pfeil515TexOk)
 }
 
+Write-Output ("moon.png da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/moon.png'))
 Write-Output ("arrow_d_amber_p0 da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/arrow_d_amber_p0.png'))
-Write-Output ("arrow_u_amber_p3 da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/arrow_u_amber_p3.png'))
+Write-Output ("arrow_ld_amber_p0 da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/arrow_ld_amber_p0.png'))
 $zip.Dispose()

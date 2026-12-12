@@ -1,6 +1,6 @@
-# Verifikation des script.pvflow-ZIPs (v2.1.7) AUS dem ZIP-Inhalt.
+# Verifikation des script.pvflow-ZIPs (v2.1.8) AUS dem ZIP-Inhalt.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipPath = Join-Path $PSScriptRoot 'dist\script.pvflow-2.1.7.zip'
+$zipPath = Join-Path $PSScriptRoot 'dist\script.pvflow-2.1.8.zip'
 $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 $entries = @($zip.Entries | ForEach-Object { $_.FullName })
 Write-Output ("Eintraege: " + $entries.Count)
@@ -24,7 +24,7 @@ $bytes = [System.Text.Encoding]::UTF8.GetBytes($xmlText)
 Write-Output ("addon.xml non-ascii bytes: " + (@($bytes | Where-Object { $_ -gt 127 }).Count))
 
 $pv = Read-Entry 'script.pvflow/pvcommon.py'
-Write-Output ("pvcommon VERSION 2.1.7: " + $pv.Contains("VERSION = '2.1.7'"))
+Write-Output ("pvcommon VERSION 2.1.8: " + $pv.Contains("VERSION = '2.1.8'"))
 Write-Output ("pvcommon ADDON_ID script.pvflow: " + $pv.Contains('script.pvflow'))
 
 $ep = Read-Entry 'script.pvflow/addon.py'
@@ -32,6 +32,7 @@ $ep = Read-Entry 'script.pvflow/addon.py'
 Write-Output ("addon.py PVFlowDialog-Klasse: " + $ep.Contains('class PVFlowDialog'))
 Write-Output ("addon.py main.xml-Fenster: " + $ep.Contains("PVFlowDialog('main.xml'"))
 Write-Output ("addon.py Close-ID 390: " + $ep.Contains('CID_CLOSE_BUTTON = 390'))
+Write-Output ("addon.py CID_MOON=350: " + $ep.Contains('CID_MOON = 350'))
 Write-Output ("addon.py Return-Helper argv-Scan: " + $ep.Contains('_return_target_from_argv'))
 Write-Output ("addon.py Marker-Datei special://temp: " + $ep.Contains('special://temp/'))
 Write-Output ("addon.py ReplaceWindow: " + $ep.Contains('ReplaceWindow('))
@@ -39,10 +40,10 @@ Write-Output ("addon.py ReplaceWindow: " + $ep.Contains('ReplaceWindow('))
 Write-Output ("addon.py import scene: " + $ep.Contains('import scene'))
 Write-Output ("addon.py ANIM_TICK: " + $ep.Contains('ANIM_TICK'))
 Write-Output ("addon.py debug_show_all: " + $ep.Contains('debug_show_all'))
-# Alle vier PV-Pfeile amber (Card-Paritaet)
+# Alle vier PV-Pfeile amber (Card-Paritaet); v2.1.8: PV3 = ld_amber
 Write-Output ("addon.py PV1=rd_amber: " + $ep.Contains("CID_ARROW_PV_OST: ('rd_amber'"))
 Write-Output ("addon.py PV2=ld_amber: " + $ep.Contains("CID_ARROW_PV_WEST: ('ld_amber'"))
-Write-Output ("addon.py PV3=d_amber: " + $ep.Contains("CID_ARROW_PV3: ('d_amber'"))
+Write-Output ("addon.py PV3=ld_amber: " + $ep.Contains("CID_ARROW_PV3: ('ld_amber'"))
 Write-Output ("addon.py PV4=u_amber: " + $ep.Contains("CID_ARROW_PV4: ('u_amber'"))
 # Screensaver-Rueckstaende duerfen NICHT drin sein
 Write-Output ("addon.py KEIN PVFlowScreensaver: " + (-not $ep.Contains('PVFlowScreensaver')))
@@ -75,30 +76,43 @@ foreach ($res in @('1080p', '720p')) {
     # Altreste muessen weg sein
     $noOld = -not ($x.Contains('id="403"') -or $x.Contains('id="404"') -or $x.Contains('id="405"') -or $x.Contains('id="480"'))
     # v2.1.4: statische Pfeil-Texturen zeigen auf existierende _p0-Frames.
-    $amberStatic = $x.Contains('arrow_rd_amber_p0.png') -and $x.Contains('arrow_ld_amber_p0.png') -and $x.Contains('arrow_d_amber_p0.png') -and $x.Contains('arrow_u_amber_p0.png')
+    $amberStatic = $x.Contains('arrow_rd_amber_p0.png') -and $x.Contains('arrow_ld_amber_p0.png') -and $x.Contains('arrow_u_amber_p0.png')
     $noDeadTex = -not ($x.Contains('>arrow_d_amber.png<') -or $x.Contains('>arrow_u_amber.png<'))
-    # v2.1.6: PV2->WR-Pfeil (501) unter der PV2-Box (L=46.5%, T=30.0%)
-    $m501 = [regex]::Match($x, 'id="501">\s*<left>([\d.]+)%</left><top>([\d.]+)%')
-    $arrow501Ok = ($m501.Success) -and ([double]$m501.Groups[1].Value -eq 46.5) -and ([double]$m501.Groups[2].Value -eq 30.0)
-    # v2.1.6: Close-Button ID 390 (Beenden). 330 ist im Screensaver-
-    # Skin der erste Stern (image-Texture star_3.png) - dort darf KEIN
-    # Beenden-Button stehen.
+    # v2.1.8: Mond-Control 350 (moon.png) muss NACH den Sternen (347) stehen
+    $i347 = $x.IndexOf('id="347"')
+    $i350 = $x.IndexOf('id="350"')
+    $mondVorSterne = ($i350 -gt 0) -and ($i347 -gt 0) -and ($i350 -gt $i347)
+    $hatMondTex = $x.Contains('moon.png')
+    # v2.1.8: Nacht-Banner (301) muss VOR den Sternen (330) stehen
+    $i301 = $x.IndexOf('id="301"')
+    $i330 = $x.IndexOf('id="330"')
+    $bannerHinterSterne = ($i301 -gt 0) -and ($i330 -gt 0) -and ($i301 -lt $i330)
+    # v2.1.8: PV2/PV3-Boxen getauscht. PV2 (491) bei L=29.556, PV3 (435) bei L=47.778.
+    $m491 = [regex]::Match($x, 'id="491">\s*<left>([\d.]+)%')
+    $m435 = [regex]::Match($x, 'id="435">\s*<left>([\d.]+)%')
+    $pvSwapOk = ($m491.Success -and [double]$m491.Groups[1].Value -eq 29.556) -and
+                ($m435.Success -and [double]$m435.Groups[1].Value -eq 47.778)
+    # v2.1.8: Pfeil 501 bei L=35.4, Pfeil 515 bei L=46.0
+    $m501 = [regex]::Match($x, 'id="501">\s*<left>([\d.]+)%')
+    $m515 = [regex]::Match($x, 'id="515">\s*<left>([\d.]+)%')
+    $pfeil501Ok = ($m501.Success -and [double]$m501.Groups[1].Value -eq 35.4)
+    $pfeil515Ok = ($m515.Success -and [double]$m515.Groups[1].Value -eq 46.0)
+    # v2.1.8: Pfeil 515 nutzt ld_amber (nicht d_amber)
+    $m515tex = [regex]::Match($x, 'id="515">.*?<texture>arrow_(\w+?)_p0\.png', 'Singleline')
+    $pfeil515TexOk = ($m515tex.Success -and $m515tex.Groups[1].Value -eq 'ld_amber')
+    # v2.1.6: Close-Button ID 390 (Beenden).
     $hasClose390 = $x.Contains('id="390"') -and $x.Contains('Beenden')
     $btn330Weg = -not [regex]::IsMatch($x, 'type="button"[^>]*id="330"') -and -not [regex]::IsMatch($x, 'id="330"[^>]*type="button"')
     $stern330Da = $x.Contains('star_3.png')
     # v2.1.7: Close-Button bei L=80% (nicht mehr 88.5%, Kollision Uhr).
     $m390 = [regex]::Match($x, 'id="390">\s*<left>([\d.]+)%</left>')
     $button390Ok = ($m390.Success) -and ([double]$m390.Groups[1].Value -eq 80.0)
-    # v2.1.7: Nacht-Banner (301, enthaelt Mond) muss NACH den Sternen
-    # (330-347) im Dokument stehen (Z-Ordnung = Dokumentreihenfolge).
-    $i301 = $x.IndexOf('id="301"')
-    $i347 = $x.IndexOf('id="347"')
-    $mondVorSterne = ($i301 -gt 0) -and ($i347 -gt 0) -and ($i301 -gt $i347)
-    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " pfeil501UNterPV2=" + $arrow501Ok + " close390=" + $hasClose390 + " button330Weg=" + $btn330Weg + " stern330Da=" + $stern330Da + " button390bei80=" + $button390Ok + " mondVorSterne=" + $mondVorSterne)
+    Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " mondVorSterne=" + $mondVorSterne + " mondTex=" + $hatMondTex + " bannerHinterSterne=" + $bannerHinterSterne + " pvSwap=" + $pvSwapOk + " pfeil501=" + $pfeil501Ok + " pfeil515=" + $pfeil515Ok + " pfeil515Tex=" + $pfeil515TexOk + " close390=" + $hasClose390 + " button330Weg=" + $btn330Weg + " stern330Da=" + $stern330Da + " button390bei80=" + $button390Ok)
 }
 
+Write-Output ("moon.png da: " + [bool]($entries -contains 'script.pvflow/resources/skins/DefaultSkin/media/moon.png'))
 Write-Output ("arrow_d_amber_p0 da: " + [bool]($entries -contains 'script.pvflow/resources/skins/DefaultSkin/media/arrow_d_amber_p0.png'))
-Write-Output ("arrow_u_amber_p3 da: " + [bool]($entries -contains 'script.pvflow/resources/skins/DefaultSkin/media/arrow_u_amber_p3.png'))
+Write-Output ("arrow_ld_amber_p0 da: " + [bool]($entries -contains 'script.pvflow/resources/skins/DefaultSkin/media/arrow_ld_amber_p0.png'))
 Write-Output ("scene.py da: " + [bool]($entries -contains 'script.pvflow/scene.py'))
 Write-Output ("test_scene.py da: " + [bool]($entries -contains 'script.pvflow/test_scene.py'))
 Write-Output ("test_scene_entry.py da: " + [bool]($entries -contains 'script.pvflow/test_scene_entry.py'))

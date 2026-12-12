@@ -149,6 +149,7 @@ CID_BATT_FILL_BASE = 600      # Fill-Texture: 600 + 4*stufe + modus
 # --- Animations-Controls (Szene, siehe scene.py) ----------------------
 CID_STAR_BASE = 330           # 330..347: 18 Sterne (Flipbook-Funkeln)
 STAR_COUNT = 18
+CID_MOON = 350                # Mond (eigene Textur moon.png, VOR den Sternen)
 CID_CLOUD_BASE = 360          # 360..362: 3 Wolken (Drift per setPosition)
 CLOUD_COUNT = 3
 CID_SUN_RAYS = 365            # Sonnen-Strahlenkranz (Flipbook-Drehung)
@@ -173,7 +174,7 @@ ARROW_TEX = {
     CID_ARROW_SURPLUS: ('ld_ac', 0.00),
     CID_ARROW_CHG: ('d_chg', 0.75),
     CID_ARROW_DIS: ('u_dis', 0.50),
-    CID_ARROW_PV3: ('d_amber', 0.50),
+    CID_ARROW_PV3: ('ld_amber', 0.50),
     CID_ARROW_PV4: ('u_amber', 0.75),
 }
 
@@ -329,7 +330,7 @@ def label_from(addon, key):
 
 # Alle Controls, die anfaenglich ausgeblendet werden (Startzustand per Code).
 INITIALLY_HIDDEN = (
-    [CID_BANNER_NIGHT, CID_ERR, CID_MODE, CID_SUN, CID_SUN_CHART]
+    [CID_BANNER_NIGHT, CID_ERR, CID_MODE, CID_SUN, CID_SUN_CHART, CID_MOON]
     + [CID_STAR_BASE + i for i in range(STAR_COUNT)]
     + [CID_CLOUD_BASE + i for i in range(CLOUD_COUNT)]
     + [CID_SUN_RAYS, CID_BATT_PULSE]
@@ -894,6 +895,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             self._vis(CID_BANNER_NIGHT, night)
             for i in range(STAR_COUNT):
                 self._vis(CID_STAR_BASE + i, night)
+            self._vis(CID_MOON, night)
             for i in range(CLOUD_COUNT):
                 self._vis(CID_CLOUD_BASE + i, not night)
             if night:

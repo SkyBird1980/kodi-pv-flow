@@ -6,8 +6,8 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` — PV Energiefluss | 2.1.7 | Vollbild-Addon (autonom, per REST) — ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1–4), bleibt Programm-Addon mit Plugin-Start |
-| `screensaver.pvflow` — PV Energiefluss Bildschirmschoner II | 2.1.7 | Bildschirmschoner (animiert, featuregleich zur HA-Card) — **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
+| `script.pvflow` - PV Energiefluss | 2.1.8 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start |
+| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.1.8 | Bildschirmschoner (animiert, featuregleich zur HA-Card) - **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
 
 Installierbare ZIPs pro Version liegen in
 [`dist/`](dist/) — z. B. `screensaver.pvflow-2.1.6.zip`.
@@ -48,7 +48,7 @@ Home Assistant.
 ## Installation
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `screensaver.pvflow-2.1.7.zip` oder `script.pvflow-2.1.7.zip`).
+   (z. B. `screensaver.pvflow-2.1.8.zip` oder `script.pvflow-2.1.8.zip`).
 2. Kodi starten → **Einstellungen** (Zahnrad) → **System** → **Add-ons**.
 3. **Unbekannte Quellen** aktivieren (das Addon ist nicht im offiziellen
    Kodi-Repository).

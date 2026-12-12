@@ -8,6 +8,15 @@ Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.1.8 (12.12.2026)
+- [FIX] Echter Mond als eigener Control (350, moon.png) wird VOR der
+  Sternen-Animation gezeichnet: die Sterne bleiben sichtbar und der
+  Mond liegt darueber. Der Mond wurde aus dem Nacht-Banner
+  (banner_night.png) entfernt und separat gerendert.
+- [CHANGE] PV-2- und PV-3-Boxen positionstausch. Die Pfeile 501
+  (PV2->WR) und 515 (PV3->WR) wandern mit und zeigen wieder auf den
+  Kostal-WR; Pfeil 515 nutzt jetzt ld_amber (nach links-unten).
+
 v2.1.7 (12.12.2026)
 - [FIX] Mond steht jetzt VOR der Sternen-Animation: das Nacht-Banner
   (Control 301, enthaelt den Mond) wird im Skin nach den Sternen

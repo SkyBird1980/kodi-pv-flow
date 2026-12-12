@@ -124,6 +124,7 @@ dlg._m = {'night': False, 'charging': False, 'discharging': False}
 dlg._render_scene()
 check('tag: Banner Tag sichtbar', _ctrls[ep.CID_BANNER_DAY]._visible)
 check('tag: Banner Nacht versteckt', not _ctrls[ep.CID_BANNER_NIGHT]._visible)
+check('tag: Mond versteckt', not _ctrls[ep.CID_MOON]._visible)
 check('tag: Sterne versteckt',
       all(not _ctrls[ep.CID_STAR_BASE + i]._visible
           for i in range(ep.STAR_COUNT)))
@@ -134,6 +135,7 @@ check('tag: Wolken sichtbar',
 dlg._m = {'night': True, 'charging': False, 'discharging': False}
 dlg._render_scene()
 check('nacht: Banner Nacht sichtbar', _ctrls[ep.CID_BANNER_NIGHT]._visible)
+check('nacht: Mond sichtbar', _ctrls[ep.CID_MOON]._visible)
 check('nacht: Sterne sichtbar',
       all(_ctrls[ep.CID_STAR_BASE + i]._visible
           for i in range(ep.STAR_COUNT)))
