@@ -1,8 +1,9 @@
-PV Energiefluss Bildschirmschoner II (screensaver.pvflow2)
+PV Energiefluss Bildschirmschoner II (screensaver.pvflow)
 
-Ab v2.0.0 fuehrt das Addon die ID `screensaver.pvflow2` (vorher
-`screensaver.pvflow`, v1.x-Reihe). Es ist die Weiterentwicklung des
-alten Bildschirmschoners und laeuft im Repository `kodi-pv-flow`.
+Ab v2.0.0 ist dies die Weiterentwicklung des alten Bildschirmschoners
+(v1.x-Reihe, gleiche Addon-ID `screensaver.pvflow`). Das neue Addon
+ersetzt die 1.7.x-Version beim Update. Pflege und Releases erfolgen
+im Repository `kodi-pv-flow`.
 
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
@@ -81,8 +82,7 @@ v2.0.0
   bleibt im 1-s-Takt, HA-Fetch im Settings-Intervall. Animationen
   laufen auch ohne HA-Daten weiter (Zeit-Fallback) und werden bei
   Daten-Updates nicht zurueckgesetzt (Card-Lektion).
-- [NEW] Eigene Addon-ID (screensaver.pvflow2): parallel zum alten
-  Screensaver installierbar; eigene Texturen (59 neue Assets via
+- [NEW] Eigene Texturen (59 neue Assets via
   gen_assets2.js), UI-Textur uebernommen aus 1.7.9.
 - [NEW] Tests: test_scene.py (20), test_assets.js (17),
   test_scene_entry.py (22, xbmc-gemockt).

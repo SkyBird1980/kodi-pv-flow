@@ -1,18 +1,18 @@
-# Prompt: „PV Energiefluss Bildschirmschoner II" (screensaver.pvflow2) neu erstellen
+# Prompt: „PV Energiefluss Bildschirmschoner II" (screensaver.pvflow) neu erstellen
 
 > Dieser Prompt beschreibt vollständig, wie das Addon
-> `screensaver.pvflow2` (Zielstand: v2.1.6) neu erstellt werden kann -
+> `screensaver.pvflow` (Zielstand: v2.1.6) neu erstellt werden kann -
 > z. B. von einem KI-Agenten wie OpenClaw/„Zwicky".
-> Quelle: https://github.com/SkyBird1980/kodi-pv-flow (ab v2.0.0 fuehrt
-das Addon die ID `screensaver.pvflow2`; vorher `screensaver.pvflow`)
-> Vorgaenger: `screensaver.pvflow` v1.7.9 (https://github.com/SkyBird1980/kodi-pv-flow)
+> Quelle: https://github.com/SkyBird1980/kodi-pv-flow (das Addon fuehrt
+> die Addon-ID `screensaver.pvflow` und ersetzt damit die 1.7.x-Reihe)
+> Vorgaenger: `screensaver.pvflow` v1.7.9 (dasselbe Repository)
 
 ---
 
 ## Prompt (kopier- und einsetzbar)
 
 Erstelle ein **Kodi-Bildschirmschoner-Addon** mit dem Namen **„PV
-Energiefluss Bildschirmschoner II"** (Addon-ID `screensaver.pvflow2`,
+Energiefluss Bildschirmschoner II"** (Addon-ID `screensaver.pvflow`,
 Version 2.1.6, Python 3, Kodi 21+), das den PV-Energiefluss aus
 Home Assistant als **animierte Szene** zeigt — featuregleich zur
 HA-Card `pv-flow-card`.

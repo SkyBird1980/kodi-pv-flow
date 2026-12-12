@@ -7,17 +7,16 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 | Addon | Version | Typ |
 |---|---|---|
 | `script.pvflow` — PV Energiefluss | 2.0.13 | Vollbild-Addon (autonom, per REST) — Neuaufbau auf Basis des Screensaver-Stands |
-| `screensaver.pvflow2` — PV Energiefluss Bildschirmschoner II | 2.1.6 | Bildschirmschoner (animiert, featuregleich zur HA-Card) — **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x) |
+| `screensaver.pvflow` — PV Energiefluss Bildschirmschoner II | 2.1.6 | Bildschirmschoner (animiert, featuregleich zur HA-Card) — **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
 
 Installierbare ZIPs pro Version liegen in
-[`dist/`](dist/) — z. B. `screensaver.pvflow2-2.1.6.zip`.
+[`dist/`](dist/) — z. B. `screensaver.pvflow-2.1.6.zip`.
 
-> **ℹ️ Beta-Hinweis zu `screensaver.pvflow2`:** Das Addon ist die
-> Weiterentwicklung des alten Bildschchoners `screensaver.pvflow`
-> (1.7.x-Reihe) und läuft seit v2.0.0 unter der **neuen Addon-ID
-> `screensaver.pvflow2`**. Es kann parallel zur 1.7.x-Version
-> installiert bleiben (eigene Einstellungen, eigene Datenabrufe).
-> Pflege und Releases erfolgen seit v2.0.0 in diesem Repository
+> **ℹ️ Beta-Hinweis zum Bildschirmschoner:** Die 2.x-Reihe ist die
+> Weiterentwicklung des alten Bildschirmschoners (1.7.x-Reihe) und
+> fuehrt **dieselbe Addon-ID `screensaver.pvflow`**. Ein Update
+> ersetzt daher die 1.7.x-Version (einstellungen bleiben erhalten).
+> Pflege und Releases erfolgen in diesem Repository
 > (`kodi-pv-flow`); das frühere Zweit-Repo `kodi-pv-flow2` ist
 > eingefroren.
 
@@ -42,7 +41,7 @@ Home Assistant.
 ## Installation
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `screensaver.pvflow2-2.1.6.zip` oder `script.pvflow-2.0.13.zip`).
+   (z. B. `screensaver.pvflow-2.1.6.zip` oder `script.pvflow-2.0.13.zip`).
 2. Kodi starten → **Einstellungen** (Zahnrad) → **System** → **Add-ons**.
 3. **Unbekannte Quellen** aktivieren (das Addon ist nicht im offiziellen
    Kodi-Repository).
@@ -90,7 +89,7 @@ Beide Addons haben eigene Einstellungen (Kodi → Addons → Einstellungen):
 - **Long-Lived Access Token** — wird zur Laufzeit aus den Einstellungen gelesen, niemals im Quellcode gespeichert
 - **Abfrageintervall** — Standard 10 s
 
-### Addon `script.pvflow` (ab 2.0.0) und Screensaver II `screensaver.pvflow2`
+### Addon `script.pvflow` (ab 2.0.0) und Screensaver II `screensaver.pvflow`
 
 Beide haben dieselben Basiseinstellungen:
 
@@ -135,8 +134,8 @@ script.pvflow/        # Vollbild-Addon (ab 2.0.0: Neuaufbau vom Screensaver)
     settings.xml      # HA-URL, Token, Intervall, Boxen/Entitaeten/Labels
     skins/            # main.xml (1080p/720p) + media/
 
-screensaver.pvflow2/  # Bildschirmschoner-Addon (Beta, ID seit v2.0.0:
-                      # screensaver.pvflow2; vorher screensaver.pvflow)
+screensaver.pvflow/   # Bildschirmschoner-Addon (Beta, ID bleibt
+                      # screensaver.pvflow; ersetzt die 1.7.x-Reihe)
   entrypoint.py       # screensaver.xml-Fenster + REST-Polling
   scene.py            # Animations-Logik (Frame-Bereiche, rein testbar)
   chart.py            # Sonnenbahn-Berechnung (PNG-Generator)
@@ -161,7 +160,7 @@ Die Positions- und Format-Logik ist in reine Funktionen ausgelagert und
 ohne Kodi testbar:
 
 ```
-cd screensaver.pvflow2
+cd screensaver.pvflow
 python test_scene.py          # Animations-Logik (scene.py)
 python test_scene_entry.py    # Entrypoint mit xbmc-Stubs
 ```

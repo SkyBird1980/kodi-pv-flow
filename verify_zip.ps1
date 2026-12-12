@@ -1,6 +1,6 @@
-# Verifikation des pvflow2-ZIPs (v2.1.6) AUS dem ZIP-Inhalt.
+# Verifikation des pvflow-ZIPs (v2.1.6) AUS dem ZIP-Inhalt.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zipPath = Join-Path $PSScriptRoot 'dist\screensaver.pvflow2-2.1.6.zip'
+$zipPath = Join-Path $PSScriptRoot 'dist\screensaver.pvflow-2.1.6.zip'
 $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
 $entries = @($zip.Entries | ForEach-Object { $_.FullName })
 Write-Output ("Eintraege: " + $entries.Count)
@@ -14,17 +14,17 @@ function Read-Entry($name) {
     $t = $sr.ReadToEnd(); $sr.Close(); return $t
 }
 
-$xmlText = Read-Entry 'screensaver.pvflow2/addon.xml'
+$xmlText = Read-Entry 'screensaver.pvflow/addon.xml'
 [xml]$doc = $xmlText
 Write-Output ("addon.xml ID: " + $doc.addon.id)
 Write-Output ("addon.xml version: " + $doc.addon.version)
 $bytes = [System.Text.Encoding]::UTF8.GetBytes($xmlText)
 Write-Output ("addon.xml non-ascii bytes: " + (@($bytes | Where-Object { $_ -gt 127 }).Count))
 
-$pv = Read-Entry 'screensaver.pvflow2/pvcommon.py'
+$pv = Read-Entry 'screensaver.pvflow/pvcommon.py'
 Write-Output ("pvcommon VERSION 2.1.6: " + $pv.Contains("VERSION = '2.1.6'"))
 
-$ep = Read-Entry 'screensaver.pvflow2/entrypoint.py'
+$ep = Read-Entry 'screensaver.pvflow/entrypoint.py'
 # v2.1.4: Alle vier PV-Pfeile muessen amber sein (Card-Paritaet).
 Write-Output ("entrypoint PV1=rd_amber: " + $ep.Contains("CID_ARROW_PV_OST: ('rd_amber'"))
 Write-Output ("entrypoint PV2=ld_amber: " + $ep.Contains("CID_ARROW_PV_WEST: ('ld_amber'"))
@@ -33,7 +33,7 @@ Write-Output ("entrypoint PV4=u_amber: " + $ep.Contains("CID_ARROW_PV4: ('u_ambe
 Write-Output ("entrypoint KEIN PV1=d_chg mehr: " + (-not $ep.Contains("CID_ARROW_PV_OST: ('d_chg'")))
 Write-Output ("entrypoint KEIN PV2=d_exp mehr: " + (-not $ep.Contains("CID_ARROW_PV_WEST: ('d_exp'")))
 
-$st = Read-Entry 'screensaver.pvflow2/resources/settings.xml'
+$st = Read-Entry 'screensaver.pvflow/resources/settings.xml'
 Write-Output ("settings category PV 1: " + $st.Contains('<category label="PV 1">'))
 Write-Output ("settings KEIN PV Ost: " + (-not $st.Contains('<category label="PV Ost">')))
 Write-Output ("settings show_pv3: " + $st.Contains('show_pv3'))
@@ -42,7 +42,7 @@ Write-Output ("settings lbl_pv3_kwp: " + $st.Contains('lbl_pv3_kwp'))
 Write-Output ("settings lbl_pv4_kwp: " + $st.Contains('lbl_pv4_kwp'))
 
 foreach ($res in @('1080p', '720p')) {
-    $x = Read-Entry ("screensaver.pvflow2/resources/skins/DefaultSkin/" + $res + "/screensaver.xml")
+    $x = Read-Entry ("screensaver.pvflow/resources/skins/DefaultSkin/" + $res + "/screensaver.xml")
     # Ost/West-Controls (jetzt PV1/PV2) muessen da sein
     $hasOst = $x.Contains('id="400"') -and $x.Contains('id="401"') -and $x.Contains('id="402"') -and $x.Contains('id="490"')
     $hasWest = $x.Contains('id="410"') -and $x.Contains('id="411"') -and $x.Contains('id="412"') -and $x.Contains('id="491"')
@@ -66,6 +66,6 @@ foreach ($res in @('1080p', '720p')) {
     Write-Output ($res + ": Ost=" + $hasOst + " West=" + $hasWest + " keinDup1=" + $noDup1 + " keinDup2=" + $noDup2 + " keinDupPfeil=" + $noDupArrows + " pv3=" + $hasPv3 + " pv4=" + $hasPv4 + " pv34Pfeile=" + $hasPv34Arrows + " keineAltreste=" + $noOld + " amberStatic=" + $amberStatic + " keineDeadTex=" + $noDeadTex + " pfeil501UNterPV2=" + $arrow501Ok)
 }
 
-Write-Output ("arrow_d_amber_p0 da: " + [bool]($entries -contains 'screensaver.pvflow2/resources/skins/DefaultSkin/media/arrow_d_amber_p0.png'))
-Write-Output ("arrow_u_amber_p3 da: " + [bool]($entries -contains 'screensaver.pvflow2/resources/skins/DefaultSkin/media/arrow_u_amber_p3.png'))
+Write-Output ("arrow_d_amber_p0 da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/arrow_d_amber_p0.png'))
+Write-Output ("arrow_u_amber_p3 da: " + [bool]($entries -contains 'screensaver.pvflow/resources/skins/DefaultSkin/media/arrow_u_amber_p3.png'))
 $zip.Dispose()

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Animierte-Szene-Logik fuer screensaver.pvflow2 (rein, ohne Kodi).
+"""Animierte-Szene-Logik fuer screensaver.pvflow (rein, ohne Kodi).
 
 Alle Animationen folgen denselben Regeln wie die HA-Card pv-flow-card:
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="screensaver.pvflow2" name="PV Energiefluss Bildschirmschoner II" version="2.1.6" provider-name="Stefan / Zwicky">
+<addon id="screensaver.pvflow" name="PV Energiefluss Bildschirmschoner II" version="2.1.6" provider-name="Stefan / Zwicky">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -66,8 +66,8 @@
 		Batterie-Puls beim Laden/Entladen.
 		[neu] Vollbild-Himmel Tag/Nacht (Verlauf statt
 		einfachem Hintergrund).
-		[change] Eigene Addon-ID (screensaver.pvflow2) -
-		parallel zum alten Screensaver installierbar.
+		[change] Addon-ID bleibt screensaver.pvflow -
+		ersetzt die 1.7.x-Version beim Update.
 	</news>
     <assets>
       <icon>icon.png</icon>

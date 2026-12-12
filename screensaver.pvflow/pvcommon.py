@@ -21,7 +21,7 @@ import os
 # 1. Reine Logik (keine Kodi-Abhaengigkeit)
 # --------------------------------------------------------------------------
 
-ADDON_ID = 'screensaver.pvflow2'
+ADDON_ID = 'screensaver.pvflow'
 VERSION = '2.1.6'
 
 # Zustands-Strings, die als "nicht vorhanden/unklar" gelten.

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 # Baut das Addon-ZIP mit .NET System.IO.Compression (nie Compress-Archive:
 # erzeugt Backslash-Einträge -> "Unable to load zip://.../addon.xml").
-# Präfix im ZIP: screensaver.pvflow2/ ; ohne __pycache__ ;vorwaerts-Slashes.
+# Präfix im ZIP: screensaver.pvflow/ ; ohne __pycache__ ;vorwaerts-Slashes.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$src = Join-Path $PSScriptRoot 'screensaver.pvflow2'
+$src = Join-Path $PSScriptRoot 'screensaver.pvflow'
 $ver = (Select-String -Path (Join-Path $src 'pvcommon.py') -Pattern "VERSION = '([^']+)'").Matches[0].Groups[1].Value
-$dst = Join-Path $PSScriptRoot ('dist\screensaver.pvflow2-' + $ver + '.zip')
+$dst = Join-Path $PSScriptRoot ('dist\screensaver.pvflow-' + $ver + '.zip')
 if (Test-Path $dst) { Remove-Item $dst -Force }
 New-Item -ItemType Directory -Path (Split-Path $dst) -Force | Out-Null
 
@@ -22,7 +22,7 @@ $zip = [System.IO.Compression.ZipFile]::Open($dst, [System.IO.Compression.ZipArc
 try {
     foreach ($f in $files) {
         $rel = $f.FullName.Substring($src.Length + 1) -replace '\\', '/'
-        $entryName = 'screensaver.pvflow2/' + $rel
+        $entryName = 'screensaver.pvflow/' + $rel
         [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
             $zip, $f.FullName, $entryName,
             [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
