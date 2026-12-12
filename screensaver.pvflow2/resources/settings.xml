@@ -1,0 +1,83 @@
+<settings>
+  <category label="Home Assistant">
+    <setting id="ha_url" type="text" label="HA-Adresse (z. B. http://192.168.1.50:8123)" default=""/>
+    <setting id="ha_token" type="text" option="hidden" label="HA-Token (Long-Lived)" default=""/>
+    <setting id="interval" type="number" label="Abfrage-Intervall (s)" default="10"/>
+  </category>
+  <category label="Addon">
+    <setting id="show_sun_chart" type="bool" label="Sonnenbahn (Strich) anzeigen" default="true"/>
+    <setting id="lbl_footer_kostal" type="text" label="Fusszeile: Kostal-Tagesertrag (leer = Standard, AUS = aus)" default=""/>
+    <setting id="lbl_footer_odtu" type="text" label="Fusszeile: OpenDTU-Tagesertrag (leer = Standard, AUS = aus; folgt der Front-PV-Box)" default=""/>
+    <setting id="debug_show_all" type="bool" label="Debug: alle Pfeile einblenden (Screenshots)" default="false"/>
+    <setting id="ent_autarky" type="text" label="Autarkie-Entität (leer = sensor.wechselrichter_autarky_day)" default=""/>
+  </category>
+  <category label="PV 1">
+    <setting id="show_pv1" type="bool" label="Box anzeigen" default="true"/>
+    <setting id="ent_pv1" type="text" label="DC-Leistung" default="sensor.wechselrichter_dc1_power"/>
+    <setting id="lbl_pv1_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV 1"/>
+    <setting id="lbl_pv1_kwp" type="text" label="Beschriftung kWp" default="6,15 kWp"/>
+  </category>
+  <category label="PV 2">
+    <setting id="show_pv2" type="bool" label="Box anzeigen" default="true"/>
+    <setting id="ent_pv2" type="text" label="DC-Leistung" default="sensor.wechselrichter_dc2_power"/>
+    <setting id="lbl_pv2_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV 2"/>
+    <setting id="lbl_pv2_kwp" type="text" label="Beschriftung kWp" default="6,15 kWp"/>
+  </category>
+  <category label="PV 3 (optional)">
+    <setting id="show_pv3" type="bool" label="Box anzeigen (dritter Kostal-String)" default="false"/>
+    <setting id="ent_pv3" type="text" label="DC-Leistung (leer = Box aus)" default=""/>
+    <setting id="lbl_pv3_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV 3"/>
+    <setting id="lbl_pv3_kwp" type="text" label="Beschriftung kWp" default="4,60 kWp"/>
+  </category>
+  <category label="PV 4 (optional)">
+    <setting id="show_pv4" type="bool" label="Box anzeigen (vierter String)" default="false"/>
+    <setting id="ent_pv4" type="text" label="DC-Leistung (leer = Box aus)" default=""/>
+    <setting id="lbl_pv4_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="PV 4"/>
+    <setting id="lbl_pv4_kwp" type="text" label="Beschriftung kWp" default="4,60 kWp"/>
+  </category>
+  <category label="Kostal WR">
+    <setting id="show_kostal" type="bool" label="Box anzeigen" default="true"/>
+    <setting id="ent_kostal_ac" type="text" label="AC-Leistung" default="sensor.wechselrichter_ac_power"/>
+    <setting id="lbl_kostal_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="Kostal WR"/>
+  </category>
+  <category label="Front PV">
+    <setting id="show_front_pv" type="bool" label="Box anzeigen (inkl. Pfeile)" default="true"/>
+    <setting id="ent_front_ac" type="text" label="AC gesamt" default="sensor.opendtu_ac_power"/>
+    <setting id="ent_front_ch1" type="text" label="Kanal 1 Entitaet (leer = Kanal aus)" default="sensor.front_ch1_power"/>
+    <setting id="lbl_front_ch1" type="text" label="Kanal 1 Beschriftung (leer = CH1, AUS = aus)" default=""/>
+    <setting id="ent_front_ch2" type="text" label="Kanal 2 Entitaet (leer = Kanal aus)" default="sensor.front_ch2_power"/>
+    <setting id="lbl_front_ch2" type="text" label="Kanal 2 Beschriftung (leer = CH2, AUS = aus)" default=""/>
+    <setting id="ent_front_ch3" type="text" label="Kanal 3 Entitaet (leer = Kanal aus)" default=""/>
+    <setting id="lbl_front_ch3" type="text" label="Kanal 3 Beschriftung (leer = CH3, AUS = aus)" default=""/>
+    <setting id="ent_front_ch4" type="text" label="Kanal 4 Entitaet (leer = Kanal aus)" default="sensor.front_ch4_power"/>
+    <setting id="lbl_front_ch4" type="text" label="Kanal 4 Beschriftung (leer = CH4, AUS = aus)" default=""/>
+    <setting id="lbl_front_odtu" type="text" label="Beschriftung Herstellerzeile (leer = Standard, AUS = aus)" default="OpenDTU (Hoymiles)"/>
+    <setting id="lbl_front_wp" type="text" label="Beschriftung Wp-Zeile" default="3x 430 Wp"/>
+  </category>
+  <category label="Haus">
+    <setting id="show_haus" type="bool" label="Box anzeigen" default="true"/>
+    <setting id="ent_haus" type="text" label="Verbrauch" default="sensor.hausenergie_geglattet"/>
+    <setting id="lbl_haus_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="Haus"/>
+    <setting id="lbl_haus_verbr" type="text" label="Beschriftung Verbrauchszeile" default="Verbrauch (geglättet)"/>
+  </category>
+  <category label="Netz">
+    <setting id="show_netz" type="bool" label="Box anzeigen" default="true"/>
+    <setting id="ent_netz_w" type="text" label="Leistung" default="sensor.ksem_ac_meter_watts"/>
+    <setting id="grid_invert" type="bool" label="Netzwert-Vorzeichen umkehren (Zähler zählt Einspeisung positiv)" default="false"/>
+    <setting id="ent_netz_hz" type="text" label="Frequenz (Hz)" default="sensor.ksem_ac_meter_hz"/>
+    <setting id="ent_netz_v_l1" type="text" label="Spannung L1" default="sensor.ksem_ac_meter_phase_voltage_an"/>
+    <setting id="ent_netz_v_l2" type="text" label="Spannung L2" default="sensor.ksem_ac_meter_phase_voltage_bn"/>
+    <setting id="ent_netz_v_l3" type="text" label="Spannung L3" default="sensor.ksem_ac_meter_phase_voltage_cn"/>
+    <setting id="lbl_netz_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default="Netz (KSEM)"/>
+  </category>
+  <category label="Speicher">
+    <setting id="show_batt" type="bool" label="Box anzeigen" default="true"/>
+    <setting id="ent_batt_p" type="text" label="Leistung" default="sensor.wechselrichter_battery_power"/>
+    <setting id="ent_batt_soc" type="text" label="Ladezustand (SOC)" default="sensor.wechselrichter_battery_soc"/>
+    <setting id="ent_batt_kwh" type="text" label="Kapazitaet (kWh)" default="number.batterie_kapazitat_aktuell"/>
+    <setting id="lbl_batt_hvs" type="text" label="Beschriftung HVS-Zeile (leer = Standard, AUS = aus)" default="HVS | 0,0 kWh / 7,7 kWh"/>
+  </category>
+  <category label="Zusaetzliche Entitaeten">
+    <setting id="ent_extra" type="text" label="Weitere Entitaeten (Komma-getrennt)" default=""/>
+  </category>
+</settings>

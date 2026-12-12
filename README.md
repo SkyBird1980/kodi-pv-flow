@@ -6,11 +6,20 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` — PV Energiefluss | 2.0.12 | Vollbild-Addon (autonom, per REST) — Neuaufbau auf Basis des Screensaver-Stands |
-| `screensaver.pvflow` — PV Energiefluss Bildschirmschoner | 1.7.8 | Bildschirmschoner (gepflegt) |
+| `script.pvflow` — PV Energiefluss | 2.0.13 | Vollbild-Addon (autonom, per REST) — Neuaufbau auf Basis des Screensaver-Stands |
+| `screensaver.pvflow2` — PV Energiefluss Bildschirmschoner II | 2.1.6 | Bildschirmschoner (animiert, featuregleich zur HA-Card) — **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x) |
 
 Installierbare ZIPs pro Version liegen in
-[`dist/`](dist/) — z. B. `script.pvflow-2.0.12.zip`.
+[`dist/`](dist/) — z. B. `screensaver.pvflow2-2.1.6.zip`.
+
+> **ℹ️ Beta-Hinweis zu `screensaver.pvflow2`:** Das Addon ist die
+> Weiterentwicklung des alten Bildschchoners `screensaver.pvflow`
+> (1.7.x-Reihe) und läuft seit v2.0.0 unter der **neuen Addon-ID
+> `screensaver.pvflow2`**. Es kann parallel zur 1.7.x-Version
+> installiert bleiben (eigene Einstellungen, eigene Datenabrufe).
+> Pflege und Releases erfolgen seit v2.0.0 in diesem Repository
+> (`kodi-pv-flow`); das frühere Zweit-Repo `kodi-pv-flow2` ist
+> eingefroren.
 
 Beide Addons können **parallel installiert** bleiben — sie haben eigene
 Einstellungen und holen ihre Daten unabhängig voneinander per REST aus
@@ -33,7 +42,7 @@ Home Assistant.
 ## Installation
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `script.pvflow-2.0.12.zip` oder eine Screensaver-ZIP).
+   (z. B. `screensaver.pvflow2-2.1.6.zip` oder `script.pvflow-2.0.13.zip`).
 2. Kodi starten → **Einstellungen** (Zahnrad) → **System** → **Add-ons**.
 3. **Unbekannte Quellen** aktivieren (das Addon ist nicht im offiziellen
    Kodi-Repository).
@@ -41,7 +50,7 @@ Home Assistant.
    (von ZIP-Datei installieren) die heruntergeladene ZIP auswählen.
 5. Nach der Installation: **Add-ons → Meine Add-ons → Programme**
    (bzw. Kodi-Settings → Add-ons) → *PV Energiefluss* bzw. *PV Energiefluss
-   Bildschirmschoner* → **Konfiguration** → HA-Adresse und Token eintragen
+   Bildschirmschoner II* → **Konfiguration** → HA-Adresse und Token eintragen
    (siehe [Konfiguration](#konfiguration)).
 6. `script.pvflow` startet aus **Add-ons → Programme → PV
    Energiefluss**; der Close-Button sitzt unten rechts im Fenster.
@@ -81,14 +90,16 @@ Beide Addons haben eigene Einstellungen (Kodi → Addons → Einstellungen):
 - **Long-Lived Access Token** — wird zur Laufzeit aus den Einstellungen gelesen, niemals im Quellcode gespeichert
 - **Abfrageintervall** — Standard 10 s
 
-### Addon `script.pvflow` (ab 2.0.0) und Screensaver (ab 1.6.x)
+### Addon `script.pvflow` (ab 2.0.0) und Screensaver II `screensaver.pvflow2`
 
-Beide haben dieselben Einstellungen:
+Beide haben dieselben Basiseinstellungen:
 
-- **Boxen** einzeln an/aus (PV Ost, PV West, Kostal, Front PV, Haus, Netz,
+- **Boxen** einzeln an/aus (PV 1–4, Kostal, Front PV, Haus, Netz,
   Speicher) — ausblenden blendet Grafik, Beschriftungen und Pfeile aus
 - **Entitäten pro Box** (eigenes Feld je Wert; leeres Feld = Kanal/Box aus,
   `AUS` in Beschriftungsfeldern blendet den Text aus)
+- **kWp-Unterschriften** je PV-Box (`lbl_pv1_kwp` … `lbl_pv4_kwp`,
+  Standard `6,15 kWp` bzw. `4,60 kWp` bei PV 3/PV 4; `AUS` blendet aus)
 - **Autarkie-Entität** (`ent_autarky`, Standard
   `sensor.wechselrichter_autarky_day`)
 - **Fusszeile**: Kostal- und OpenDTU-Tagesertrag anpassbar
@@ -96,10 +107,12 @@ Beide haben dieselben Einstellungen:
   Front-PV-Box-Schalter)
 - **Sonnenbahn**-Bogen an/aus (`show_sun_chart`)
 - **Extra-Entitäten** kommagetrennt (`ent_extra`) für eigene Ergänzungen
+- **Debug-Modus** (`debug_show_all`): blendet alle Boxen, Pfeile und
+  Labels ein — für Layout-Prüfung
 
 ## Erwartete HA-Entitäten
 
-Das screensaver.pvflow kennt vorkonfigurierte Defaults (alle über die
+Das Screensaver-Addon kennt vorkonfigurierte Defaults (alle über die
 Einstellungen änderbar, keine Code-Änderung mehr nötig):
 
 - `sun.sun` (Sonnenstand → Position der Sonne + Sonnenbahn im Screensaver)
@@ -122,10 +135,14 @@ script.pvflow/        # Vollbild-Addon (ab 2.0.0: Neuaufbau vom Screensaver)
     settings.xml      # HA-URL, Token, Intervall, Boxen/Entitaeten/Labels
     skins/            # main.xml (1080p/720p) + media/
 
-screensaver.pvflow/   # Bildschirmschoner-Addon
+screensaver.pvflow2/  # Bildschirmschoner-Addon (Beta, ID seit v2.0.0:
+                      # screensaver.pvflow2; vorher screensaver.pvflow)
   entrypoint.py       # screensaver.xml-Fenster + REST-Polling
+  scene.py            # Animations-Logik (Frame-Bereiche, rein testbar)
   chart.py            # Sonnenbahn-Berechnung (PNG-Generator)
   pvcommon.py         # Format-Logik (testbar ohne Kodi)
+  test_scene.py       # Tests fuer scene.py (ohne Kodi)
+  test_scene_entry.py # Tests fuer entrypoint.py (xbmc-Stubs)
   resources/
     prompt.md         # Rebuild-Prompt (z. B. für KI-Agenten)
     settings.xml
@@ -140,10 +157,13 @@ dist/                 # installierbare ZIPs (pro Version)
 
 ## Entwicklung / Tests
 
-Die positions- und format-Logik ist in reine Funktionen ausgelagert und ohne Kodi testbar:
+Die Positions- und Format-Logik ist in reine Funktionen ausgelagert und
+ohne Kodi testbar:
 
 ```
-python test_screensaver_refactor.py   # bzw. test_pvcommon.py
+cd screensaver.pvflow2
+python test_scene.py          # Animations-Logik (scene.py)
+python test_scene_entry.py    # Entrypoint mit xbmc-Stubs
 ```
 
 ## Lizenz

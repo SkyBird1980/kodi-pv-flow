@@ -1,0 +1,426 @@
+PV Energiefluss Bildschirmschoner II (screensaver.pvflow2)
+
+Ab v2.0.0 fuehrt das Addon die ID `screensaver.pvflow2` (vorher
+`screensaver.pvflow`, v1.x-Reihe). Es ist die Weiterentwicklung des
+alten Bildschirmschoners und laeuft im Repository `kodi-pv-flow`.
+
+Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
+und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
+
+v2.1.6
+- [FIX] Pfeil von PV 2 zum Wechselrichter (Control 501) liegt wieder
+  unter der PV-2-Box. Der v2.1.4-Fix hatte alle PV-Pfeile auf die
+  WR-Oberkante geankert, dabei den PV-2-Pfeil zu weit nach links
+  (L=33%) gezogen. Neue Position L=46.5%: gespiegelt wie der PV-1-Pfeil,
+  Schweif unter der PV-2-Box, Spitze zeigt runter-links zum WR.
+
+v2.1.5
+- [ADD] kWp-Unterschriften fuer PV 3 und PV 4 ergaenzt. Die HA-Card
+  zeigt fuer alle vier PV-Boxen eine kWp-Zeile (wr3_sub/wr4_sub), im
+  Addon fehlte sie bei PV 3/PV 4. Neue Controls 438/478, neue
+  Settings-Felder lbl_pv3_kwp/lbl_pv4_kwp (Default "4,60 kWp").
+
+v2.1.4
+- [FIX] Pfeilfarben: Alle vier PV-DC-Pfeile sind jetzt einheitlich
+  amber wie auf der HA-Card. Bisher waren PV 1 (gruen, d_chg) und
+  PV 2 (rot, d_exp) farbig falsch zugeordnet.
+- [FIX] Pfeilpositionen: PV 1/PV 2/PV 3/PV 4 zeigen jetzt auf den
+  Kostal WR (konvergieren auf die WR-Oberkaente) statt beliebig zu
+  stehen. PV 4 steigt von unten links auf den WR.
+- [FIX] "Laden - Ueberschuss"-Beschriftung ueberlagert die PV-2-Box
+  nicht mehr; sie sitzt jetzt im freien Raum zwischen WR und Speicher.
+- [FIX] kWp-Unterschriften der PV-Boxen ragen nicht mehr ueber die
+  Box-Unterkante hinaus (Label-Abstaende titel/wert/kwp komprimiert).
+- [FIX] Statische Pfeil-Textur-Referenzen zeigen auf existierende
+  Flipbook-Frames (arrow_d_amber.png/arrow_u_amber.png gab es nur als
+  _p0..p3-Frames; statischer Fallback war leer).
+
+v2.1.3
+- [FIX] PV-Box-Positionen an die HA-Card angepasst: PV 1/PV 2/PV 3
+  ueberlappen sich nicht mehr (PV 3 sitzt jetzt zwischen PV 1 und PV 2
+  wie auf der Card). Pfeile correspondend nachgezogen.
+- [FIX] Settings-Auswertung robust gemacht: leere/unbekannte Werte
+  fallen jetzt auf den Default zurueck (pv3/pv4 standardmaessig aus)
+  statt ueber '!= false' faelschlich anzuzeigen.
+
+v2.1.2
+- [FIX] Debug-Schalter "alle Pfeile/Boxen zeigen" blendet jetzt auch
+  alle Boxen (Panel + Titel/kWp-Labels) ein, nicht nur die Pfeile.
+  Bisher blieben deaktivierte Boxen trotz Debug-Modus versteckt.
+
+v2.1.1
+- [FIX] Haupt-Strings heissen jetzt PV 1 / PV 2 (wie die HA-Card)
+  statt PV Ost / PV West. Die bisherigen Ost-/West-Boxen wurden
+  umbenannt, nicht dupliziert - damit gibt es keine ueberlappenden
+  Boxen mehr. Die separaten PV-1-/PV-2-Duplikat-Controls und -
+  Pfeile entfallen; nur PV 3 / PV 4 bleiben als optional
+  zusaetzlich (Settings-Kategorien zusammengefasst).
+- [FIX] ueberlappende Alt-Controls (doppelte IDs 410/420/440/480)
+  aus einem fehlerhaften Layout-Pass aus beiden Skin-XMLs entfernt.
+
+v2.1.0
+- [NEW] Optionale PV-Boxen PV 3-4 (featuregleich zur HA-Card
+  pv-flow-card): dritter Kostal-String (PV 3) und vierter String
+  (PV 4). Jede Box hat ein eigenes DC-Entitaetsfeld, Titel-
+  Beschriftung (Settings) und einen gestrichelten DC-Pfeil zum
+  Kostal WR. Standardmaessen ausgeblendet, per Settings aktivierbar.
+- [NEW] Neue Texturen: arrow_d_amber / arrow_u_amber (Dash-
+  Flipbook, 4 Phasen) fuer die neuen Pfeile.
+- [change] "PV gesamt" in der Fusszeile zaehlt jetzt auch die
+  optionalen PV-Strings mit.
+
+v2.0.0
+- [NEW] Animierte Szene, featuregleich zur HA-Card pv-flow-card:
+  Sonne mit rotierenden Strahlen (Flipbook, 12 Frames), Wolken-
+  Drift am Tag, Sterne-Funkeln in der Nacht (deterministische
+  Phase je Stern, wie die Card), gestrichelte fliessende
+  Leistungspfeile (Dash-Flipbook, 4 Phasen) und Batterie-Puls
+  beim Laden/Entladen.
+- [NEW] Animations-Engine: scene.py (reine Logik, ohne Kodi
+  testbar) + 10-Hz-Animationstick im Worker-Thread; Daten-Render
+  bleibt im 1-s-Takt, HA-Fetch im Settings-Intervall. Animationen
+  laufen auch ohne HA-Daten weiter (Zeit-Fallback) und werden bei
+  Daten-Updates nicht zurueckgesetzt (Card-Lektion).
+- [NEW] Eigene Addon-ID (screensaver.pvflow2): parallel zum alten
+  Screensaver installierbar; eigene Texturen (59 neue Assets via
+  gen_assets2.js), UI-Textur uebernommen aus 1.7.9.
+- [NEW] Tests: test_scene.py (20), test_assets.js (17),
+  test_scene_entry.py (22, xbmc-gemockt).
+- [change] Pfeile laufen jetzt als Dash-Flipbook statt statisch
+  (bewusst kein Blinken, vgl. v1.6.16 des alten Addons).
+
+------------------------------------------------------------------------
+Aelterer Verlauf (screensaver.pvflow 1.x, altes Addon):
+
+v1.7.9
+- [NEW] Neue Sonne: Kawaii-Gesicht mit Wangen und Strahlen,
+  weisser Hintergrund entfernt (transparent). Die Sonne wird
+  jetzt doppelt so gross dargestellt (Control 313: 4 % -> 8 %).
+
+v1.7.8
+- [fix] Netz-Vorzeichen korrigiert: Der Standard ist jetzt
+  "positiv = Bezug" (frueher hart auf "positiv = Einspeisung"
+  codiert). Dadurch wurde bei Zaehlern, die Bezug positiv
+  zaehlen, fälschlich "Einspeisung" angezeigt.
+- [new] Einstellung "Netzwert-Vorzeichen umkehren" fuer Zaeher
+  mit umgekehrter Konvention (Einspeisung = positiver Wert).
+
+v1.7.7
+- [new] prompt.md in resources/ abgelegt: vollstaendiger
+  Prompt, mit dem das Addon auf den aktuellen Stand neu
+  erstellt werden kann (fuer KI-Agenten o. A.).
+
+v1.7.6
+- [new] Nacht-Screenshot (nacht-1.7.4.png) als zweites
+  screenshot-Asset in addon.xml (Addon-Info, auswaehlbar).
+- [fix] Batterie-Labels mit echten Umlauten: "Laedt" ->
+  "Lädt", "Entlaedt" -> "Entlädt" (1080p+720p). "Hält" war
+  bereits korrekt.
+
+v1.7.5
+- [fix] Screenshot zusaetzlich als <screenshot>-Asset in der
+  addon.xml registriert (fanart bleibt Hintergrund). Damit ist
+  das Bild in der Addon-Info auswaehlbar/vergroesserbar.
+
+v1.7.4
+- [neu] Screenshot (v1.7.3-Ansicht) als Addon-Asset hinterlegt:
+  resources/screenshots/screensaver-1.7.3.png, in addon.xml als
+  <fanart> registriert (wird in der Addon-Info angezeigt).
+- [doku] Screenshot im README (docs/screenshots/) eingebettet.
+
+v1.7.3
+- [fix] Batterie-Anschluss zentriert: Lade- und Entladepfeil
+  (id 508/509) um ~1,7 % nach rechts verschoben (29,688 % bzw.
+  26,354 %). Das Pfeilpaar sitzt jetzt mittig ueber der
+  Batterie (Box-Mitte 29,688 %), 1080p und 720p.
+
+v1.7.2
+- [fix] Batterie-Pfeile nebeneinander: Lade- und Entladepfeil
+  lagen auf identischer Position (28,021 %) und ueberlagerte
+  sich. Entladepfeil jetzt bei 24,688 %, Ladepfeil bleibt
+  28,021 % (1080p und 720p).
+
+v1.7.1
+- [neu] Debug-Setting "Debug: alle Pfeile einblenden"
+  (settings -> Addon): blendet ALLE Pfeile und Pfeil-Labels ein,
+  unabhaengig von Leistung, Schwellen und Box-Schaltern -
+  praktisch fuer Screenshots/Demos.
+
+v1.7.0
+- [cleanup] Code aufgeraeumt (keine Funktionsaenderung):
+  40 unbenutzte Pfeil-Texturen entfernt, toter Code (_put in
+  chart.py, _tick-Zähler, blink-Reste) entfernt, doppelte
+  CID-Konstanten bereinigt, ueberlappende Ranges in
+  INITIALLY_HIDDEN zusammengefasst, Tests nachgezogen.
+
+v1.6.16
+- [neu] Alle Pfeile blinken jetzt nicht mehr.
+  Sie werden dauerhaft angezeigt, wenn die Bedingung erfuellt ist.
+
+v1.6.15
+- [neu] Autarkie-Entität konfigurierbar:
+  Settings -> Addon -> "Autarkie-Entität"
+  (leer = sensor.wechselrichter_autarky_day)
+
+v1.6.14
+- [neu] Fusszeile: OpenDTU-Tagesertrag verschwindet jetzt
+  automatisch, wenn die Front-PV-Box deaktiviert ist.
+- [neu] Tagesertraege in der Fusszeile anpassbar:
+  Settings -> Addon -> "Fusszeile: Kostal-Tagesertrag" und
+  "Fusszeile: OpenDTU-Tagesertrag" (leer = Standard-Text,
+  AUS = Teil entfernen; beide AUS blendet die Zeile aus).
+
+v1.6.13
+- [fix] Pfeil Kostal-Haus: Unfoermlichkeit am Schaft-Anfang
+  behoben. Die Verlangerungsspalten (30..34 statt 30..36
+  inkl. Kopf-Ueberhang) haben jetzt ueber die gesamte
+  Schaftlaenge ein einheitliches Profil (y 26-37).
+
+v1.6.12
+- [fix] Pfeil Kostal-Haus: Asset final neu aufgebaut (351x64 =
+  exakte Anzeigegroesse bei 1080p). Nur der Schaft ist laenger
+  (Spalten des Originals verdoppelt, gleicher 6px-Kern), die
+  Spitze ist die originale 1:1-Kopie - auf dem Bildschirm
+  identisch zum Spitzen-Stil aller uebrigen Pfeile.
+
+v1.6.11
+- [fix] Pfeil Kostal-Haus: Asset arrow_r_ac_long.png neu
+  erstellt (128x64): gleiche Schaftdicke (6 px Kern) und
+  gleiche Kopf-Geometrie wie alle anderen Pfeile, nur laenger.
+  Skin-Ctrl 502: Hoehe zurueck auf 5.926% (Proportionen wie
+  bei den uebrigen Pfeilen).
+
+v1.6.10
+- [chg] Settings: Kategorie "Addon" (u. a. Sonnenbahn-Schalter)
+  an zweite Stelle verschoben, direkt nach "Home Assistant".
+
+v1.6.9
+- [fix] Pfeil Kostal-Haus (502): Groesse korrigiert. Der Pfeil
+  ragte mit 28,1 % Breite um ~6 % ueber die Haus-Box hinaus und
+  wirkte zu massig. Neu: 18,3 % Breite, passend in die Luecke
+  zwischen Kostal- und Haus-Box (1080p und 720p).
+- [neu] Einstellung "Sonnenbahn (Strich) anzeigen" aus der
+  Kategorie Home Assistant in eine eigene Kategorie "Addon"
+  verschoben.
+
+v1.6.8
+- [neu] Sonnenbahn (der gebogene graue Strich) ist jetzt
+  abschaltbar: Settings -> Home Assistant -> "Sonnenbahn (Strich)
+  anzeigen" (Standard: an). Bei "aus" wird die Bahn nicht mehr
+  gezeichnet und auch nicht mehr neu berechnet.
+
+v1.6.7
+- [fix] Pfeil Kostal-Haus: laenger (34% Breite statt 27%) und mit
+  klarer Spitze. Das alte 64x64-Asset wurde in Kodi gestreckt und
+  dadurch verzerrt dargestellt; neues Asset arrow_r_ac_long.png
+  (256x64, korrekte Proportionen, 1080p und 720p).
+
+v1.6.6
+- [fix] Netz: Die Spannungs-/Hz-Zeile (L1/L2/L3 V | Hz) wurde seit
+  v1.6.0 fälschlich zu den initial versteckten Controls gezählt und
+  nie wieder eingeblendet — jetzt wird sie wieder angezeigt.
+- [fix] Kostal-Box und Batterie (Panel, Labels, Füll-Texturen) sind
+  jetzt mittig unter PV Ost/PV West angeordnet; alle zugehörigen
+  Pfeile (PV→Kostal, Kostal→Haus, Laden/Entladen) wurden mit-
+  verschoben (1080p und 720p).
+
+v1.6.5
+- [fix] Haus: Standard-Beschriftung der Verbrauchszeile korrigiert:
+  "Verbrauch (geglättet)" (settings.xml + Code-Default).
+
+v1.6.4
+- [neu] Front PV: 4. Kanal (CH3) vorgesehen - jetzt bis zu 4 Kanaele,
+  jeder mit eigenem Entitaets- und Beschriftungs-Feld (lbl_front_ch1..4).
+  Kanäle sind einzeln ausblendbar: leeres Entitaets-Feld oder
+  Beschriftung "AUS" ueberspringt den Kanal in der Kanal-Zeile.
+  Standard maessig CH1/CH2/CH4 aktiv, CH3 opt-in (Stefan hat 3 Kanäle).
+
+v1.6.3
+- [neu] Beschriftungen pro Box konfigurierbar: Jede Box hat jetzt
+  eigene Settings-Felder fuer ihre statischen Texte (Titel, kWp,
+  Herstellerzeile, Verbrauchszeile, HVS-Zeile). Leeres Feld =
+  Standardtext; "AUS" blendet das Label komplett aus. Die HVS-Zeile
+  im Speicher bleibt per Default dynamisch (aktueller kWh-Wert).
+
+v1.6.2
+- [change] Entitaets-Einstellungen pro Feld statt Komma-Liste:
+  * Front PV: 3 eigene Felder fuer CH1/CH2/CH4
+  * Netz: 4 eigene Felder fuer Frequenz + Spannung L1/L2/L3
+  * Speicher: 3 eigene Felder fuer Leistung/SOC/kWh
+  Kein Komma-Format mehr in den Box-Feldern; "Zusaetzliche
+  Entitaeten" bleibt kommagetrennt fuer mehrere Extras.
+
+v1.6.1
+- [change] Einstellungen der Entitaeten pro Box als eigene Kategorien:
+  jede Box (PV Ost, PV West, Kostal WR, Front PV, Haus, Netz, Speicher)
+  hat eine eigene Kategorie mit Anzeigen-Schalter + Entitaets-Feld.
+  "Zusaetzliche Entitaeten" bleibt eine eigene Kategorie. Keine
+  Funktionsaenderung, nur die Gruppierung in den Einstellungen.
+
+v1.6.0
+- [neu] Settings-Kategorie "Anzeige (Boxen)": Ein Schalter pro Box
+  (PV Ost, PV West, Kostal, Front PV, Haus, Netz, Speicher). Ist eine
+  Box aus, werden Panel-Grafik, alle Beschriftungen (Titel, kWp,
+  OpenDTU-Zeile, Kanalzeile), die Wert-Labels und die zugehoerigen
+  Pfeile komplett ausgeblendet - die zugehoerigen HA-Entitaeten werden
+  dann gar nicht erst abgefragt.
+- [neu] Settings-Kategorie "Entitaeten": Pro Box ein eigenes Feld fuer
+  die konfigurierte Entitaet (z. B. PV Ost -> sensor.wechselrichter_
+  dc1_power). Mehrere Werte pro Feld kommagetrennt (Speicher: Leistung,
+  SOC, kWh; Netz: Hz + 3 Spannungen; Front PV: 3 Kanaele). Die
+  Werte-Labels lesen ihre Entitaeten jetzt dynamisch aus den Settings,
+  statt fest verdrahtet zu sein.
+- Refactor: _metrics liest alle Anzeigewerte ueber die Settings auf
+  (BOX_DEFAULTS als Fallback), entities_from(addon) baut die
+  Abfrage-Liste aus den Box-Feldern + ent_extra.
+
+v1.5.0
+- [neu] Settings-Kategorie "Anzeige" mit zwei neuen Optionen:
+  * "Front PV anzeigen" (Standard an): schaltet den kompletten
+    Front-PV-Bereich ab - OpenDTU/FRONT-Panel, Kanalzeile CH1/CH2/CH4
+    und der Front-Pfeil werden versteckt. Die zugehoerigen HA-
+    Entitaeten (opendtu_*, front_ch*) werden dann gar nicht erst
+    abgefragt.
+  * "Zusaetzliche Entitaeten" (Komma-getrennt): eigene Entitaeten,
+    die zusaetzlich zur Basis-Abfrage geladen werden.
+- Refactor: ENTITIES in ENTITIES_BASE + ENTITIES_FRONT gegliedert,
+  entities_for(front, extra) baut die Liste aus den Settings; der
+  Fetch fragt die Liste pro Durchlauf neu zusammen.
+
+v1.4.16
+- [fix] Die schwarz-gemalte Bahn wirkte weiter grau: Kodi cached
+  Texturen NACH DATEINAMEN und laedt eine ueberschriebene Datei nie
+  neu. Die Bahn wird jetzt bei jeder Neuberechnung unter neuem Namen
+  (sun_chart_<timestamp>.png) geschrieben und das Control zeigt diese
+  Datei - so ist die neue Farbe sofort sichtbar.
+
+v1.4.15
+- [fix] Sonnenbahn-Bogen voll undurchsichtig (Alpha 255): der 1px-
+  Strich wirkt nicht mehr halbtransparent/grau.
+
+v1.4.14
+- [change] Sonnenlauf-Bahn optisch ueberarbeitet: schwarz statt grau,
+  1px duenn statt 3px, und wird im Skin-XML hinter die Sonne gelegt
+  (Control 314 vor 313), damit die Sonne ueber der Bahn liegt.
+
+v1.4.13
+- Die graue Sonnenlauf-Bahn (sun_chart.png) wird taeglich einmal aus dem
+  echten Sonnenstand fuer heute neu berechnet (Datum + Breitengrad/
+  Laengengrad aus zone.home). Sonne und Bahn nutzen jetzt dieselbe
+  Physik (chart.elev_azim) und dieselbe Koordinatenabbildung
+  (chart.sun_xy = sun_position-Logik): die Sonne liegt exakt auf der
+  gezeichneten Bahn.
+
+v1.4.12
+- [fix] Sonne hoeher positioniert: Y-Konstanten SUN_Y_HORIZON/SUN_Y_ZENIT
+  von 0.13/0.02 auf 0.10/0.015 gesenkt. Bei Elevation 12.5 Grad steht
+  die Sonne jetzt bei ~8.8% Bildschirmhoehe statt ~11.5% (zu tief).
+
+v1.4.11
+- [fix] Sonne positioniert sich jetzt wirklich nach Sonnenstand:
+  Kodi's setPosition() erwartet zwei Pixelkoordinaten (Ganzzahlen),
+  nicht vier normalisierte Werte. Vorher wurden 0..1-Werte an Kodi
+  übergeben und als (0,0) interpretiert — die Sonne blieb immer auf
+  der XML-Standardposition stehen. Jetzt wird die Position auf die
+  aktuelle Fenstergroesse in Pixeln gerechnet. Chart-Bogen und
+  Sonne nutzen dieselbe Y-Formel (chart.py) und sind deckungsgleich.
+
+v1.4.10
+- [neu] Sonnenlauf-Vorhersage: gestrichelte graue Chart-Linie
+  (sun_chart.png) als Uebersicht der Sonnenbahn Ost-Sued-West,
+  bei Tag sichtbar, unabhaengig von der aktuellen Sonne-Position.
+- [fix] Azimut-Konvention korrigiert (0=Nord), Sonne folgt jetzt
+  wirklich dem Lauf; Positionslogik als eigene, getestete Funktion
+  sun_position() extrahiert.
+
+v1.4.9
+- [fix] Sonne folgt jetzt wirklich dem Sonnenlauf: Die Azimut-
+  Konvention war falsch (0=Sued statt 0=Nord), dadurch landete die
+  Sonne fast immer an derselben Stelle. Neue Rechnung wie in der
+  HA-Karte: Ost=links, Sued=Mitte, West=rechts; Elevation bestimmt
+  Hoehe. Sonnenstands-Logik als eigene, getestete Funktion
+  (sun_position).
+
+v1.4.8
+- [doku] changelog.txt vollstaendig nachgepflegt (1.3.1-1.4.7 fehlten);
+  KI-Herkunft in addon.xml (Beschreibung/Disclaimer) ergaenzt.
+- Refactor (ohne Funktionsaenderung): pvcommon in reine Logik- und
+  Kodi-Wrapper-Teil getrennt; entrypoint.py aufgeraeumt (onInit
+  fehlertolerant strukturiert, Interval-Logik extrahiert, Sonnen-
+  Konstanten benannt, Doku-Fenstername korrigiert). Reine Logik ist
+  jetzt ohne Kodi testbar (temp/test_screensaver_refactor.py).
+
+v1.4.7
+- [fix] Daten wieder da: _mode fehlte in __init__, daher starb onInit
+  vor dem Ausblenden der Controls und dem Thread-Start (alle XML-
+  Defaults sichtbar, keine Daten). Versions-Text ist fehlertolerant.
+
+v1.4.6
+- [neu] Versionsanzeige oben rechts (z. B. "v1.4.7") - frueher war
+  dort der Autonom-Text.
+
+v1.4.5
+- [change] Sonne noch einmal groesser (15-22 % der Bildschirmbreite).
+
+v1.4.4
+- [fix] Textur-Cache beim Start leeren (ClearTextureCache), damit die
+  neue Sonne mit Gesicht nach dem Update nicht durch den Kodi-
+  Texture-Cache ueberstrahlt wird.
+- [change] Sonne groesser (7,5-11 % der Bildschirmbreite).
+
+v1.4.3
+- [fix] Typo bei "Verbrauch (geglattaetet)" korrigiert.
+
+v1.4.2
+- [neu] Die Sonne hat jetzt ein freundliches Gesicht: Augen mit
+  Lichtpunkt, rote Wangen und ein Laecheln - passend zum Mond.
+
+v1.4.1
+- [fix] Daten-Anzeige wiederhergestellt: die Sonne-Positionierung kann
+  den Render nicht mehr mitreissen (fehlertolerant, Werte geklemmt).
+- [fix] Autonom-Text ueber dem Display entfernt.
+- [neu] Freundlichere Sonne: warmer Verlauf, weicher Glow, runde Strahlen.
+
+v1.4.0
+- [neu] Laufende Sonne: positioniert sich nach Sonnenstand (Azimut/
+  Elevation aus sun.sun), waechst am Horizont und schrumpft zum Zenit;
+  bei Nacht versteckt.
+
+v1.3.3
+- [fix] Die Uhrzeit aktualisiert sich jetzt zuverlaessig jeden
+  Sekundentick, unabhaengig von HA-Daten oder Fehlerzustaenden.
+
+v1.3.2
+- [fix] Der Screensaver beendet sich bei Tastendruck oder
+  Mausbewegung: ExitMonitor (onScreensaverDeactivated) schliesst das
+  Fenster, damit doModal() zurueckgibt.
+
+v1.3.1
+- [fix] Datenabruf: Render-Pfad akzeptiert Payload- und Roh-Form;
+  Fehler zusaetzlich ins Kodi-Log geschrieben. Batterie-Label korrigiert.
+
+v1.3.0
+- [change] Laeuft jetzt IMMER autonom mit eigenen Settings
+  (ha_url/ha_token/interval). Der Daten-Fallback auf script.pvflow
+  wurde komplett entfernt - beide Addons koennen unabhaengig
+  installiert bleiben.
+
+v1.2.1
+- [fix] Modus-Erkennung: prueft zusaetzlich auf addon.xml im
+  script.pvflow-Verzeichnis.
+
+v1.2.0
+- [neu] Autonomer Modus: ohne script.pvflow direkt per REST aus Home
+  Assistant (eigene Einstellungen fuer Adresse/Token/Intervall).
+- [neu] Modus-Anzeige oben links zeigt die aktive Datenquelle.
+
+v1.1.0
+- [neu] Tag-/Nacht-Banner (Himmel) wie im Overlay-Addon zurueck-
+  gebracht; Umschaltung ueber den Sonnenstand (Fallback: Tageszeit
+  21-07 Uhr = Nacht).
+
+v1.0.0
+- Erstes Release: PV-Energiefluss (PV Ost/West, Front PV, Kostal,
+  Haus, Speicher, Netz) als Kodi-Bildschirmschoner.
+- Datenquelle: State-Datei des Add-ons script.pvflow.
+- Pfeile und Batteriefuellstand animieren im 1-s-Takt wie im Overlay.
