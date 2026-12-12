@@ -34,9 +34,13 @@ Home Assistant.
 
 ## Screenshots
 
-![PV Energiefluss Bildschirmschoner](docs/screenshots/screensaver-1.7.3.png)
+![PV Energiefluss Bildschirmschoner II](docs/screenshots/screensaver-2.1.6.png)
 
-*PV Energiefluss Bildschirmschoner (v1.7.3): PV Ost/West, Kostal WR, Front PV, Haus, Netz und Speicher mit Live-Pfeilen und Sonnenbahn.*
+*PV Energiefluss Bildschirmschoner II (v2.1.6): PV 1–4 mit kWp-Unterschriften, Kostal WR, Front PV, Haus, Netz und Speicher mit animierten Leistungspfeilen und Sonnenbahn.*
+
+![Animation (Demo)](docs/screenshots/screensaver-2.1.6-demo.gif)
+
+*Live-Demo der animierten Szene (v2.1.6): fliessende Leistungspfeile, Sonnenbahn, Batterie-Puls beim Laden/Entladen.*
 
 ## Installation
 
