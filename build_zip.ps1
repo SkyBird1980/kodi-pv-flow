@@ -8,7 +8,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $src = Join-Path $PSScriptRoot 'screensaver.pvflow'
 $ver = (Select-String -Path (Join-Path $src 'pvcommon.py') -Pattern "VERSION = '([^']+)'").Matches[0].Groups[1].Value
-$dst = Join-Path $PSScriptRoot ('dist\screensaver.pvflow-' + $ver + '.zip')
+$dst = Join-Path $PSScriptRoot ('dist\screensaver.pvflow\screensaver.pvflow-' + $ver + '.zip')
 if (Test-Path $dst) { Remove-Item $dst -Force }
 New-Item -ItemType Directory -Path (Split-Path $dst) -Force | Out-Null
 

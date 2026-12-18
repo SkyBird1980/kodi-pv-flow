@@ -8,10 +8,11 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 |---|---|---|
 | `script.pvflow` - PV Energiefluss | 2.2.3 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
 | `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.3 | Bildschirmschoner (animiert, featuregleich zur HA-Card) - **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
-| `repository.kodipvflow` - PV Energiefluss Repo | 1.0.0 | Repository-Add-on (Update-Kanal fuer beide Addons; `addons.xml` wird von `build_repo.ps1` generiert) |
+| `repository.kodipvflow` - PV Energiefluss Repo | 1.1.0 | Repository-Add-on (Update-Kanal fuer beide Addons; `addons.xml` + Checksumme werden von `build_repo.ps1` generiert) |
 
 Installierbare ZIPs pro Version liegen in
-[`dist/`](dist/) — z. B. `screensaver.pvflow-2.2.3.zip`.
+[`dist/`](dist/) — Addon-Zips unter `dist/<Addon-ID>/`, z. B.
+`dist/screensaver.pvflow/screensaver.pvflow-2.2.3.zip`.
 
 > **ℹ️ Beta-Hinweis zum Bildschirmschoner:** Die 2.x-Reihe ist die
 > Weiterentwicklung des alten Bildschirmschoners (1.7.x-Reihe) und
@@ -54,9 +55,11 @@ sind nicht im offiziellen Kodi-Repository).
 
 ### Variante A: Über das Repository (empfohlen — Kodi erkennt Updates)
 
-1. Repository-Add-on einmalig installieren:
-   [`dist/repository.kodipvflow-1.0.0.zip`](dist/) herunterladen und über
+1. Repository-Add-on installieren:
+   [`dist/repository.kodipvflow-1.1.0.zip`](dist/) herunterladen und über
    das Datei-Öffnen-Icon (**von ZIP-Datei installieren**) einbinden.
+   (Wer noch 1.0.0 installiert hat: die neue ZIP einfach darüber
+   installieren — Kodi aktualisiert das Repository-Add-on.)
 2. Danach **Add-on-Installieren → Aus Repository installieren →
    PV Energiefluss Repo** → *PV Energiefluss* bzw. *PV Energiefluss
    Bildschirmschoner II* installieren.
@@ -71,7 +74,8 @@ das ist aus Sicherheitsgründen so vorgesehen.
 ### Variante B: Manuell per ZIP
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `screensaver.pvflow-2.2.3.zip` oder `script.pvflow-2.2.3.zip`).
+   (z. B. `dist/screensaver.pvflow/screensaver.pvflow-2.2.3.zip` oder
+   `dist/script.pvflow/script.pvflow-2.2.3.zip`).
 2. **Add-on-Installieren** (linke Seite) → über das Datei-Öffnen-Icon
    (von ZIP-Datei installieren) die heruntergeladene ZIP auswählen.
 3. Nach der Installation: **Add-ons → Meine Add-ons → Programme**
@@ -203,13 +207,16 @@ screensaver.pvflow/   # Bildschirmschoner-Addon (Beta, ID bleibt
 
 repository.kodipvflow/ Kodi-Repository-Add-on (Update-Kanal fuer beide
                       Addons)
-  addon.xml           # Repository-Definition (info-URL -> addons.xml)
+  addon.xml           # Repository-Definition (<dir>: info/checksum/datadir)
   addons.xml          # generiert von build_repo.ps1 (nie von Hand)
+  addons.xml.sha256   # Checksumme fuer <dir> (generiert, nie von Hand)
   icon.png
 docs/
   screenshots/        # Screenshots fuer GitHub (README)
 
-dist/                 # installierbare ZIPs (pro Version)
+dist/                 # installierbare ZIPs (pro Version): Addon-Zips
+                      # unter dist/<Addon-ID>/ (+ icon.png fuer die
+                      # Repository-Listenansicht), Repo-Zip flach
 ```
 
 ## Entwicklung / Tests

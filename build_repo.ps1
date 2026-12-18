@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
 # Baut das Repository-Add-on repository.kodipvflow (.NET
 # System.IO.Compression, nie Compress-Archive -> Backslash-Eintraege).
-# Schritt 1: repository.kodipvflow/addons.xml aus den Addon-Versionen
-#            generieren (raw-URLs auf die dist-Zips im oeffentlichen Repo).
+# Schritt 1: repository.kodipvflow/addons.xml im Kodi-Format generieren
+#            (id/name/version/provider-name als Attribute + Metadata-
+#            Extension mit summary/description/assets; <zip>/<info>-Kinder
+#            ignoriert Kodi) plus addons.xml.sha256 als Checksumme fuer die
+#            <dir>-Definition in addon.xml (Pflicht fuer den Update-Kanal).
+# Schritt 1b: dist-Layout sicherstellen: Kodi laedt Addon-Zips als
+#             <datadir>/<id>/<id>-<ver>.zip, Icons als <datadir>/<id>/icon.png.
 # Schritt 2: dist/repository.kodipvflow-<ver>.zip bauen
 #            (Prefix repository.kodipvflow/, Vorwaerts-Slashes).
 # Bei jedem Addon-Release ausfuehren, damit addons.xml current bleibt.
@@ -31,20 +36,60 @@ foreach ($id in $addonIds) {
     $xmlVer = $a.GetAttribute('version')
     if ($xmlVer -ne $ver) { throw ("Versions-Mismatch " + $id + ": pvcommon.py=" + $ver + ", addon.xml=" + $xmlVer) }
     $meta = @($a.extension) | Where-Object { $_.point -eq 'xbmc.addon.metadata' } | Select-Object -First 1
-    $sum = @($meta.summary) | Where-Object { $_.lang -eq 'de' } | Select-Object -First 1
-    if ($sum) { $summ = $sum.InnerText } else { $summ = $a.GetAttribute('name') }
-    [void]$sb.AppendLine('  <addon version="' + $ver + '">')
-    [void]$sb.AppendLine('    <name>' + [System.Security.SecurityElement]::Escape($a.GetAttribute('name')) + '</name>')
-    [void]$sb.AppendLine('    <provider>' + [System.Security.SecurityElement]::Escape($a.GetAttribute('provider-name')) + '</provider>')
-    [void]$sb.AppendLine('    <zip>' + $repoBase + '/dist/' + $id + '-' + $ver + '.zip' + '</zip>')
-    [void]$sb.AppendLine('    <info>' + $repoBase + '/' + $id + '/addon.xml' + '</info>')
-    [void]$sb.AppendLine('    <description>' + [System.Security.SecurityElement]::Escape($summ) + '</description>')
+    # Kodi erwartet id/name/version/provider-name als Attribute; summary/
+    # description/assets stehen in der Metadata-Extension (Repo-Listenansicht).
+    [void]$sb.AppendLine('  <addon id="' + $id + '" name="' + [System.Security.SecurityElement]::Escape($a.GetAttribute('name')) + '" version="' + $ver + '" provider-name="' + [System.Security.SecurityElement]::Escape($a.GetAttribute('provider-name')) + '">')
+    [void]$sb.AppendLine('    <extension point="xbmc.addon.metadata">')
+    foreach ($s in @($meta.summary | Where-Object { $_ })) {
+        $lg = $s.GetAttribute('lang')
+        if ($lg) { [void]$sb.AppendLine('      <summary lang="' + $lg + '">' + [System.Security.SecurityElement]::Escape($s.InnerText) + '</summary>') }
+        else { [void]$sb.AppendLine('      <summary>' + [System.Security.SecurityElement]::Escape($s.InnerText) + '</summary>') }
+    }
+    foreach ($d in @($meta.description | Where-Object { $_ })) {
+        $lg = $d.GetAttribute('lang')
+        if ($lg) { [void]$sb.AppendLine('      <description lang="' + $lg + '">' + [System.Security.SecurityElement]::Escape($d.InnerText) + '</description>') }
+        else { [void]$sb.AppendLine('      <description>' + [System.Security.SecurityElement]::Escape($d.InnerText) + '</description>') }
+    }
+    [void]$sb.AppendLine('      <assets>')
+    [void]$sb.AppendLine('        <icon>icon.png</icon>')
+    [void]$sb.AppendLine('      </assets>')
+    [void]$sb.AppendLine('    </extension>')
     [void]$sb.AppendLine('  </addon>')
 }
 [void]$sb.AppendLine('</addons>')
 $adb = Join-Path $root 'repository.kodipvflow\addons.xml'
 [System.IO.File]::WriteAllText($adb, $sb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 Write-Host ('addons.xml geschrieben (' + (Get-Item $adb).Length + ' Bytes)')
+
+# Checksumme fuer die <dir>-Definition: Ohne <checksum> in addon.xml
+# ueberspringt Kodi das Verzeichnis (Repository.cpp FetchIfChanged) und
+# liefert KEINE Addons. verify-Attribut bewusst nicht gesetzt -> der
+# Digest ist nur ein Change-Detection-Token. Hash-Quelle: die LF-
+# normalisierten Bytes (was Git committet und GitHub Raw ausliefert),
+# nicht die CRLF-Worktree-Bytes - bei kuenftigem verify="sha256"
+# vergleicht Kodi die geladenen Bytes 1:1 ("index has wrong digest").
+$adbLf = [System.IO.File]::ReadAllText($adb) -replace "`r`n", "`n"
+$sha = [System.Security.Cryptography.SHA256]::Create()
+$shaHex = -join ($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($adbLf)) | ForEach-Object { $_.ToString('x2') })
+$sha.Dispose()
+$shaFile = Join-Path $root 'repository.kodipvflow\addons.xml.sha256'
+[System.IO.File]::WriteAllText($shaFile, $shaHex + "`n", (New-Object System.Text.UTF8Encoding($false)))
+Write-Host ('addons.xml.sha256: ' + $shaHex)
+
+# --- 1b) dist-Layout fuer den Update-Kanal ---
+# Kodi laedt Addon-Zips als <datadir>/<id>/<id>-<ver>.zip und Repo-Listen-
+# Icons als <datadir>/<id>/icon.png (AddonInfoBuilder.cpp). Fehlende Zips
+# waeren Install-404s.
+foreach ($id in $addonIds) {
+    $dir = Join-Path $root $id
+    $ver = Get-PvVer $dir
+    $idst = Join-Path $root ('dist\' + $id)
+    $zdst = Join-Path $idst ($id + '-' + $ver + '.zip')
+    if (-not (Test-Path $zdst)) { throw ('Fehlend: ' + $zdst + ' -- zuerst build_zip fuer ' + $id + ' ausfuehren') }
+    New-Item -ItemType Directory -Path $idst -Force | Out-Null
+    Copy-Item -Path (Join-Path $dir 'icon.png') -Destination (Join-Path $idst 'icon.png') -Force
+}
+Write-Host 'dist-Layout ok (Zips + Icons pro Addon)'
 
 # --- 2) Repository-Add-on-Zip bauen ---
 $src = Join-Path $root 'repository.kodipvflow'

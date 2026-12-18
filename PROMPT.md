@@ -25,10 +25,15 @@ PROMPT.md             diese Datei (verbindliche Regeln + Pitfalls)
 script.pvflow/        Overlay-Addon (addon.py, pvcommon.py, Settings, Skin-XMLs)
 screensaver.pvflow/   Screensaver-Addon (entrypoint.py, pvcommon.py, …)
 repository.kodipvflow/ Kodi-Repository-Add-on (Update-Kanal fuer beide Addons)
-dist/                 gebaute Zips (seit 2.0.0 im Repo versioniert)
-build_zip_script.ps1  baut script.pvflow-<ver>.zip, Version aus pvcommon.py
-build_zip.ps1         baut screensaver.pvflow-<ver>.zip (analog)
+dist/                 gebaute Zips (seit 2.0.0 im Repo versioniert):
+                      Addon-Zips unter dist/<id>/<id>-<ver>.zip (+ icon.png
+                      fuer die Repo-Listenansicht), Repo-Add-on-Zip flach
+build_zip_script.ps1  baut dist/script.pvflow/script.pvflow-<ver>.zip,
+                      Version aus pvcommon.py
+build_zip.ps1         baut dist/screensaver.pvflow/screensaver.pvflow-<ver>.zip
+                      (analog)
 build_repo.ps1        baut repository.kodipvflow-ZIP + generiert addons.xml
+                      (+ addons.xml.sha256, pflegt das dist-Layout)
 verify_zip*.ps1       Zip-Prüfung (Struktur, CRC)
 ```
 
@@ -105,10 +110,15 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
    ähnliches nie in Git-Inhalte ohne explizites OK. Der bestehende
     KI-Hinweis (Changelog-Kopf) bleibt, wie er ist.
 15. **Repository-Add-on** (`repository.kodipvflow/`) ist der Update-Kanal
-    fuer beide Addons. `addons.xml` wird NUR per `build_repo.ps1` generiert
-    (nie von Hand pflegen) und bei jedem Addon-Release mit committet, damit
-    Kodi Updates erkennt. Das Repository-Add-on selbst bekommt nur bei
-    Strukturänderungen einen eigenen Version-Bump.
+    fuer beide Addons. `addons.xml` und `addons.xml.sha256` werden NUR per
+    `build_repo.ps1` generiert (nie von Hand pflegen) und bei jedem Addon-
+    Release mitcommittet, damit Kodi Updates erkennt. Feste Vorgaben:
+    `<dir>`-Definition im Extension-Point (info/checksum/datadir, ohne
+    min/maxversion), addons.xml im Attribut-Format (`id`/`name`/`version`/
+    `provider-name` plus Metadata-Extension), Addon-Zips unter
+    `dist/<id>/<id>-<ver>.zip`, Icons fuer die Repository-Listenansicht
+    unter `dist/<id>/icon.png`. Das Repository-Add-on selbst bekommt nur
+    bei Strukturänderungen einen eigenen Version-Bump.
 
 ## Pitfalls (aus Hard-Erfahrung)
 
@@ -140,6 +150,27 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
   `refs/heads`-URL eindeutig live ist (200). Fixes: alle generierten Raw-URLs in
   `refs/heads/main`-Form schreiben und keine Pre-Push-Sondes auf noch nicht
   existierende Pfade machen.
+- **Repository-Add-on altes Schema** (18.12.): Kodi 21+ verlangt die `<dir>`-
+  Definition im Repository-Extension-Point (`<dir>` umschließt `<info>`,
+  `<checksum>`, `<datadir>`) — altes Schema (`<info>` direkt unter extension)
+  fliegt raus mit "uses old schema definition ... use <dir> definitions" plus
+  "does not have any directory matching <xbmc.addon-Version>". Drei versteckte
+  Pflichten dazu (verifiziert gegen xbmc-Master: Repository.cpp,
+  AddonInfoBuilder.cpp, RepositoryUpdater.cpp): (1) `<checksum>` ist Pflicht —
+  ohne ihn ueberspringt `FetchIfChanged` das Verzeichnis und das Repository
+  liefert KEINE Addons. Datei-Inhalt = sha256 der AUSGELIEFERTEN addons.xml-
+  Bytes: Git normalisiert CRLF→LF und GitHub Raw liefert LF-Blobs, also über
+  die LF-Bytes hashen, nicht über die CRLF-Worktree-Bytes. `verify`-Attribut
+  weglassen: ohne es ist der Digest nur ein Change-Detection-Token; mit
+  `verify="sha256"` vergleicht Kodi jeden Abruf 1:1 gegen die geladenen Bytes
+  — jede Abweichung (z. B. Zeilenende-Drift) kostet dann den gesamten Index
+  ("index has wrong digest"); (2) addons.xml-Eintraege
+  brauchen `id`/`name`/`version`/`provider-name` als ATTRIBUTE —
+  `<name>`/`<zip>`/`<info>`-Kindelemente werden ignoriert und ein Eintrag
+  ohne `id` abgelehnt; (3) Zips werden als `<datadir>/<id>/<id>-<version>.zip`
+  aufgelöst — flaches dist-Layout bedeutet Install-404; Icons der
+  Repository-Listenansicht kommen aus `<datadir>/<id>/icon.png` (deshalb je
+  Eintrag `<assets><icon>icon.png</icon></assets>`).
 
 ## Arbeitsweise
 
@@ -162,8 +193,9 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
 ## Release-Workflow
 
 1. `build_repo.ps1` ausfuehren: generiert `repository.kodipvflow/addons.xml`
-   mit den neuen Versions-URLs (bei jedem Addon-Release mitcommitten; das
-   Repository-Add-on-Zip selbst nur bei Strukturänderung neu bauen).
+   + `addons.xml.sha256` und pflegt das dist-Layout (bei jedem Addon-Release
+   mitcommitten; das Repository-Add-on-Zip selbst nur bei Strukturänderung
+   neu bauen).
 2. Commit (Identität nach Regel 11) → Push `main`.
 3. Pro Addon ein Tag: `script-v<ver>` und `screensaver-v<ver>` (annotated),
    Tags pushen. **Vor dem Tag prüfen**, dass der Release-Commit den
@@ -171,7 +203,7 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
    zeigen.
 4. `gh release create` **außerhalb des Clones** aufrufen (gh im Repo-
    Verzeichnis kann fehlschlagen — Git-Binär-Konflikt):
-   `gh release create script-v<ver> --repo SkyBird1980/kodi-pv-flow --title "script.pvflow v<ver>" --notes-file <notes> dist/script.pvflow-<ver>.zip`
+   `gh release create script-v<ver> --repo SkyBird1980/kodi-pv-flow --title "script.pvflow v<ver>" --notes-file <notes> dist/script.pvflow/script.pvflow-<ver>.zip`
    — analog für den Screensaver. Ein Release pro Addon.
 5. Release-Notes: kumulativ seit dem letzten Release, wenn mehrere
    Fix-Runden einen Commit teilen; deutsch. Changelog-Einträge ebenso
