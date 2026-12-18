@@ -202,12 +202,21 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
    Version-Bump tatsächlich enthält — der Tag muss auf dem finalen Code
    zeigen.
 4. `gh release create` **außerhalb des Clones** aufrufen (gh im Repo-
-   Verzeichnis kann fehlschlagen — Git-Binär-Konflikt):
+   Verzeichnis kann fehlschlagen — Git-Binär-Konflikt; wer im Clone
+   bleiben will: explizites `--repo`/`-R` angeben, das umgeht den Fehler):
    `gh release create script-v<ver> --repo SkyBird1980/kodi-pv-flow --title "script.pvflow v<ver>" --notes-file <notes> dist/script.pvflow/script.pvflow-<ver>.zip`
    — analog für den Screensaver. Ein Release pro Addon.
 5. Release-Notes: kumulativ seit dem letzten Release, wenn mehrere
    Fix-Runden einen Commit teilen; deutsch. Changelog-Einträge ebenso
    (neueste Version zuerst).
+
+**Repository-Add-on-Release** (eigene Schiene, nur bei Strukturänderungen
+des Repo-Add-ons — kein changelog.txt, kein Versions-Bump je Addon-Release):
+Tag `repository-v<ver>` (annotated) auf dem Struktur-Commit, dann
+`gh release create repository-v<ver> --repo SkyBird1980/kodi-pv-flow
+--title "repository.kodipvflow v<ver>" --notes-file <notes>
+dist/repository.kodipvflow-<ver>.zip`. Erster Release: `repository-v1.1.0`
+(18.12.2026, `<dir>`-Schema-Fix).
 
 ## Abgleich mit der HA-Card
 
