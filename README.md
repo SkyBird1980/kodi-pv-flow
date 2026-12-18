@@ -8,6 +8,7 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 |---|---|---|
 | `script.pvflow` - PV Energiefluss | 2.2.3 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
 | `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.3 | Bildschirmschoner (animiert, featuregleich zur HA-Card) - **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
+| `repository.kodipvflow` - PV Energiefluss Repo | 1.0.0 | Repository-Add-on (Update-Kanal fuer beide Addons; `addons.xml` wird von `build_repo.ps1` generiert) |
 
 Installierbare ZIPs pro Version liegen in
 [`dist/`](dist/) — z. B. `screensaver.pvflow-2.2.3.zip`.
@@ -47,27 +48,48 @@ Home Assistant.
 
 ## Installation
 
+Gemeinsame Vorbereitung: Kodi starten → **Einstellungen** (Zahnrad) →
+**System** → **Add-ons** → **Unbekannte Quellen** aktivieren (die Addons
+sind nicht im offiziellen Kodi-Repository).
+
+### Variante A: Über das Repository (empfohlen — Kodi erkennt Updates)
+
+1. Repository-Add-on einmalig installieren:
+   [`dist/repository.kodipvflow-1.0.0.zip`](dist/) herunterladen und über
+   das Datei-Öffnen-Icon (**von ZIP-Datei installieren**) einbinden.
+2. Danach **Add-on-Installieren → Aus Repository installieren →
+   PV Energiefluss Repo** → *PV Energiefluss* bzw. *PV Energiefluss
+   Bildschirmschoner II* installieren.
+3. Konfiguration wie in Variante B: HA-Adresse und Token eintragen
+   (siehe [Konfiguration](#konfiguration)).
+
+Kodi prüft das Repository, sobald der Addon-Browser geöffnet wird: Neue
+Versionen erscheinen dann als **Update verfügbar** und werden mit einem
+Klick installiert. Stille Hintergrund-Updates gibt es in Kodi nicht —
+das ist aus Sicherheitsgründen so vorgesehen.
+
+### Variante B: Manuell per ZIP
+
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `screensaver.pvflow-2.1.10.zip` oder `script.pvflow-2.1.10.zip`).
-2. Kodi starten → **Einstellungen** (Zahnrad) → **System** → **Add-ons**.
-3. **Unbekannte Quellen** aktivieren (das Addon ist nicht im offiziellen
-   Kodi-Repository).
-4. **Add-on-Installieren** (linke Seite) → über das Datei-Öffnen-Icon
+   (z. B. `screensaver.pvflow-2.2.3.zip` oder `script.pvflow-2.2.3.zip`).
+2. **Add-on-Installieren** (linke Seite) → über das Datei-Öffnen-Icon
    (von ZIP-Datei installieren) die heruntergeladene ZIP auswählen.
-5. Nach der Installation: **Add-ons → Meine Add-ons → Programme**
+3. Nach der Installation: **Add-ons → Meine Add-ons → Programme**
    (bzw. Kodi-Settings → Add-ons) → *PV Energiefluss* bzw. *PV Energiefluss
    Bildschirmschoner II* → **Konfiguration** → HA-Adresse und Token eintragen
    (siehe [Konfiguration](#konfiguration)).
-6. `script.pvflow` startet aus **Add-ons → Programme → PV
+4. `script.pvflow` startet aus **Add-ons → Programme → PV
    Energiefluss**; der Close-Button sitzt unten rechts im Fenster.
    Nach dem Schließen springt das Addon sauber zurück (auch wenn es
-   aus den „Programmen" gestartet wurde — kein Hängenbleiben im
+   aus den „Programmen“ gestartet wurde — kein Hängenbleiben im
    Addon-Listing).
-7. Beim Screensaver-Addon: **Kodi-Einstellungen → Interface →
+5. Beim Screensaver-Addon: **Kodi-Einstellungen → Interface →
    Bildschirmschoner → Zeit bis Aktivierung**, damit der Bildschirmschoner
    überhaupt startet.
 
-Ein Update funktioniert genauso: neue ZIP installieren, Kodi neu starten.
+Ein manuelles Update funktioniert genauso: neue ZIP installieren, Kodi neu
+starten. Über Variante A erkennt Kodi neue Versionen selbst und installiert
+sie mit einem Klick.
 
 ## Home Assistant: Long-Lived Access Token erstellen
 
@@ -179,6 +201,11 @@ screensaver.pvflow/   # Bildschirmschoner-Addon (Beta, ID bleibt
     skins/            # screensaver.xml (1080p/720p) + media/
     screenshots/      # Vorschaubild (wird im Addon-Info-Bild angezeigt)
 
+repository.kodipvflow/ Kodi-Repository-Add-on (Update-Kanal fuer beide
+                      Addons)
+  addon.xml           # Repository-Definition (info-URL -> addons.xml)
+  addons.xml          # generiert von build_repo.ps1 (nie von Hand)
+  icon.png
 docs/
   screenshots/        # Screenshots fuer GitHub (README)
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addons>
+  <addon version="2.2.3">
+    <name>PV Energiefluss</name>
+    <provider>Stefan / Zwicky</provider>
+    <zip>https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/main/dist/script.pvflow-2.2.3.zip</zip>
+    <info>https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/main/script.pvflow/addon.xml</info>
+    <description>PV-Energiefluss als Vollbild-Addon - animierte Szene, Daten autonom per REST aus Home Assistant</description>
+  </addon>
+  <addon version="2.2.3">
+    <name>PV Energiefluss Bildschirmschoner II</name>
+    <provider>Stefan / Zwicky</provider>
+    <zip>https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/main/dist/screensaver.pvflow-2.2.3.zip</zip>
+    <info>https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/main/screensaver.pvflow/addon.xml</info>
+    <description>PV-Energiefluss als Kodi-Bildschirmschoner - animierte Szene (Sonne, Wolken, Sterne, fliessende Pfeile), Daten autonom per REST aus Home Assistant</description>
+  </addon>
+</addons>

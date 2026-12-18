@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="repository.kodipvflow" name="PV Energiefluss Repo" version="1.0.0" provider-name="Stefan / Zwicky">
+  <extension point="xbmc.addon.repository" name="PV Energiefluss Repo">
+    <info compressed="false">https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/main/repository.kodipvflow/addons.xml</info>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="de">Repository fuer die PV-Energiefluss-Addons (script.pvflow, screensaver.pvflow)</summary>
+    <summary lang="en">Repository for the PV energy flow addons (script.pvflow, screensaver.pvflow)</summary>
+    <description lang="de">Installiert und aktualisiert die PV-Energiefluss-Addons aus dem oeffentlichen GitHub-Repo SkyBird1980/kodi-pv-flow. Einmalig dieses Repository-Add-on installieren, danach beide Addons ueber "Aus Repository installieren" beziehen. Neue Versionen erkennt Kodi und installiert sie mit einem Klick (Add-ons-Browser oeffnen).</description>
+    <description lang="en">Installs and updates the PV energy flow addons from the public GitHub repo SkyBird1980/kodi-pv-flow. Install this repository addon once, then get both addons via "Install from repository". Kodi detects new versions and installs them with one click (open the addons browser).</description>
+    <platform>all</platform>
+  </extension>
+</addon>

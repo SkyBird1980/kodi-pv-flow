@@ -24,9 +24,11 @@ Versprechen aus dem README**.
 PROMPT.md             diese Datei (verbindliche Regeln + Pitfalls)
 script.pvflow/        Overlay-Addon (addon.py, pvcommon.py, Settings, Skin-XMLs)
 screensaver.pvflow/   Screensaver-Addon (entrypoint.py, pvcommon.py, …)
+repository.kodipvflow/ Kodi-Repository-Add-on (Update-Kanal fuer beide Addons)
 dist/                 gebaute Zips (seit 2.0.0 im Repo versioniert)
 build_zip_script.ps1  baut script.pvflow-<ver>.zip, Version aus pvcommon.py
 build_zip.ps1         baut screensaver.pvflow-<ver>.zip (analog)
+build_repo.ps1        baut repository.kodipvflow-ZIP + generiert addons.xml
 verify_zip*.ps1       Zip-Prüfung (Struktur, CRC)
 ```
 
@@ -102,6 +104,11 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
 14. **Kein Branding ohne Erlaubnis**: der 'Made with Hermes'-Footer (🦞) oder
    ähnliches nie in Git-Inhalte ohne explizites OK. Der bestehende
     KI-Hinweis (Changelog-Kopf) bleibt, wie er ist.
+15. **Repository-Add-on** (`repository.kodipvflow/`) ist der Update-Kanal
+    fuer beide Addons. `addons.xml` wird NUR per `build_repo.ps1` generiert
+    (nie von Hand pflegen) und bei jedem Addon-Release mit committet, damit
+    Kodi Updates erkennt. Das Repository-Add-on selbst bekommt nur bei
+    Strukturänderungen einen eigenen Version-Bump.
 
 ## Pitfalls (aus Hard-Erfahrung)
 
@@ -147,16 +154,19 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
 
 ## Release-Workflow
 
-1. Commit (Identität nach Regel 11) → Push `main`.
-2. Pro Addon ein Tag: `script-v<ver>` und `screensaver-v<ver>` (annotated),
+1. `build_repo.ps1` ausfuehren: generiert `repository.kodipvflow/addons.xml`
+   mit den neuen Versions-URLs (bei jedem Addon-Release mitcommitten; das
+   Repository-Add-on-Zip selbst nur bei Strukturänderung neu bauen).
+2. Commit (Identität nach Regel 11) → Push `main`.
+3. Pro Addon ein Tag: `script-v<ver>` und `screensaver-v<ver>` (annotated),
    Tags pushen. **Vor dem Tag prüfen**, dass der Release-Commit den
    Version-Bump tatsächlich enthält — der Tag muss auf dem finalen Code
    zeigen.
-3. `gh release create` **außerhalb des Clones** aufrufen (gh im Repo-
+4. `gh release create` **außerhalb des Clones** aufrufen (gh im Repo-
    Verzeichnis kann fehlschlagen — Git-Binär-Konflikt):
    `gh release create script-v<ver> --repo SkyBird1980/kodi-pv-flow --title "script.pvflow v<ver>" --notes-file <notes> dist/script.pvflow-<ver>.zip`
    — analog für den Screensaver. Ein Release pro Addon.
-4. Release-Notes: kumulativ seit dem letzten Release, wenn mehrere
+5. Release-Notes: kumulativ seit dem letzten Release, wenn mehrere
    Fix-Runden einen Commit teilen; deutsch. Changelog-Einträge ebenso
    (neueste Version zuerst).
 
