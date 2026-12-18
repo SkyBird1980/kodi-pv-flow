@@ -242,7 +242,8 @@ check('ohne Daten: Szene laeuft (kein Crash, Banner gesetzt)',
 # --- 9) PV3/PV4 kWp-Sublabel (Card-Paritaet wr3_sub/wr4_sub) ------------
 class FakeAddon(object):
     def getSetting(self, key):
-        # Leerer String -> label_from faellt auf LABEL_DEFAULTS zurueck.
+        # Leerer String -> label_from faellt auf den deutschen Sprach-
+        # Default zurueck (language leer = 'de').
         return ''
 
 
@@ -294,6 +295,151 @@ check('close: Back (keyCode 92) schliesst', closed == [True])
 closed.clear()
 dlg.onControllerBack()
 check('close: onControllerBack schliesst', closed == [True])
+
+# --- 11) i18n: Spracheinstellung + Formatierung (v2.2.0) -----------------
+check('i18n: lang_of mappt Deutsch/English',
+      ep.lang_of('Deutsch') == 'de' and ep.lang_of('English') == 'en')
+check('i18n: lang_of faellt auf de zurueck',
+      ep.lang_of('') == 'de' and ep.lang_of(None) == 'de'
+      and ep.lang_of('Franzoesisch') == 'de')
+check('i18n: LABEL_DEFAULTS == deutsche I18N-Defaults',
+      ep.LABEL_DEFAULTS == {k: ep.I18N['de'][k] for k in ep.LABEL_KEYS})
+check('i18n: format_watt/de/en',
+      ep.format_watt(4250) == '4.250' and ep.format_watt(4250, 'en') == '4,250')
+check('i18n: format_kwh/de/en',
+      ep.format_kwh(3.5) == '3,5 kWh' and ep.format_kwh(3.5, 'en') == '3.5 kWh')
+
+
+class FakeAddonLang(object):
+    def __init__(self, lang, overrides=None):
+        self._lang = lang
+        self._ov = overrides or {}
+
+    def getSetting(self, key):
+        if key == 'language':
+            return self._lang
+        return self._ov.get(key, '')
+
+
+check('i18n: label_from Leer -> English-Default',
+      ep.label_from(FakeAddonLang('English'), 'haus_verbr')
+      == 'Consumption (smoothed)')
+check('i18n: label_from Ueberschreibung gewinnt gegen Sprach-Default',
+      ep.label_from(FakeAddonLang('English', {'lbl_haus_verbr': 'MEIN'}),
+                    'haus_verbr') == 'MEIN')
+check('i18n: label_from AUS blendet aus',
+      ep.label_from(FakeAddonLang('Deutsch', {'lbl_haus_verbr': 'AUS'}),
+                    'haus_verbr') is None)
+
+# Statische XML-Texte: Englisch setzen und zurueck auf Deutsch.
+dlg._lang = 'en'
+dlg._apply_static_texts()
+check('i18n: en -> Batterie-Status uebersetzt',
+      _ctrls[ep.CID_BATT_CHG]._label == 'Charging'
+      and _ctrls[ep.CID_BATT_DIS]._label == 'Discharging'
+      and _ctrls[ep.CID_BATT_IDLE]._label == 'Idle')
+check('i18n: en -> Netz-Labels uebersetzt',
+      _ctrls[ep.CID_GRID_IMP]._label == 'Import'
+      and _ctrls[ep.CID_GRID_EXP]._label == 'Export')
+check('i18n: en -> Fenstertitel + Close-Button',
+      _ctrls[ep.CID_WINDOW_TITLE]._label == 'PV Energy Flow'
+      and _ctrls[ep.CID_CLOSE_BUTTON]._label == 'Close')
+dlg._lang = 'de'
+dlg._apply_static_texts()
+check('i18n: de -> Texte zurueckgesetzt',
+      _ctrls[ep.CID_BATT_CHG]._label == 'Lädt'
+      and _ctrls[ep.CID_WINDOW_TITLE]._label == 'PV Energiefluss')
+
+# Render-Pfad mit Englisch: kWp-Default im englischen Format.
+dlg._lang = 'en'
+dlg._boxes['pv3'] = True
+_ctrls[ep.CID_PV3_KWP] = FakeCtrl(ep.CID_PV3_KWP)
+dlg._render_panels(m_pv, FakeAddonLang('English'))
+check('i18n: en -> kWp-Label mit englischem Dezimalpunkt',
+      _ctrls[ep.CID_PV3_KWP]._label == '4.60 kWp')
+dlg._boxes['pv3'] = False
+dlg._lang = 'de'
+
+# --- 12) Speicher-Beschriftung: Name + Kapazitaet getrennt (v2.2.0) ---
+dlg._boxes['batt'] = True  # Section 7 hatte die Box wieder aus
+batt_m = {'night': False, 'sun_elev': None, 'sun_az': None,
+          'dc_pv1': 0, 'dc_pv2': 0, 'dc_pv3': 0, 'dc_pv4': 0,
+          'k_ac': 0, 'front': 0, 'od_online': False,
+          'ch_ents': [], 'ch': (), 'batt_p': 0, 'soc': 50,
+          'kwh': 4.0, 'batt_cap': 8.0,
+          'charging': False, 'discharging': False, 'grid': 0,
+          'grid_importing': False, 'grid_exporting': False,
+          'k_ex': 0, 'f_ex': 0, 'hz': 50.0, 'v_a': 230, 'v_b': 230,
+          'v_c': 230, 'house': 0, 'autarky': 0, 'pv_dc': 0,
+          'k_day': 0, 'f_day': 0, 'exp_day': 0}
+dlg._texts = {'batt_name': 'HVS'}
+dlg._render_battery(batt_m)
+check('batt: Name + aktueller Stand + Kapazitaet',
+      _ctrls[ep.CID_BATT_INFO]._label == 'HVS | 4,0 kWh / 8,0 kWh')
+dlg._render_battery(dict(batt_m, batt_cap=0.0))
+check('batt: ohne Kapazitaet -> kein Kapazitaets-Teil (keine Fehlbennung)',
+      _ctrls[ep.CID_BATT_INFO]._label == 'HVS | 4,0 kWh')
+dlg._render_battery(dict(batt_m, kwh=None, batt_cap=0.0))
+check('batt: weder Stand noch Kapazitaet -> nur Name',
+      _ctrls[ep.CID_BATT_INFO]._label == 'HVS')
+dlg._texts = {'batt_name': None}
+dlg._render_battery(batt_m)
+check('batt: AUS blendet die Zeile aus',
+      not _ctrls[ep.CID_BATT_INFO]._visible)
+dlg._texts = {'batt_name': 'HVS'}
+dlg._render_battery(batt_m)
+check('batt: wieder sichtbar mit Text',
+      _ctrls[ep.CID_BATT_INFO]._visible
+      and _ctrls[ep.CID_BATT_INFO]._label == 'HVS | 4,0 kWh / 8,0 kWh')
+dlg._lang = 'en'
+dlg._render_battery(batt_m)
+check('batt: en -> Dezimalpunkt',
+      _ctrls[ep.CID_BATT_INFO]._label == 'HVS | 4.0 kWh / 8.0 kWh')
+dlg._lang = 'de'
+check('batt: parse_capacity_kwh (Komma/Punkt/leer/ungueltig)',
+      ep.parse_capacity_kwh('7,7') == 7.7
+      and ep.parse_capacity_kwh('7.7') == 7.7
+      and ep.parse_capacity_kwh('') == 0.0
+      and ep.parse_capacity_kwh('abc') == 0.0
+      and ep.parse_capacity_kwh('-3') == 0.0)
+
+# --- 13) Skin-ID-Vorfilter + Marker-Pfad (v2.2.1) ------------------------
+_skin_base = os.path.dirname(os.path.abspath(__file__))
+_skin_cids = ep._scan_skin_cids(_skin_base)
+check('scan: echte Skin-IDs erkannt (423/456)',
+      423 in _skin_cids and 456 in _skin_cids)
+check('scan: Phantom-IDs 339/422/466/467 nicht im Set',
+      not ({339, 422, 466, 467} & _skin_cids))
+check('scan: fehlende Basis -> leere Menge',
+      ep._scan_skin_cids(os.path.join(_skin_base, 'gibts_nicht')) == set())
+dlg._known_cids = {456}
+check('ctrl: Vorfilter - unbekannte ID wird nicht abgefragt',
+      dlg._ctrl(999) is None)
+dlg._known_cids = None
+import tempfile  # noqa: E402
+_vfs = types.ModuleType('xbmcvfs')
+_vfs.translatePath = lambda p: tempfile.gettempdir()
+sys.modules['xbmcvfs'] = _vfs
+check('marker: Pfad via xbmcvfs ermittelbar',
+      (ep._marker_file() or '').endswith(ep.MARKER_NAME))
+
+# v2.2.2: Helper-Ziel kommt NUR aus argv (Feldbeleg 14:16). Ein frischer
+# Marker darf einen Normal-Start nicht in die Helper-Schiene lenken, und
+# der alte Marker-Fallback _consume_return_marker ist entfernt.
+_old_argv = list(sys.argv)
+try:
+    ep._write_return_marker(10000)
+    sys.argv = ['plugin://script.pvflow/', '1', '', 'resume:false']
+    check('helper: frischer Marker aendert den Normal-Start nicht',
+          ep._return_target_from_argv() is None)
+    check('helper: Marker-Fallback _consume_return_marker entfernt',
+          not hasattr(ep, '_consume_return_marker'))
+    sys.argv = ['plugin://script.pvflow/return-10000', '-1', '', 'resume:false']
+    check('helper: argv-Ziel wird erkannt',
+          ep._return_target_from_argv() == 10000)
+finally:
+    sys.argv = _old_argv
+ep._remove_return_marker()
 
 if FAILS:
     print('%d FEHLER' % len(FAILS))

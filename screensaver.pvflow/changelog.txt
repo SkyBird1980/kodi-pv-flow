@@ -8,6 +8,45 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.2
+- Versions-Sync zu script.pvflow 2.2.2 (keine funktionalen
+  Aenderungen; der Marker-Fix betrifft nur script.pvflow).
+
+v2.2.1
+- [FIX] Log-Spam 'Non-Existent Control 339/422/466/467' beendet: gueltige
+  Control-IDs werden einmal pro Start aus den mitgelieferten Skin-XMLs
+  eingesammelt und als Vorfilter fuer getControl() benutzt (Kodi
+  schreibt die Meldung fuer unbekannte IDs selbst ins Log).
+
+v2.2.0
+- [NEW] Sprache umstellbar: neues Setting "Sprache" (Addon-Kategorie,
+  Deutsch/English) uebersetzt alle Anzeigetexte - Box-Titel, Status-
+  Labels (Laedt/Entlaedt/Haelt, Bezug/Einspeisung), Pfeil-Labels,
+  Fusszeile, Fenstertitel und Fehlermeldungen - und schaltet das
+  Zahlenformat um (Dezimal-/Tausenderpunkt). Paritaet zur HA-Card
+  (PVC_I18N, Setting `language`).
+- [CHANGE] Alle Beschriftungs-Defaults in den Einstellungen sind jetzt
+  leer: leer = Default der gewaehlten Sprache, Text = eigene
+  Ueberschreibung (wie bisher), AUS = Label aus. Bereits gespeicherte
+  Werte in Bestandsinstallationen bleiben erhalten; das Feld leeren,
+  um wieder den Sprach-Default zu nutzen.
+- [CHANGE] Statische Texte im Skin-XML werden zur Laufzeit aus der
+  Sprach-Tabelle (pvcommon.I18N) gesetzt.
+- [FIX] Fehlende Skin-Controls (339/422/466/467) werden jetzt still
+  uebersprungen statt 'Non-Existent Control' ins Log zu schreiben; das
+  Kapazitaets-Feld batt_capacity_kwh nutzt den gueltigen Typ 'text'.
+- [CHANGE] Speicher-Beschriftung aufgeteilt: Das Sammel-Feld fuer die
+  HVS-Zeile ist ersetzt durch zwei getrennte Felder - Name
+  (lbl_batt_name, leer = Standard der gewaehlten Sprache, AUS = Zeile
+  aus) und Gesamtkapazitaet (batt_capacity_kwh, Zahl; 0 = nicht
+  gesetzt). Die Kapazitaet wird nur angezeigt, wenn sie gesetzt ist -
+  eine Fehlbenennung mit falscher Kapazitaet ist damit nicht mehr
+  moeglich. Der aktuelle kWh-Stand kommt aus der Entitaet
+  ent_batt_kwh (Default jetzt leer - wie auf der Card: Entitaet
+  eingeben ODER leer lassen; leer = SoC x Kapazitaet), sonst aus
+  SoC x Kapazitaet. Paritaet zur HA-Card (battery_label +
+  battery_capacity_kwh).
+
 v2.1.10
 - [FIX] Stern 339 (lag bei L=49%/T=3.8% mitten in der Mondflaeche und
   schimmerte durch den transparenten Halo) aus dem Skin entfernt.

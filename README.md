@@ -6,8 +6,8 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` - PV Energiefluss | 2.1.10 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start |
-| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.1.10 | Bildschirmschoner (animiert, featuregleich zur HA-Card) - **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
+| `script.pvflow` - PV Energiefluss | 2.2.2 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
+| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.2 | Bildschirmschoner (animiert, featuregleich zur HA-Card) - **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
 
 Installierbare ZIPs pro Version liegen in
 [`dist/`](dist/) — z. B. `screensaver.pvflow-2.1.6.zip`.
@@ -95,6 +95,12 @@ Beide Addons haben eigene Einstellungen (Kodi → Addons → Einstellungen):
 - **HA-Adresse** — Basis-URL deines Home Assistant, z. B. `http://192.168.1.50:8123`
 - **Long-Lived Access Token** — wird zur Laufzeit aus den Einstellungen gelesen, niemals im Quellcode gespeichert
 - **Abfrageintervall** — Standard 10 s
+- **Sprache** (`language`, Deutsch/English, Kategorie „Addon") —
+  übersetzt alle Anzeigetexte (Box-Titel, Status-Labels, Pfeil-Labels,
+  Fußzeile, Fenstertitel, Fehlermeldungen) und stellt das Zahlenformat
+  um (Komma vs. Punkt als Dezimal-/Tausendertrennzeichen). Entspricht
+  dem HA-Card-Setting `language`. Die Beschriftungen im
+  Einstellungsdialog selbst bleiben Deutsch.
 
 ### Addon `script.pvflow` (ab 2.0.0) und Screensaver II `screensaver.pvflow`
 
@@ -104,8 +110,19 @@ Beide haben dieselben Basiseinstellungen:
   Speicher) — ausblenden blendet Grafik, Beschriftungen und Pfeile aus
 - **Entitäten pro Box** (eigenes Feld je Wert; leeres Feld = Kanal/Box aus,
   `AUS` in Beschriftungsfeldern blendet den Text aus)
-- **kWp-Unterschriften** je PV-Box (`lbl_pv1_kwp` … `lbl_pv4_kwp`,
-  Standard `6,15 kWp` bzw. `4,60 kWp` bei PV 3/PV 4; `AUS` blendet aus)
+- **kWp-Unterschriften** je PV-Box (`lbl_pv1_kwp` … `lbl_pv4_kwp`;
+  leer = Default der gewählten Sprache, z. B. `6,15 kWp` bzw.
+  `6.15 kWp`; `AUS` blendet aus)
+- **Speicher-Beschriftung** — Name und Gesamtkapazität sind getrennte
+  Felder: `lbl_batt_name` (leer = Default der gewählten Sprache, z. B.
+  `Speicher`/`Battery`; `AUS` blendet die Zeile aus) und
+  `batt_capacity_kwh` (Zahl; 0 = nicht gesetzt). Die Kapazität wird
+  nur angezeigt, wenn sie gesetzt ist — eine Fehlbenennung mit
+  falscher Kapazität ist damit nicht mehr möglich. Der aktuelle
+  kWh-Stand kommt aus der Entität `ent_batt_kwh` (Default leer —
+  wie auf der Card: Entität eingeben ODER leer lassen; leer =
+  SoC × Kapazität). Entspricht der HA-Card (`battery_label` +
+  `battery_capacity_kwh`).
 - **Autarkie-Entität** (`ent_autarky`, Standard
   `sensor.wechselrichter_autarky_day`)
 - **Fusszeile**: Kostal- und OpenDTU-Tagesertrag anpassbar

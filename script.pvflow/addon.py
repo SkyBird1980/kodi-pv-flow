@@ -21,6 +21,7 @@ Historie: Ab v2.1.0 kompletter Abgleich mit screensaver.pvflow 2.1.6
 Rueckkehr-Helper bleiben wie in v2.0.x erhalten.
 """
 
+import glob
 import json
 import os
 import re
@@ -34,13 +35,18 @@ import xbmcaddon
 import xbmcgui
 
 import scene
-from pvcommon import (ADDON_ID, VERSION, addon_path, format_kwh,
-                      format_kwh_bare, format_watt, is_ok, media_path, num)
+from pvcommon import (ADDON_ID, I18N, VERSION, addon_path, fmt_dec,
+                      format_kwh, format_kwh_bare, format_watt, is_ok,
+                      lang_of, media_path, num, parse_capacity_kwh, tr)
 
 # Control-ID des Close-Buttons (unten rechts im Skin-XML); Klick schliesst
 # das Fenster, damit doModal() zurueckgibt. v2.1.6: ID 390 (war 330 -
 # die ID ist imScreensaver-Skin der erste Stern; 390 ist frei).
 CID_CLOSE_BUTTON = 390
+
+# Control-ID des Fenstertitels ('PV Energiefluss' im Skin-XML, ID 310);
+# wird per Sprache ueberschrieben (siehe _apply_static_texts).
+CID_WINDOW_TITLE = 310
 
 # IDs, deren Klick das Fenster schliessen soll. 390 = Close-Button
 # (Skin-XML); 146 = virtuelles Fenster 'Programm Addons' (Kodi 21+)
@@ -226,7 +232,7 @@ BOX_DEFAULTS = {
     'netz_v_l3': 'sensor.ksem_ac_meter_phase_voltage_cn',
     'batt_p': 'sensor.wechselrichter_battery_power',
     'batt_soc': 'sensor.wechselrichter_battery_soc',
-    'batt_kwh': 'number.batterie_kapazitat_aktuell',
+    'batt_kwh': '',  # leer = keine Entität; Stand dann aus SoC x Kapazitaet
     'autarky': 'sensor.wechselrichter_autarky_day',
 }
 
@@ -278,25 +284,15 @@ CID_BOX_KOSTAL_TITLE = 432
 CID_BOX_HAUS_TITLE = 441
 CID_BOX_HAUS_VERBR = 442
 CID_BOX_NETZ_TITLE = 465
-# Default-Beschriftungen pro Box (settings-Standard). Leerer String im
-# Settings-Feld blendet das Label aus; ein Feld mit Text schreibt es.
-LABEL_DEFAULTS = {
-    'pv1_title': 'PV 1',
-    'pv1_kwp': '6,15 kWp',
-    'pv2_title': 'PV 2',
-    'pv2_kwp': '6,15 kWp',
-    'pv3_title': 'PV 3',
-    'pv3_kwp': '4,60 kWp',
-    'pv4_title': 'PV 4',
-    'pv4_kwp': '4,60 kWp',
-    'front_odtu': 'OpenDTU (Hoymiles)',
-    'front_wp': '3x 430 Wp',
-    'kostal_title': 'Kostal WR',
-    'haus_title': 'Haus',
-    'haus_verbr': 'Verbrauch (geglättet)',
-    'netz_title': 'Netz (KSEM)',
-    'batt_hvs': 'HVS | 0,0 kWh / 7,7 kWh',
-}
+# Settings-Felder fuer Box-Beschriftungen. Leerer String im Settings-
+# Feld blendet das Label aus; ein Feld mit Text schreibt es. Die
+# Default-Texte kommen aus der Sprach-Tabelle (pvcommon.I18N) - siehe
+# label_from(); LABEL_DEFAULTS bleibt die deutsche Referenz.
+LABEL_KEYS = ('pv1_title', 'pv1_kwp', 'pv2_title', 'pv2_kwp',
+              'pv3_title', 'pv3_kwp', 'pv4_title', 'pv4_kwp',
+              'front_odtu', 'front_wp', 'kostal_title', 'haus_title',
+              'haus_verbr', 'netz_title', 'batt_name')
+LABEL_DEFAULTS = {k: I18N['de'][k] for k in LABEL_KEYS}
 
 
 def channel_label(addon, ch):
@@ -319,15 +315,19 @@ def channel_label(addon, ch):
 def label_from(addon, key):
     """Konfigurierte Beschriftung fuer ein Label-Feld ('lbl_<key>').
 
-    Leer = Default-Text; ' AUS ' bzw. 'AUS' blendet das Label aus.
+    Leer = Default-Text der eingestellten Sprache (Setting 'language');
+    ' AUS ' bzw. 'AUS' blendet das Label aus.
     """
+    lang = 'de'
+    val = ''
     try:
+        lang = lang_of(addon.getSetting('language'))
         val = (addon.getSetting('lbl_' + key) or '').strip()
     except Exception:  # noqa: BLE001
         val = ''
     if val.upper() == 'AUS':
         return None
-    return val if val else LABEL_DEFAULTS[key]
+    return val if val else I18N[lang][key]
 
 # Alle Controls, die anfaenglich ausgeblendet werden (Startzustand per Code).
 INITIALLY_HIDDEN = (
@@ -398,6 +398,30 @@ def fetch_states(url, token, entities):
     return states
 
 
+def _scan_skin_cids(base=None):
+    """Control-IDs, die die mitgelieferten Skin-XMLs definieren.
+
+    Kodi's getControl() schreibt fuer IDs, die das Fenster nicht kennt,
+    selbst 'Non-Existent Control <id>' ins Log (C++-Bindung, Feldbeleg
+    Kodi 22) - ein Python try/except unterdrueckt die Logzeile nicht.
+    _ctrl() reicht daher nur IDs durch, die hier vorkommen. Vereinigung
+    ueber alle Aufloesungen; Scan-Fehler => leere Menge => kein Vorfilter.
+    """
+    cids = set()
+    try:
+        if base is None:
+            base = xbmcaddon.Addon(ADDON_ID).getAddonInfo('path')
+        res = os.path.join(base, 'resources', 'skins')
+        for pat in ('*.xml', '*/*.xml', '*/*/*.xml'):
+            for xml in glob.glob(os.path.join(res, pat)):
+                with open(xml, encoding='utf-8', errors='replace') as fh:
+                    cids.update(int(m)
+                                for m in re.findall(r'\bid="(\d+)"', fh.read()))
+    except Exception:  # noqa: BLE001
+        return set()
+    return cids
+
+
 class PVFlowDialog(xbmcgui.WindowXMLDialog):
     """Energiefluss-Fenster mit Worker-Thread (lesen + rendern im 1-s-Takt).
 
@@ -418,6 +442,13 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._mode = None
         # Konfigurierte Box-Texte (Live aus den Settings gelesen).
         self._texts = {}
+        # Sprache ('de'/'en'): in onInit aus dem Setting 'language'
+        # gelesen, in _render live nachgezogen.
+        self._lang = 'de'
+        # Control-IDs laut mitgelieferter Skin-XMLs: Vorfilter in _ctrl.
+        # (Kodi loggt sonst 'Non-Existent Control' fuer IDs, die das
+        # Fenster nicht kennt.) Leere Menge => kein Vorfilter.
+        self._known_cids = _scan_skin_cids()
         # Box-Schalter (Live aus den Settings in _render gelesen).
         self._boxes = {
             'kostal': True,
@@ -457,6 +488,13 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             ctrl = self._ctrl(cid)
             if ctrl is not None:
                 ctrl.setVisible(False)
+        # Sprache lesen und alle statischen XML-Texte uebersetzen.
+        try:
+            self._lang = lang_of(
+                xbmcaddon.Addon(ADDON_ID).getSetting('language'))
+        except Exception:  # noqa: BLE001
+            self._lang = 'de'
+        self._apply_static_texts()
         # Versionsanzeige oben rechts (nur neutral, kein "Autonom ...").
         try:
             ver = xbmcaddon.Addon(ADDON_ID).getAddonInfo('version')
@@ -512,9 +550,21 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
     # -- Control-Helfer -------------------------------------------------
 
     def _ctrl(self, cid):
-        """getControl() fehlertolerant - None bei Fehler/fehlt."""
+        """getControl() fehlertolerant - None, wenn das Control fehlt.
+
+        Vorfilter _known_cids: fuer IDs, die das Fenster nicht kennt,
+        schreibt Kodi selbst 'Non-Existent Control <id>' ins Log
+        (C++-Bindung; ein Python try/except unterdrueckt die Logzeile
+        nicht). Solche IDs werden gar nicht erst an getControl()
+        gereicht. Der isVisible()-Check bleibt als 2. Absicherung.
+        """
+        known = getattr(self, '_known_cids', None)
+        if known and cid not in known:
+            return None
         try:
-            return self.getControl(cid)
+            ctrl = self.getControl(cid)
+            ctrl.isVisible()
+            return ctrl
         except Exception:
             return None
 
@@ -555,6 +605,26 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             self._lbl(CID_MODE, text)
             self._vis(CID_MODE, True)
 
+    def _apply_static_texts(self):
+        """Statische XML-Texte in die eingestellte Sprache bringen.
+
+        Faellt nur die Beschriftungen, die allein im Skin-XML stehen
+        (Zustands-Labels Batterie/Netz, Pfeil-Labels, Fenstertitel,
+        Close-Button); die dynamischen Texte (Box-Titel, Fusszeile,
+        Werte) setzt der Render-Pfad selbst.
+        """
+        t = I18N[getattr(self, '_lang', 'de')]
+        self._lbl(CID_BATT_CHG, t['charging'])
+        self._lbl(CID_BATT_DIS, t['discharging'])
+        self._lbl(CID_BATT_IDLE, t['idle'])
+        self._lbl(CID_GRID_IMP, t['gridImport'])
+        self._lbl(CID_GRID_EXP, t['gridExport'])
+        self._lbl(CID_ARROW_EXP_LABEL_K, t['gridExport'])
+        self._lbl(CID_ARROW_EXP_LABEL_F, t['gridExport'])
+        self._lbl(CID_ARROW_SURPLUS_LABEL, t['chargeSurplus'])
+        self._lbl(CID_WINDOW_TITLE, t['windowTitle'])
+        self._lbl(CID_CLOSE_BUTTON, t['closeButton'])
+
     # -- Update-Schleife --------------------------------------------------
 
     def _fetch_own(self, addon=None):
@@ -571,14 +641,17 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         # funktionieren (HA laeuft bei Stefan per Port 80 ohne TLS).
         if url and '://' not in url:
             url = 'http://' + url
+        try:
+            lang = lang_of(addon.getSetting('language'))
+        except Exception:  # noqa: BLE001
+            lang = 'de'
         if not url or not token:
-            return None, 'HA-Adresse/Token nicht konfiguriert ' \
-                         '(Add-on-Einstellungen)'
+            return None, tr(lang, 'errNoConfig')
         try:
             ents = self._settings_entities(addon)
             return fetch_states(url, token, ents), None
         except Exception as exc:  # noqa: BLE001 - Screensaver darf nicht sterben
-            return None, 'HA nicht erreichbar: %s' % exc
+            return None, tr(lang, 'errUnreachable') % exc
 
     def _fetch_interval(self, addon):
         """Interval aus den Settings, nie unter FETCH_INTERVAL_MIN."""
@@ -680,12 +753,12 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
                     last_data = now
                     self._render(states)
                 elif states is None:
-                    self._err('Warte auf Daten ...')
+                    self._err(tr(self._lang, 'waitingData'))
                 # Animations-Uhr + Szene: IMMER, unabhaengig von Daten.
                 self._anim_t += ANIM_TICK
                 self._render_scene()
             except Exception as exc:  # noqa: BLE001 - Loop darf nicht sterben
-                self._err('Screensaver-Fehler: %s' % exc)
+                self._err(tr(self._lang, 'loopError') % exc)
             # Uhrzeit IMMER aktualisieren - unabhaengig von HA-Daten,
             # Fehlerzustaenden oder Render-Pfaden.
             self._lbl(CID_CLOCK, time.strftime('%H:%M'))
@@ -697,12 +770,21 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
     def _render(self, states):
         """Ein kompletter Render-Durchlauf (States-Dict oder None)."""
         if states is None:
-            self._err('Warte auf Daten ...')
+            self._err(tr(self._lang, 'waitingData'))
             return
         self._vis(CID_ERR, False)
 
         # Box-Schalter aus den Settings (Live-Aenderung moeglich).
         addon = xbmcaddon.Addon(ADDON_ID)
+        # Sprache live nachziehen: bei Wechsel die statischen Texte neu
+        # setzen (die Label-Defaults liest label_from bereits pro Render).
+        try:
+            lang = lang_of(addon.getSetting('language'))
+        except Exception:  # noqa: BLE001
+            lang = 'de'
+        if lang != self._lang:
+            self._lang = lang
+            self._apply_static_texts()
         # Debug-Modus (Settings): ALLE Boxen + Pfeile + Labels einblenden,
         # unabhaengig von den einzelnen show_*-Schaltern - fuer
         # Screenshots/Demo. Wird von _render_arrows zusaetzlich beachtet.
@@ -772,6 +854,12 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         e_batt_p = self._ent(addon, 'ent_batt_p', 'batt_p')
         e_batt_soc = self._ent(addon, 'ent_batt_soc', 'batt_soc')
         e_batt_kwh = self._ent(addon, 'ent_batt_kwh', 'batt_kwh')
+        # Gesamtkapazitaet (kWh) aus den Settings; 0 = nicht gesetzt.
+        try:
+            batt_cap = parse_capacity_kwh(
+                addon.getSetting('batt_capacity_kwh'))
+        except Exception:  # noqa: BLE001
+            batt_cap = 0.0
         e_grid = self._ent(addon, 'ent_netz_w', 'netz_w')
         e_hz = self._ent(addon, 'ent_netz_hz', 'netz_hz')
         e_v_a = self._ent(addon, 'ent_netz_v_l1', 'netz_v_l1')
@@ -822,6 +910,16 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             k_ex = ex * k_ac / total
             f_ex = ex - k_ex
 
+        # Aktueller kWh-Stand: die kWh-Entitaet hat Vorrang, sonst
+        # SoC x Kapazitaet (Paritaet zur HA-Card). None = nichts
+        # konfiguriert -> die Speicher-Zeile zeigt dann keine Zahl.
+        if e_batt_kwh:
+            batt_kwh = num(states, e_batt_kwh)
+        elif batt_cap > 0:
+            batt_kwh = soc / 100.0 * batt_cap
+        else:
+            batt_kwh = None
+
         return {
             'night': night,
             'sun_elev': elev if isinstance(elev, (int, float)) else None,
@@ -838,7 +936,8 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             'ch': tuple(num(states, e) if e else 0.0 for e in e_ch),
             'batt_p': batt_p,
             'soc': soc,
-            'kwh': num(states, e_batt_kwh),
+            'kwh': batt_kwh,
+            'batt_cap': batt_cap,
             'charging': charging,
             'discharging': discharging,
             'grid': grid,
@@ -1079,6 +1178,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._vis(CID_SUN_CHART, enabled and not m.get('night', False))
 
     def _render_panels(self, m, addon):
+        lang = getattr(self, '_lang', 'de')
         # Box-Texte aus den Settings (pro Label-Feld konfigurierbar).
         t_front_odtu = label_from(addon, 'front_odtu')
         t_front_wp = label_from(addon, 'front_wp')
@@ -1086,7 +1186,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         t_haus_title = label_from(addon, 'haus_title')
         t_haus_verbr = label_from(addon, 'haus_verbr')
         t_netz_title = label_from(addon, 'netz_title')
-        t_batt_hvs = label_from(addon, 'batt_hvs')
+        t_batt_name = label_from(addon, 'batt_name')
         t_pv1_title = label_from(addon, 'pv1_title')
         t_pv1_kwp = label_from(addon, 'pv1_kwp')
         t_pv2_title = label_from(addon, 'pv2_title')
@@ -1103,7 +1203,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             'front_odtu': t_front_odtu, 'front_wp': t_front_wp,
             'kostal_title': t_kostal_title,
             'haus_title': t_haus_title, 'haus_verbr': t_haus_verbr,
-            'netz_title': t_netz_title, 'batt_hvs': t_batt_hvs,
+            'netz_title': t_netz_title, 'batt_name': t_batt_name,
         }
 
         # PV 1 (frueher "PV Ost"): Haupt-String, oben links. Wie die
@@ -1112,7 +1212,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._vis(CID_BOX_PANEL_PV_OST, pv1_on)
         self._show_label(CID_BOX_PV_OST_TITLE, t_pv1_title, pv1_on)
         self._show_label(CID_BOX_PV_OST_KWP, t_pv1_kwp, pv1_on)
-        self._lbl(CID_PANEL_PV_OST, format_watt(m['dc_pv1']) + ' W')
+        self._lbl(CID_PANEL_PV_OST, format_watt(m['dc_pv1'], lang) + ' W')
         self._vis(CID_PANEL_PV_OST, pv1_on)
 
         # PV 2 (frueher "PV West"): Haupt-String, oben rechts.
@@ -1120,7 +1220,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._vis(CID_BOX_PANEL_PV_WEST, pv2_on)
         self._show_label(CID_BOX_PV_WEST_TITLE, t_pv2_title, pv2_on)
         self._show_label(CID_BOX_PV_WEST_KWP, t_pv2_kwp, pv2_on)
-        self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_pv2']) + ' W')
+        self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_pv2'], lang) + ' W')
         self._vis(CID_PANEL_PV_WEST, pv2_on)
 
         # Optionale PV-Boxen 3-4 (3. + 4. Kostal-String). Erscheinen
@@ -1135,7 +1235,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             self._vis(box_cid, on)
             self._show_label(title_cid, self._texts[key + '_title'], on)
             self._show_label(kwp_cid, self._texts[key + '_kwp'], on)
-            self._lbl(wert_cid, format_watt(m[val_key]) + ' W')
+            self._lbl(wert_cid, format_watt(m[val_key], lang) + ' W')
             self._vis(wert_cid, on)
 
         # Front PV: Panel + Titel + OpenDTU-Zeile + Kanalzeile + Wp-Zeile
@@ -1145,7 +1245,8 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
                         CID_PANEL_FRONT_CHANNELS, CID_BOX_FRONT_WP):
                 self._vis(cid, False)
         else:
-            self._lbl(CID_PANEL_FRONT, format_watt(m['front']) + ' W AC')
+            self._lbl(CID_PANEL_FRONT,
+                      format_watt(m['front'], lang) + ' W AC')
             if m['od_online']:
                 # Kanal-Zeile: nur Kanaele mit gesetzter Entitaet und
                 # Beschriftung != 'AUS' (leeres Feld = Kanal uebersprungen).
@@ -1157,10 +1258,11 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
                     prefix = channel_label(addon, ch)
                     if prefix is None:
                         continue
-                    parts.append(prefix % format_watt(val))
+                    parts.append(prefix % format_watt(val, lang))
                 self._lbl(CID_PANEL_FRONT_CHANNELS, ' | '.join(parts))
             else:
-                self._lbl(CID_PANEL_FRONT_CHANNELS, 'Kanaele offline (WR aus)')
+                self._lbl(CID_PANEL_FRONT_CHANNELS,
+                          I18N[lang]['channelsOffline'])
             for cid in (CID_BOX_PANEL_FRONT, CID_PANEL_FRONT,
                         CID_PANEL_FRONT_CHANNELS):
                 self._vis(cid, True)
@@ -1172,10 +1274,12 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         k_on = self._boxes['kostal']
         self._vis(CID_BOX_PANEL_KOSTAL, k_on)
         self._show_label(CID_BOX_KOSTAL_TITLE, t_kostal_title, k_on)
-        self._lbl(CID_PANEL_KOSTAL, format_watt(m['k_ac']) + ' W AC')
+        self._lbl(CID_PANEL_KOSTAL,
+                  format_watt(m['k_ac'], lang) + ' W AC')
         self._vis(CID_PANEL_KOSTAL, k_on)
         self._lbl(CID_PANEL_KOSTAL_DC,
-                  'DC ' + format_watt(m['dc_pv1'] + m['dc_pv2']) + ' W')
+                  'DC ' + format_watt(m['dc_pv1'] + m['dc_pv2'], lang)
+                  + ' W')
         self._vis(CID_PANEL_KOSTAL_DC, k_on)
 
         # Haus
@@ -1183,10 +1287,11 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._vis(CID_BOX_PANEL_HAUS, haus_on)
         self._show_label(CID_BOX_HAUS_TITLE, t_haus_title, haus_on)
         self._show_label(CID_BOX_HAUS_VERBR, t_haus_verbr, haus_on)
-        self._lbl(CID_PANEL_HOUSE, format_watt(m['house']) + ' W')
+        self._lbl(CID_PANEL_HOUSE, format_watt(m['house'], lang) + ' W')
         self._vis(CID_PANEL_HOUSE, haus_on)
 
     def _render_battery(self, m):
+        lang = getattr(self, '_lang', 'de')
         batt_on = self._boxes['batt']
         # Aus: Fills + Labels + Zustands-Labels komplett verstecken.
         if not batt_on:
@@ -1215,26 +1320,34 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._lbl(CID_BATT_SOC, '%d %%' % int(round(m['soc'])))
         sign = '+' if m['charging'] else ('-' if m['discharging'] else '')
         self._lbl(CID_BATT_POWER,
-                  sign + format_watt(abs(m['batt_p'])) + ' W')
+                  sign + format_watt(abs(m['batt_p']), lang) + ' W')
         self._vis(CID_BATT_CHG, m['charging'])
         self._vis(CID_BATT_DIS, m['discharging'])
         self._vis(CID_BATT_IDLE,
                   not m['charging'] and not m['discharging'])
-        # HVS-Zeile: konfigurierbarer Text; wenn kein Default mehr
-        # passt, bleibt der dynamische Fallback mit aktuellem kWh-Wert.
-        hvs = getattr(self, '_texts', {}).get('batt_hvs')
-        if hvs is None:
+        # Speicher-Zeile: Name und Kapazitaet sind getrennte Settings
+        # (lbl_batt_name / batt_capacity_kwh). Die Kapazitaet erscheint
+        # nur, wenn sie gesetzt ist (> 0) - so kann keine falsche
+        # Kapazitaet im Text stehen bleiben (Paritaet zur HA-Card:
+        # battery_label + battery_capacity_kwh). kwh None = weder
+        # Entitaet noch Kapazitaet konfiguriert -> nur der Name.
+        name = getattr(self, '_texts', {}).get('batt_name')
+        if name is None:
             self._vis(CID_BATT_INFO, False)
-        elif hvs == LABEL_DEFAULTS['batt_hvs']:
-            # Standardtext: dynamisch mit aktuellem kWh-Wert fuellen.
-            self._lbl(CID_BATT_INFO, 'HVS | '
-                      + format_kwh_bare(m['kwh']) + ' kWh / 7,7 kWh')
-            self._vis(CID_BATT_INFO, True)
         else:
-            self._lbl(CID_BATT_INFO, hvs)
+            cap = m.get('batt_cap', 0.0)
+            kwh = m.get('kwh')
+            if kwh is None:
+                line = name
+            else:
+                line = name + ' | ' + format_kwh_bare(kwh, lang) + ' kWh'
+                if cap > 0:
+                    line += ' / ' + fmt_dec(cap, 1, lang) + ' kWh'
+            self._lbl(CID_BATT_INFO, line)
             self._vis(CID_BATT_INFO, True)
 
     def _render_grid(self, m):
+        lang = getattr(self, '_lang', 'de')
         netz_on = self._boxes['netz']
         if not netz_on:
             for cid in (CID_BOX_PANEL_NETZ, CID_BOX_NETZ_TITLE,
@@ -1245,7 +1358,8 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._vis(CID_BOX_PANEL_NETZ, True)
         t_netz_title = getattr(self, '_texts', {}).get('netz_title')
         self._show_label(CID_BOX_NETZ_TITLE, t_netz_title, True)
-        self._lbl(CID_GRID_POWER, format_watt(abs(m['grid'])) + ' W')
+        self._lbl(CID_GRID_POWER,
+                  format_watt(abs(m['grid']), lang) + ' W')
         self._vis(CID_GRID_IMP, m['grid_importing'])
         self._vis(CID_GRID_EXP, m['grid_exporting'])
         self._vis(CID_GRID_IDLE,
@@ -1253,7 +1367,7 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._lbl(CID_GRID_INFO, 'L1 %d | L2 %d | L3 %d V | %s Hz' % (
             int(round(m['v_a'])), int(round(m['v_b'])),
             int(round(m['v_c'])),
-            '{:.2f}'.format(m['hz']).replace('.', ',')))
+            fmt_dec(m['hz'], 2, lang)))
         # 464 steht in INITIALLY_HIDDEN (range(461,466)) und wurde seit
         # v1.6.0 nie wieder eingeblendet -> hier explizit sichtbar schalten.
         self._vis(CID_GRID_INFO, True)
@@ -1310,11 +1424,14 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
         self._vis(CID_ARROW_SURPLUS_LABEL, arrow_vis[CID_ARROW_SURPLUS])
 
     def _render_footer(self, m):
+        lang = getattr(self, '_lang', 'de')
+        t = I18N[lang]
         self._lbl(CID_FOOTER_SUMMARY,
-                  'Autarkie heute %d %%   |   PV gesamt %s W   |   '
-                  'Einspeisung heute %s' % (
-                      int(round(m['autarky'])), format_watt(m['pv_dc']),
-                      format_kwh(m['exp_day'])))
+                  '%s %d %%   |   %s %s W   |   %s %s' % (
+                      t['footerAutarky'], int(round(m['autarky'])),
+                      t['footerPvTotal'], format_watt(m['pv_dc'], lang),
+                      t['footerExportToday'],
+                      format_kwh(m['exp_day'], lang)))
         # Tageszeile: Kostal-Ertrag immer; OpenDTU-Ertrag nur wenn die
         # Front-PV-Box aktiv ist. Beide Textbausteine anpassbar ueber
         # lbl_footer_kostal / lbl_footer_odtu ('AUS' entfernt den Teil,
@@ -1325,13 +1442,13 @@ class PVFlowDialog(xbmcgui.WindowXMLDialog):
             o_txt = (addon.getSetting('lbl_footer_odtu') or '').strip()
         except Exception:  # noqa: BLE001
             k_txt = o_txt = ''
-        k_txt = k_txt if k_txt else 'Kostal heute'
-        o_txt = o_txt if o_txt else 'OpenDTU heute'
+        k_txt = k_txt if k_txt else t['footerKostal']
+        o_txt = o_txt if o_txt else t['footerOdtu']
         parts = []
         if k_txt.upper() != 'AUS':
-            parts.append('%s %s' % (k_txt, format_kwh(m['k_day'])))
+            parts.append('%s %s' % (k_txt, format_kwh(m['k_day'], lang)))
         if self._boxes['front_pv'] and o_txt.upper() != 'AUS':
-            parts.append('%s %s' % (o_txt, format_kwh(m['f_day'])))
+            parts.append('%s %s' % (o_txt, format_kwh(m['f_day'], lang)))
         if not parts:
             self._vis(CID_FOOTER_DAY, False)
         else:
@@ -1375,26 +1492,51 @@ def _return_target_from_argv():
     return None
 
 
-# -- Helper-Erkennung ueber Marker-Datei (v2.0.9, korrigiert v2.0.10) --
-# Zusaetzliche Absicherung zur argv-Erkennung: Die Hauptinstanz schreibt
-# VOR dem RunPlugin-Start eine kurze Marker-Datei nach special://temp/;
-# die Helper-Instanz konsumiert sie beim Start. Deterministisch und
-# unabhaengig vom argv-Format und von der Kodi-Version.
+# -- Kurz-Laufzeit-Marker fuer den Rueckkehr-Helper (v2.0.9, ueberarbeitet
+#    v2.2.2) --
+# Die Hauptinstanz schreibt VOR dem RunPlugin-Start eine kurze Marker-Datei
+# nach special://temp/; die Helper-Instanz loescht sie beim Start wieder.
+# WICHTIG (Feldbeleg 14:16): Der Marker ist NICHT die Ziel-Quelle des
+# Helpers - das Ziel steht in der Plugin-URL ('return-<id>' in argv). Ein
+# frueherer Fallback las den Marker zusaetzlich bei JEDEM Start; da ein
+# Normal-Start weniger als 60 s nach dem letzten Beenden typisch ist,
+# wurde das Addon dann nicht geoeffnet, sondern in die Helper-Schiene
+# gelenkt (Feldbeleg 14:16: 8x 'active modal dialogs').
 
 MARKER_NAME = '.pvflow_return_target'
-MARKER_MAX_AGE = 60  # Sekunden; aeltere Marker gelten als verrauscht
+
+
+def _special_temp():
+    """Pfad von special://temp/ (Marker-Ablage) - Kodi-22-sicher.
+
+    Feldbeleg 13:47: xbmc.translatePath('special://temp/') wirft in
+    Kodi 22 ('Marker-Pad nicht ermittelbar'). Deshalb erst xbmcvfs
+    (wie pvcommon.addon_path), dann Fallback auf xbmc; ein leeres
+    Ergebnis zaehlt als Fehler -> None.
+    """
+    p = ''
+    try:
+        import xbmcvfs
+        p = xbmcvfs.translatePath('special://temp/') or ''
+    except Exception:  # noqa: BLE001
+        p = ''
+    if not p:
+        try:
+            p = xbmc.translatePath('special://temp/') or ''
+        except Exception:  # noqa: BLE001
+            p = ''
+    return p or None
 
 
 def _marker_file():
-    try:
-        # special://temp/ ist das Kodi-Cache-Verzeichnis und garantiert
-        # beschreibbar (das Addon-Verzeichnis unter AppData lieferte
-        # Feldbeleg 09:23: 'Marker-Datei konnte nicht geschrieben
-        # werden').
-        base = xbmc.translatePath('special://temp/')
-        return os.path.join(base, MARKER_NAME)
-    except Exception:  # noqa: BLE001
+    # special://temp/ ist das Kodi-Cache-Verzeichnis und garantiert
+    # beschreibbar (das Addon-Verzeichnis unter AppData lieferte
+    # Feldbeleg 09:23: 'Marker-Datei konnte nicht geschrieben
+    # werden').
+    base = _special_temp()
+    if not base:
         return None
+    return os.path.join(base, MARKER_NAME)
 
 
 def _write_return_marker(target):
@@ -1421,34 +1563,6 @@ def _remove_return_marker():
         os.remove(path)
     except Exception:  # noqa: BLE001
         pass
-
-
-def _consume_return_marker():
-    """Frischen Helper-Marker lesen und loeschen.
-
-    Gibt das Ziel-Fenster zurueck oder None, wenn kein (frischer)
-    Marker existiert. Verrauchte Marker (> MARKER_MAX_AGE) werden
-    verworfen, damit ein normales Addon-Listing nicht ausversehen
-    zum Homescreen zurueckspringt.
-    """
-    path = _marker_file()
-    if not path or not os.path.exists(path):
-        return None
-    target = None
-    try:
-        with open(path, 'r', encoding='utf-8') as fh:
-            parts = fh.read().split()
-        if len(parts) == 2:
-            age = time.time() - float(parts[0])
-            if age <= MARKER_MAX_AGE:
-                target = int(parts[1])
-    except Exception:  # noqa: BLE001
-        target = None
-    _remove_return_marker()
-    if target is not None:
-        xbmc.log('[pvflow] return-helper: Marker erkannt (ziel %d)'
-                 % target, xbmc.LOGINFO)
-    return target
 
 
 def _run_return(target):
@@ -1514,12 +1628,15 @@ def main():
     except Exception:  # noqa: BLE001
         pass
     # Helper-Modus (RunPlugin-Rueckkehr): kein Dialog, keine HA-Abfrage.
-    # Erkennung: erst argv (zuverlaessig? siehe argv-Debug-Log), dann
-    # Marker-Datei (deterministisch, siehe _consume_return_marker).
+    # Erkennung: NUR aus argv (Feldbeleg 14:16: der fruehere Marker-
+    # Fallback kaperte Normal-Starts unter 60 s nach dem letzten Beenden
+    # und schickte das Skript in die Helper-Schiene statt das Fenster zu
+    # oeffnen; ReplaceWindow aus dem laufenden Skript scheitert daran an
+    # Kodis 'active modal dialogs'-Pruefung). Den Marker der Haupt-
+    # instanz raeumt der Helper hier weg, damit nichts liegen bleibt.
     ret_target = _return_target_from_argv()
-    if ret_target is None:
-        ret_target = _consume_return_marker()
     if ret_target is not None:
+        _remove_return_marker()
         _run_return(ret_target)
         return
     addon = xbmcaddon.Addon(ADDON_ID)
@@ -1530,10 +1647,9 @@ def main():
         url = (addon.getSetting('ha_url') or '').strip()
         token = (addon.getSetting('ha_token') or '').strip()
         if not url or not token:
-            xbmcgui.Dialog().ok(
-                'PV Energiefluss',
-                'Bitte zuerst HA-Adresse und Long-Lived-Token in den '
-                'Einstellungen eingeben.')
+            lang = lang_of(addon.getSetting('language'))
+            xbmcgui.Dialog().ok(tr(lang, 'windowTitle'),
+                                tr(lang, 'setupHint'))
             return
     xbmc.log('[pvflow] addon start v%s' % VERSION, xbmc.LOGINFO)
     # Ursprungsfenster MERKEN, bevor das Modal-Fenster oeffnet.
