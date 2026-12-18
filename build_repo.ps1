@@ -11,7 +11,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $root = $PSScriptRoot
-$repoBase = 'https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/main'
+$repoBase = 'https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/refs/heads/main'
 $addonIds = @('script.pvflow', 'screensaver.pvflow')
 
 function Get-PvVer([string]$dir) {

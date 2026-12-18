@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addon id="repository.kodipvflow" name="PV Energiefluss Repo" version="1.0.0" provider-name="Stefan / Zwicky">
   <extension point="xbmc.addon.repository" name="PV Energiefluss Repo">
-    <info compressed="false">https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/main/repository.kodipvflow/addons.xml</info>
+    <info compressed="false">https://raw.githubusercontent.com/SkyBird1980/kodi-pv-flow/refs/heads/main/repository.kodipvflow/addons.xml</info>
   </extension>
   <extension point="xbmc.addon.metadata">
     <summary lang="de">Repository fuer die PV-Energiefluss-Addons (script.pvflow, screensaver.pvflow)</summary>
