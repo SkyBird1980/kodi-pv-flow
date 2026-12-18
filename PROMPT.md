@@ -21,6 +21,7 @@ Versprechen aus dem README**.
 ## Repo-Struktur
 
 ```
+PROMPT.md             diese Datei (verbindliche Regeln + Pitfalls)
 script.pvflow/        Overlay-Addon (addon.py, pvcommon.py, Settings, Skin-XMLs)
 screensaver.pvflow/   Screensaver-Addon (entrypoint.py, pvcommon.py, …)
 dist/                 gebaute Zips (seit 2.0.0 im Repo versioniert)
@@ -28,6 +29,13 @@ build_zip_script.ps1  baut script.pvflow-<ver>.zip, Version aus pvcommon.py
 build_zip.ps1         baut screensaver.pvflow-<ver>.zip (analog)
 verify_zip*.ps1       Zip-Prüfung (Struktur, CRC)
 ```
+
+Jedes Addon ist **selbstständig**: `scene.py`, `chart.py` und `pvcommon.py` werden
+pro Addon-Verzeichnis **kopiert** (nicht add-on-übergreifend importiert), damit
+jedes unabhängig installierbar bleibt. Extension Points unterscheiden sich:
+script.pvflow = `xbmc.python.pluginsource` (executable, mit Plugin-Start und
+Rückkehr-Helper); screensaver.pvflow = `xbmc.ui.screensaver`
+(`library="entrypoint.py"`, kein Start-Attribut).
 
 Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
 `test_scene_entry.py` (Testsuite, als Subprozess ausführen),
@@ -42,6 +50,8 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
    `pvcommon.py` (`VERSION`), `addon.xml` (`version`), `changelog.txt`
    (Eintrag mit Datum), README (Versionstabelle). Der Zip-Name wird automatisch
    aus `pvcommon.py` abgeleitet — Zips niemals von Hand benennen.
+   Doc-only-Änderungen (Doku, README, PROMPT.md) sind ausgenommen: commit + push
+   genügt, kein Bump, kein Release — analog zur Card.
 3. **Settings-Typen**: Kodi kennt nur die Typen aus `CGUISettingType`
    (`text`, `bool`, `select`, `number`, `slider`, …). **`float` gibt es nicht**
    — es bricht die Installation mit "Could not find matching conversion

@@ -149,6 +149,8 @@ Fehlende Entitäten werden als „—" angezeigt und bremsen nichts aus.
 ## Struktur
 
 ```
+PROMPT.md             # Verbindliche Regeln + Pitfalls (zentrale Pflege-Doku,
+                      # ersetzt die frueheren Addon-Prompts in resources/)
 script.pvflow/        # Vollbild-Addon (ab 2.1.0: featuregleich zum
                       # Screensaver-Stand; bleibt Programm-Addon)
   addon.py            # Fenster + REST-Polling + 0.1-s-Animation +
@@ -161,7 +163,6 @@ script.pvflow/        # Vollbild-Addon (ab 2.1.0: featuregleich zum
   test_scene_entry.py # Tests fuer addon.py (xbmc-Stubs, inkl.
                       # Close-Button-Logik)
   resources/
-    prompt.md         # Rebuild-Prompt (z. B. für KI-Agenten)
     settings.xml      # HA-URL, Token, Intervall, Boxen/Entitaeten/Labels
     skins/            # main.xml (1080p/720p) + media/
 
@@ -174,7 +175,6 @@ screensaver.pvflow/   # Bildschirmschoner-Addon (Beta, ID bleibt
   test_scene.py       # Tests fuer scene.py (ohne Kodi)
   test_scene_entry.py # Tests fuer entrypoint.py (xbmc-Stubs)
   resources/
-    prompt.md         # Rebuild-Prompt (z. B. für KI-Agenten)
     settings.xml
     skins/            # screensaver.xml (1080p/720p) + media/
     screenshots/      # Vorschaubild (wird im Addon-Info-Bild angezeigt)
