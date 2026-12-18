@@ -2,10 +2,13 @@
 # Baut das Repository-Add-on repository.kodipvflow (.NET
 # System.IO.Compression, nie Compress-Archive -> Backslash-Eintraege).
 # Schritt 1: repository.kodipvflow/addons.xml im Kodi-Format generieren
-#            (id/name/version/provider-name als Attribute + Metadata-
-#            Extension mit summary/description/assets; <zip>/<info>-Kinder
-#            ignoriert Kodi) plus addons.xml.sha256 als Checksumme fuer die
-#            <dir>-Definition in addon.xml (Pflicht fuer den Update-Kanal).
+#            (Katalog-Eintraege betten das VOLLE Manifest ein: requires +
+#            ALLE Extensions inkl. Typ-Extension - ohne Typ-Extension setzt
+#            Kodi Type()==UNKNOWN und der Addon-Browser listet das Addon
+#            NICHT (GenerateTypeListing in AddonsDirectory.cpp laeuft nur
+#            ueber bekannte Typen) -> leere Repository-Liste) plus
+#            addons.xml.sha256 als Checksumme fuer die <dir>-Definition in
+#            addon.xml (Pflicht fuer den Update-Kanal).
 # Schritt 1b: dist-Layout sicherstellen: Kodi laedt Addon-Zips als
 #             <datadir>/<id>/<id>-<ver>.zip, Icons als <datadir>/<id>/icon.png.
 # Schritt 2: dist/repository.kodipvflow-<ver>.zip bauen
@@ -35,25 +38,18 @@ foreach ($id in $addonIds) {
     if ($a.GetAttribute('id') -ne $id) { throw ("addon.xml id '" + $a.GetAttribute('id') + "' != '" + $id + "'") }
     $xmlVer = $a.GetAttribute('version')
     if ($xmlVer -ne $ver) { throw ("Versions-Mismatch " + $id + ": pvcommon.py=" + $ver + ", addon.xml=" + $xmlVer) }
-    $meta = @($a.extension) | Where-Object { $_.point -eq 'xbmc.addon.metadata' } | Select-Object -First 1
-    # Kodi erwartet id/name/version/provider-name als Attribute; summary/
-    # description/assets stehen in der Metadata-Extension (Repo-Listenansicht).
+    # Katalog-Eintrag = volles Manifest (requires + ALLE Extensions). Die
+    # Typ-Extension (xbmc.python.pluginsource / xbmc.ui.screensaver) ist
+    # Pflicht: Ohne sie listet Kodi das Addon im Browser nicht (Type()==
+    # UNKNOWN wird von GenerateTypeListing uebersprungen). Die Metadata-
+    # Extension (summary/description/news/assets) kommt automatisch aus der
+    # echten addon.xml mit - gleiche Quelle wie im Install-Zip.
     [void]$sb.AppendLine('  <addon id="' + $id + '" name="' + [System.Security.SecurityElement]::Escape($a.GetAttribute('name')) + '" version="' + $ver + '" provider-name="' + [System.Security.SecurityElement]::Escape($a.GetAttribute('provider-name')) + '">')
-    [void]$sb.AppendLine('    <extension point="xbmc.addon.metadata">')
-    foreach ($s in @($meta.summary | Where-Object { $_ })) {
-        $lg = $s.GetAttribute('lang')
-        if ($lg) { [void]$sb.AppendLine('      <summary lang="' + $lg + '">' + [System.Security.SecurityElement]::Escape($s.InnerText) + '</summary>') }
-        else { [void]$sb.AppendLine('      <summary>' + [System.Security.SecurityElement]::Escape($s.InnerText) + '</summary>') }
+    foreach ($child in @($a.ChildNodes)) {
+        if ($child.NodeType -eq 'Element') {
+            [void]$sb.AppendLine('    ' + $child.OuterXml)
+        }
     }
-    foreach ($d in @($meta.description | Where-Object { $_ })) {
-        $lg = $d.GetAttribute('lang')
-        if ($lg) { [void]$sb.AppendLine('      <description lang="' + $lg + '">' + [System.Security.SecurityElement]::Escape($d.InnerText) + '</description>') }
-        else { [void]$sb.AppendLine('      <description>' + [System.Security.SecurityElement]::Escape($d.InnerText) + '</description>') }
-    }
-    [void]$sb.AppendLine('      <assets>')
-    [void]$sb.AppendLine('        <icon>icon.png</icon>')
-    [void]$sb.AppendLine('      </assets>')
-    [void]$sb.AppendLine('    </extension>')
     [void]$sb.AppendLine('  </addon>')
 }
 [void]$sb.AppendLine('</addons>')
@@ -88,8 +84,26 @@ foreach ($id in $addonIds) {
     if (-not (Test-Path $zdst)) { throw ('Fehlend: ' + $zdst + ' -- zuerst build_zip fuer ' + $id + ' ausfuehren') }
     New-Item -ItemType Directory -Path $idst -Force | Out-Null
     Copy-Item -Path (Join-Path $dir 'icon.png') -Destination (Join-Path $idst 'icon.png') -Force
+    # Alle <assets>-Dateien (Screenshots etc.) mit in dist/<id>/: Kodi holt
+    # sie fuer die Repo-Listenansicht aus <datadir>/<id>/ (Wiki: "all files
+    # from the assets element").
+    $ax = [xml](Get-Content -Path (Join-Path $dir 'addon.xml') -Raw -Encoding UTF8)
+    $ameta = @($ax.addon.extension) | Where-Object { $_.point -eq 'xbmc.addon.metadata' } | Select-Object -First 1
+    foreach ($asset in @($ameta.assets.ChildNodes)) {
+        if ($asset.NodeType -eq 'Element' -and $asset.InnerText.Trim()) {
+            $rel = $asset.InnerText.Trim() -replace '/', '\'
+            $srcA = Join-Path $dir $rel
+            if (Test-Path $srcA) {
+                $dstA = Join-Path $idst $rel
+                New-Item -ItemType Directory -Path (Split-Path $dstA) -Force | Out-Null
+                Copy-Item -Path $srcA -Destination $dstA -Force
+            } else {
+                Write-Warning ('Asset fehlt, uebersprungen: ' + $srcA)
+            }
+        }
+    }
 }
-Write-Host 'dist-Layout ok (Zips + Icons pro Addon)'
+Write-Host 'dist-Layout ok (Zips + Icons + Assets pro Addon)'
 
 # --- 2) Repository-Add-on-Zip bauen ---
 $src = Join-Path $root 'repository.kodipvflow'

@@ -114,8 +114,9 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
     `build_repo.ps1` generiert (nie von Hand pflegen) und bei jedem Addon-
     Release mitcommittet, damit Kodi Updates erkennt. Feste Vorgaben:
     `<dir>`-Definition im Extension-Point (info/checksum/datadir, ohne
-    min/maxversion), addons.xml im Attribut-Format (`id`/`name`/`version`/
-    `provider-name` plus Metadata-Extension), Addon-Zips unter
+    min/maxversion), Katalog-Eintraege in addons.xml betten das VOLLE
+    Manifest ein (requires + ALLE Extensions inkl. Typ-Extension — ohne
+    sie listet der Browser leer, siehe Pitfalls), Addon-Zips unter
     `dist/<id>/<id>-<ver>.zip`, Icons fuer die Repository-Listenansicht
     unter `dist/<id>/icon.png`. Das Repository-Add-on selbst bekommt nur
     bei Strukturänderungen einen eigenen Version-Bump.
@@ -167,7 +168,13 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
   ("index has wrong digest"); (2) addons.xml-Eintraege
   brauchen `id`/`name`/`version`/`provider-name` als ATTRIBUTE —
   `<name>`/`<zip>`/`<info>`-Kindelemente werden ignoriert und ein Eintrag
-  ohne `id` abgelehnt; (3) Zips werden als `<datadir>/<id>/<id>-<version>.zip`
+  ohne `id` abgelehnt; (2b) **Katalog-Eintraege muessen das volle Manifest
+  inkl. Typ-Extension einbetten** (`xbmc.python.pluginsource` /
+  `xbmc.ui.screensaver` + `<requires>`): ohne Typ-Extension setzt Kodi
+  `Type()==UNKNOWN`, und der Addon-Browser listet das Addon nie
+  (GenerateTypeListing laeuft nur ueber bekannte Typen) → leere
+  Repository-Liste, obwohl DB/Checksumme/Datadir einwandfrei sind
+  (Bug 18.12., behoben in build_repo.ps1); (3) Zips werden als `<datadir>/<id>/<id>-<version>.zip`
   aufgelöst — flaches dist-Layout bedeutet Install-404; Icons der
   Repository-Listenansicht kommen aus `<datadir>/<id>/icon.png` (deshalb je
   Eintrag `<assets><icon>icon.png</icon></assets>`).
