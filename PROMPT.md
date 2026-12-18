@@ -133,6 +133,13 @@ Pro Addon: `changelog.txt` (deutsch, neueste Version zuerst),
   it' → beide Suiten als Subprozesse mit frischen Importen laufen lassen.
 - **`GetDirectory(plugin://...)`-Fehler** um Addon-Starts herum: harmlos,
   kein Handlungsbedarf.
+- **Negativer CDN-Cache auf Raw-URLs** (18.12.): Eine Sonde auf eine noch nicht
+  committete `raw.githubusercontent.com/.../main/...`-URL **vor** dem Push erzeugt
+  einen negativen Fastly-Cache-Eintrag, der genau diese URL stundenlang mit 404
+  belegt (`X-Cache: HIT`), obwohl die Datei nach dem Push per SHA- und
+  `refs/heads`-URL eindeutig live ist (200). Fixes: alle generierten Raw-URLs in
+  `refs/heads/main`-Form schreiben und keine Pre-Push-Sondes auf noch nicht
+  existierende Pfade machen.
 
 ## Arbeitsweise
 
