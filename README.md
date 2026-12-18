@@ -6,11 +6,11 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` - PV Energiefluss | 2.2.2 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
-| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.2 | Bildschirmschoner (animiert, featuregleich zur HA-Card) - **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
+| `script.pvflow` - PV Energiefluss | 2.2.3 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
+| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.3 | Bildschirmschoner (animiert, featuregleich zur HA-Card) - **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
 
 Installierbare ZIPs pro Version liegen in
-[`dist/`](dist/) — z. B. `screensaver.pvflow-2.1.6.zip`.
+[`dist/`](dist/) — z. B. `screensaver.pvflow-2.2.3.zip`.
 
 > **ℹ️ Beta-Hinweis zum Bildschirmschoner:** Die 2.x-Reihe ist die
 > Weiterentwicklung des alten Bildschirmschoners (1.7.x-Reihe) und
@@ -37,13 +37,13 @@ Home Assistant.
 
 ## Screenshots
 
-![PV Energiefluss Bildschirmschoner II](docs/screenshots/screensaver-2.1.6.png)
+![PV Energiefluss Bildschirmschoner II](docs/screenshots/screensaver-2.2.3.png)
 
-*PV Energiefluss Bildschirmschoner II (v2.1.6): PV 1–4 mit kWp-Unterschriften, Kostal WR, Front PV, Haus, Netz und Speicher mit animierten Leistungspfeilen und Sonnenbahn.*
+*PV Energiefluss Bildschirmschoner II (v2.2.3): PV 1–4 mit kWp-Unterschriften, Kostal WR, Front PV, Haus, Netz und Speicher mit animierten Leistungspfeilen und Sonnenbahn.*
 
-![Animation (Demo)](docs/screenshots/screensaver-2.1.6-demo.gif)
+![Animation (Demo)](docs/screenshots/screensaver-2.2.3-demo.gif)
 
-*Live-Demo der animierten Szene (v2.1.6): fliessende Leistungspfeile, Sonnenbahn, Batterie-Puls beim Laden/Entladen.*
+*Live-Demo der animierten Szene (v2.2.3): fliessende Leistungspfeile, Sonnenbahn, Batterie-Puls beim Laden/Entladen.*
 
 ## Installation
 

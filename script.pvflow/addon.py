@@ -172,17 +172,17 @@ CID_BATT_PULSE = 370          # Batterie-Puls-Overlay (2 Frames)
 # u=hoch), nur die Farbe ist ueberall amber.
 ARROW_TEX = {
     CID_ARROW_PV_OST: ('rd_amber', 0.00),
-    CID_ARROW_PV_WEST: ('ld_amber', 0.25),
+    CID_ARROW_PV_WEST: ('d_amber', 0.25),
     CID_ARROW_KOSTAL: ('r_ac_long', 0.50),
     CID_ARROW_FRONT: ('ld_ac', 0.75),
     CID_ARROW_GRID_EXP_K: ('rd_exp', 0.00),
     CID_ARROW_GRID_EXP_F: ('d_exp', 0.50),
     CID_ARROW_IMPORT: ('lu_imp', 0.25),
-    CID_ARROW_SURPLUS: ('ld_ac', 0.00),
+    CID_ARROW_SURPLUS: ('ld_sur', 0.00),
     CID_ARROW_CHG: ('d_chg', 0.75),
     CID_ARROW_DIS: ('u_dis', 0.50),
     CID_ARROW_PV3: ('ld_amber', 0.50),
-    CID_ARROW_PV4: ('u_amber', 0.75),
+    CID_ARROW_PV4: ('ru_amber', 0.75),
 }
 
 BATT_FILL_MODES = ('chg', 'dis', 'idle')

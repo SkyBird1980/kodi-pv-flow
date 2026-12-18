@@ -73,9 +73,14 @@ def star_frame(anim_t, i):
 
 
 def dash_frame(anim_t, phase_offset=0.0):
-    """Dash-Flipbook-Frame (0..3) - phase_offset versetzt mehrere Pfeile."""
+    """Dash-Flipbook-Frame (0..3) - phase_offset versetzt mehrere Pfeile.
+
+    Der Generator schiebt das Dash-Muster mit steigendem Frame-Index zum
+    Schwanz hin; die Frames laufen daher zeitinvertiert (3..0), damit der
+    Fluss zur Pfeilspitze hin animiert wird.
+    """
     frac = ((anim_t / DASH_PERIOD) + phase_offset) % 1.0
-    return int(frac * DASH_FRAMES) % DASH_FRAMES
+    return (DASH_FRAMES - 1 - int(frac * DASH_FRAMES)) % DASH_FRAMES
 
 
 def batt_pulse_frame(anim_t):

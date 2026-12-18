@@ -142,7 +142,9 @@ const DIRV = {
 };
 const COLORS = {
   amber: [245, 158, 11], ac: [251, 191, 36], chg: [52, 211, 153],
-  dis: [167, 139, 250], imp: [239, 68, 68], exp: [34, 197, 94]
+  dis: [167, 139, 250], imp: [239, 68, 68], exp: [34, 197, 94],
+  // sur = Textfarbe des Labels "Laden - Ueberschuss" (FF24BFBB)
+  sur: [36, 191, 187]
 };
 
 // 1) Himmel Tag/Nacht (Vollbild 1920x1080, Verlauf wie die Card:
@@ -249,7 +251,10 @@ function makeDashArrow(dir, col, size, phase) {
 // Nur die Pfeile, die das Addon tatsaechlich benutzt (aus 1.7.9 media/).
 const USED = ['d_chg', 'd_exp', 'ld_ac', 'ld_amber', 'lu_imp',
               'rd_amber', 'rd_exp', 'u_dis',
-              'd_amber', 'u_amber'];
+              'd_amber', 'u_amber',
+              // 2.2.3: ru_amber (PV4 -> WR, diagonal) und ld_sur
+              // (Ueberschuss-Pfeil in Label-Farbe FF24BFBB)
+              'ru_amber', 'ld_sur'];
 for (const key of USED) {
   const dir = key.slice(0, key.indexOf('_'));
   const cname = key.slice(key.indexOf('_') + 1);

@@ -8,6 +8,19 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.3 (18.12.2026)
+- [LAYOUT] Hauptwechselrichter und Speicher inklusive
+  Pfeilanordnung mittig unter PV 2 angeordnet (parity zu
+  script.pvflow 2.2.3).
+- [LAYOUT] Pfeil PV 2 zeigt jetzt gerade nach unten;
+  Pfeil PV 4 laeuft von unten links nach oben rechts (neue
+  Textur arrow_ru_amber); Pfeil fuer Ueberschuss in der
+  Text-Farbe von "Laden - Ueberschuss" (neue Textur
+  arrow_ld_sur, FF24BFBB; parity zu script.pvflow).
+- [FIX] Pfeil-Animation lief rueckwaerts: das Dash-Flipbook
+  laeuft jetzt zeitinvertiert - der Fluss animiert in
+  Pfeilrichtung.
+
 v2.2.2
 - Versions-Sync zu script.pvflow 2.2.2 (keine funktionalen
   Aenderungen; der Marker-Fix betrifft nur script.pvflow).

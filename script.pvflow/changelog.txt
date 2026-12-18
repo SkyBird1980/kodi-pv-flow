@@ -8,6 +8,21 @@ Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.3 (18.12.2026)
+- [LAYOUT] Hauptwechselrichter und Speicher inklusive
+  Pfeilanordnung mittig unter PV 2 angeordnet: Kostal- und
+  Batterie-Box sowie die zugehoerigen Pfeile (PV 1-4 zu WR,
+  WR zu Speicher und zurueck, WR zu Haus) neu positioniert.
+- [LAYOUT] Pfeil PV 2 zeigt jetzt gerade nach unten;
+  Pfeil PV 4 laeuft von unten links nach oben rechts (neue
+  Textur arrow_ru_amber); Pfeil fuer Ueberschuss in der
+  Text-Farbe von "Laden - Ueberschuss" (neue Textur
+  arrow_ld_sur, FF24BFBB).
+- [FIX] Pfeil-Animation lief rueckwaerts: die Dash-Striche
+  flossen zum Pfeilschwanz statt zur Pfeilspitze. Das
+  Dash-Flipbook laeuft jetzt zeitinvertiert - der Fluss
+  animiert in Pfeilrichtung.
+
 v2.2.2 (18.12.2026)
 - [FIX] Addon-Start wird nicht mehr von einer alten Marker-Datei
   kapern: die zusaetzliche Marker-Pruefung im Start-Pfad erkannte
