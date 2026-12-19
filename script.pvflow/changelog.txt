@@ -8,6 +8,10 @@ Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.4 (19.12.2026)
+- [CHANGE] Versions-Anpassung an screensaver.pvflow 2.2.4 (Versions-
+  parallelitaet); inhaltlich unveraendert.
+
 v2.2.3 (18.12.2026)
 - [LAYOUT] Hauptwechselrichter und Speicher inklusive
   Pfeilanordnung mittig unter PV 2 angeordnet: Kostal- und

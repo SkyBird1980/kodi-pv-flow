@@ -8,6 +8,11 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.4 (19.12.2026)
+- [CHORE] Vorschau-Screenshots aus resources/screenshots/ entfernt -
+  das Addon-Zip wird dadurch deutlich kleiner. Die Vorschaubilder
+  liegen weiterhin unter docs/screenshots/ im Repository.
+
 v2.2.3 (18.12.2026)
 - [LAYOUT] Hauptwechselrichter und Speicher inklusive
   Pfeilanordnung mittig unter PV 2 angeordnet (parity zu
