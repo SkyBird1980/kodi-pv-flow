@@ -8,6 +8,18 @@ Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.8 (19.12.2026)
+- [CHANGE] Fusszeile-Labels an die HA-Card angeglichen: 'Kostal heute' ->
+  'Haupt-WR heute' bzw. 'Main WR today', 'OpenDTU heute' ->
+  'Balkonkraftwerk heute' bzw. 'Balcony PV today'. I18N-Keys
+  footerKostal/footerOdtu wurden zu footerWr/footerBkw umbenannt; die
+  Settings-IDs lbl_footer_kostal/lbl_footer_odtu bleiben erhalten
+  (Kompatibilitaet bestehender Konfigurationen). Auch die
+  Quelltext-Kommentare (WR-Sektion, Pfeil-Geometrie, Surplus-Logik)
+  und die Settings-Labels (Kategorie 'Kostal WR' -> 'Haupt WR',
+  show_pv3 'dritter Kostal-String' -> 'dritter String') nennen jetzt
+  Haupt-WR bzw. neutral statt Kostal.
+
 v2.2.7 (19.12.2026)
 - [CHANGE] PV-3/PV-4-kWp-Defaults geleert ('' statt '4,60 kWp'): die
   optionalen Boxen sind Platzhalter-Features - es soll kein erfundener

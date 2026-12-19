@@ -7,8 +7,8 @@
   <category label="Addon">
     <setting id="language" type="select" label="Sprache (Anzeigetexte und Zahlenformat)" values="Deutsch|English" default="Deutsch"/>
     <setting id="show_sun_chart" type="bool" label="Sonnenbahn (Strich) anzeigen" default="true"/>
-    <setting id="lbl_footer_kostal" type="text" label="Fusszeile: Kostal-Tagesertrag (leer = Standard, AUS = aus)" default=""/>
-    <setting id="lbl_footer_odtu" type="text" label="Fusszeile: OpenDTU-Tagesertrag (leer = Standard, AUS = aus; folgt der Front-PV-Box)" default=""/>
+    <setting id="lbl_footer_kostal" type="text" label="Fusszeile: Haupt-WR-Tagesertrag (leer = Standard, AUS = aus)" default=""/>
+    <setting id="lbl_footer_odtu" type="text" label="Fusszeile: Balkonkraftwerk-Tagesertrag (leer = Standard, AUS = aus; folgt der Front-PV-Box)" default=""/>
     <setting id="debug_show_all" type="bool" label="Debug: alle Pfeile einblenden (Screenshots)" default="false"/>
     <setting id="ent_autarky" type="text" label="Autarkie-Entität (leer = sensor.wechselrichter_autarky_day)" default=""/>
   </category>
@@ -25,7 +25,7 @@
     <setting id="lbl_pv2_kwp" type="text" label="Beschriftung kWp (leer = Standard)" default=""/>
   </category>
   <category label="PV 3 (optional)">
-    <setting id="show_pv3" type="bool" label="Box anzeigen (dritter Kostal-String)" default="false"/>
+    <setting id="show_pv3" type="bool" label="Box anzeigen (dritter String)" default="false"/>
     <setting id="ent_pv3" type="text" label="DC-Leistung (leer = Box aus)" default=""/>
     <setting id="lbl_pv3_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default=""/>
     <setting id="lbl_pv3_kwp" type="text" label="Beschriftung kWp (leer = Standard)" default=""/>
@@ -36,7 +36,7 @@
     <setting id="lbl_pv4_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default=""/>
     <setting id="lbl_pv4_kwp" type="text" label="Beschriftung kWp (leer = Standard)" default=""/>
   </category>
-  <category label="Kostal WR">
+  <category label="Haupt WR">
     <setting id="show_kostal" type="bool" label="Box anzeigen" default="true"/>
     <setting id="ent_kostal_ac" type="text" label="AC-Leistung" default="sensor.wechselrichter_ac_power"/>
     <setting id="lbl_kostal_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default=""/>

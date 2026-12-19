@@ -148,9 +148,9 @@ Beide haben dieselben Basiseinstellungen:
   `battery_capacity_kwh`).
 - **Autarkie-Entität** (`ent_autarky`, Standard
   `sensor.wechselrichter_autarky_day`)
-- **Fusszeile**: Kostal- und OpenDTU-Tagesertrag anpassbar
-  (`lbl_footer_kostal` / `lbl_footer_odtu`; der OpenDTU-Teil folgt dem
-  Front-PV-Box-Schalter)
+- **Fusszeile**: Haupt-WR- und Balkonkraftwerk-Tagesertrag anpassbar
+  (`lbl_footer_kostal` / `lbl_footer_odtu`; IDs aus Kompatibilitätsgründen
+  erhalten; der Balkonkraftwerk-Teil folgt dem Front-PV-Box-Schalter)
 - **Sonnenbahn**-Bogen an/aus (`show_sun_chart`)
 - **Extra-Entitäten** kommagetrennt (`ent_extra`) für eigene Ergänzungen
 - **Debug-Modus** (`debug_show_all`): blendet alle Boxen, Pfeile und

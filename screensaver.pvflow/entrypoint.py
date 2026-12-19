@@ -96,7 +96,7 @@ CID_ARROW_DIS = 509
 CID_ARROW_EXP_LABEL_K = 510
 CID_ARROW_EXP_LABEL_F = 511
 CID_ARROW_SURPLUS_LABEL = 512
-# Optionale PV-Boxen 3-4 (3. + 4. Kostal-String). PV 1 / PV 2 nutzen
+# Optionale PV-Boxen 3-4 (3. + 4. WR-String). PV 1 / PV 2 nutzen
 # die historischen Ost/West-Controls (Panel 490/491, Label 400/401/402
 # bzw. 410/411/412, Pfeile 500/501) - wie die HA-Card, wo die beiden
 # grossen Haupt-Boxen "PV 1" / "PV 2" heissen.
@@ -138,7 +138,7 @@ CID_BATT_PULSE = 370          # Batterie-Puls-Overlay (2 Frames)
 # Texturen heissen arrow_<basis>_p<phase>.png (4 Phasen, Dash-Flipbook).
 # Versetzte Phasen lassen benachbarte Pfeile asynchron fliessen.
 # Farbpschema wie die HA-Card: ALLE vier PV-DC-Fluesse sind AMBER
-# (PV 1/2/3 fallen nach rechts/unten auf den Kostal WR, PV 4 steigt
+# (PV 1/2/3 fallen nach rechts/unten auf den Haupt-WR, PV 4 steigt
 # von unten links nach oben rechts). Richtung der Pfeile bleibt pro
 # String erhalten (rd=rechts-runter, ld=links-runter, d=runter,
 # u=hoch), nur die Farbe ist ueberall amber.
@@ -877,7 +877,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             hour = time.localtime().tm_hour
             night = hour >= 21 or hour < 7
 
-        # Ueberschuss-Aufteilung bei Netzeinspeisung (Kostal vs. Front).
+        # Ueberschuss-Aufteilung bei Netzeinspeisung (Haupt-WR vs. Front).
         k_ex = f_ex = 0.0
         if grid_exporting:
             ex = -grid
@@ -1198,7 +1198,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
         self._lbl(CID_PANEL_PV_WEST, format_watt(m['dc_pv2'], lang) + ' W')
         self._vis(CID_PANEL_PV_WEST, pv2_on)
 
-        # Optionale PV-Boxen 3-4 (3. + 4. Kostal-String). Erscheinen
+        # Optionale PV-Boxen 3-4 (3. + 4. WR-String). Erscheinen
         # nur, wenn die Box in den Settings aktiviert ist. kWp-Sublabel
         # wie auf der HA-Card (wr3_sub/wr4_sub).
         for key, box_cid, title_cid, wert_cid, kwp_cid, val_key in (
@@ -1245,7 +1245,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             self._show_label(CID_BOX_FRONT_ODTU, t_front_odtu, True)
             self._show_label(CID_BOX_FRONT_WP, t_front_wp, True)
 
-        # Kostal
+        # Haupt-WR
         k_on = self._boxes['kostal']
         self._vis(CID_BOX_PANEL_KOSTAL, k_on)
         self._show_label(CID_BOX_KOSTAL_TITLE, t_kostal_title, k_on)
@@ -1407,18 +1407,18 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                       t['footerPvTotal'], format_watt(m['pv_dc'], lang),
                       t['footerExportToday'],
                       format_kwh(m['exp_day'], lang)))
-        # Tageszeile: Kostal-Ertrag immer; OpenDTU-Ertrag nur wenn die
-        # Front-PV-Box aktiv ist. Beide Textbausteine anpassbar ueber
-        # lbl_footer_kostal / lbl_footer_odtu ('AUS' entfernt den Teil,
-        # beide AUS blendet die ganze Zeile aus).
+        # Tageszeile: Haupt-WR-Ertrag immer; Balkonkraftwerk-Ertrag nur
+        # wenn die Front-PV-Box aktiv ist. Beide Textbausteine anpassbar
+        # ueber lbl_footer_kostal / lbl_footer_odtu ('AUS' entfernt den
+        # Teil, beide AUS blendet die ganze Zeile aus).
         try:
             addon = xbmcaddon.Addon(ADDON_ID)
             k_txt = (addon.getSetting('lbl_footer_kostal') or '').strip()
             o_txt = (addon.getSetting('lbl_footer_odtu') or '').strip()
         except Exception:  # noqa: BLE001
             k_txt = o_txt = ''
-        k_txt = k_txt if k_txt else t['footerKostal']
-        o_txt = o_txt if o_txt else t['footerOdtu']
+        k_txt = k_txt if k_txt else t['footerWr']
+        o_txt = o_txt if o_txt else t['footerBkw']
         parts = []
         if k_txt.upper() != 'AUS':
             parts.append('%s %s' % (k_txt, format_kwh(m['k_day'], lang)))

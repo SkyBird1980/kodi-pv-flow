@@ -23,7 +23,7 @@ import os
 # --------------------------------------------------------------------------
 
 ADDON_ID = 'screensaver.pvflow'
-VERSION = '2.2.7'
+VERSION = '2.2.8'
 
 # Zustands-Strings, die als "nicht vorhanden/unklar" gelten.
 _UNAVAILABLE = ('unavailable', 'unknown', None)
@@ -76,8 +76,8 @@ I18N = {
         'footerAutarky': 'Autarkie heute',
         'footerPvTotal': 'PV gesamt',
         'footerExportToday': 'Einspeisung heute',
-        'footerKostal': 'Kostal heute',
-        'footerOdtu': 'OpenDTU heute',
+        'footerWr': 'Haupt-WR heute',
+        'footerBkw': 'Balkonkraftwerk heute',
         # Fehler / Dialoge / Fenster
         'windowTitle': 'PV Energiefluss',
         'closeButton': 'Beenden',
@@ -115,8 +115,8 @@ I18N = {
         'footerAutarky': 'Self-sufficiency today',
         'footerPvTotal': 'PV total',
         'footerExportToday': 'Export today',
-        'footerKostal': 'Kostal today',
-        'footerOdtu': 'OpenDTU today',
+        'footerWr': 'Main WR today',
+        'footerBkw': 'Balcony PV today',
         'windowTitle': 'PV Energy Flow',
         'closeButton': 'Close',
         'errNoConfig': 'HA address/token not configured (add-on settings)',
