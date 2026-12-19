@@ -441,6 +441,26 @@ finally:
     sys.argv = _old_argv
 ep._remove_return_marker()
 
+# --- Sonnen-Abbildung: KEINE >300-Faltung (Regression v2.2.5) -------------
+# Das alte Folding (azim > 300 -> -60..0) klemmte den Sommer-Sonnenuntergang
+# (Azimut ~305-315) faelschlich auf den linken Rand (wie in der HA-Card bis
+# v20261219g). Ost=90 bis West=270 = volle Breite, ausserhalb geklemmt.
+_x_ost, _, _ = ep.sun_position(0.0, 90.0)
+_x_sued, _, _ = ep.sun_position(45.0, 180.0)
+_x_west, _, _ = ep.sun_position(0.0, 270.0)
+_x_ut, _, _ = ep.sun_position(5.0, 305.0)
+_x_sw, _, _ = ep.sun_position(10.0, 225.0)
+check('Sonne: Ost (Az 90) -> links (x=0.0)', abs(_x_ost - 0.0) < 1e-9)
+check('Sonne: Sued (Az 180) -> Mitte (x=0.5)', abs(_x_sued - 0.5) < 1e-9)
+check('Sonne: West (Az 270) -> rechts (x=1.0)', abs(_x_west - 1.0) < 1e-9)
+check('Sonne: Sommer-Untergang (Az 305) -> rechts (x=1.0)', abs(_x_ut - 1.0) < 1e-9)
+check('Sonne: Suedwest (Az 225) -> x=0.75', abs(_x_sw - 0.75) < 1e-9)
+import chart  # noqa: E402
+_cx_ut, _ = chart.sun_xy(5.0, 305.0)
+check('Bogen: Az 305 -> x=Breite (rechts)', abs(_cx_ut - chart.W) < 1e-6)
+_cx_ost, _ = chart.sun_xy(0.0, 90.0)
+check('Bogen: Az 90 -> x=0 (links)', abs(_cx_ost) < 1e-6)
+
 if FAILS:
     print('%d FEHLER' % len(FAILS))
     sys.exit(1)

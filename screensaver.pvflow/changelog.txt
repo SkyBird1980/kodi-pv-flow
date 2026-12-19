@@ -8,6 +8,13 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.5 (19.12.2026)
+- [FIX] Sonnen-Abbildung: Azimut-Faltung ueber 300 Grad entfernt - der
+  Sommer-Sonnenuntergang (Azimut ~305-315 Grad) wurde faelschlich auf den
+  linken Rand geklemmt. Ost=90 bis West=270 bildet jetzt die volle Breite
+  ab; analog zur HA-Card (v20261219g). Betrifft Sonnenposition und
+  Sonnenlauf-Bogen.
+
 v2.2.4 (19.12.2026)
 - [CHORE] Vorschau-Screenshots aus resources/screenshots/ entfernt -
   das Addon-Zip wird dadurch deutlich kleiner. Die Vorschaubilder

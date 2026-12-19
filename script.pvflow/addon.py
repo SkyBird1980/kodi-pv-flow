@@ -361,10 +361,12 @@ def sun_position(elev, azim):
     das Uebernehmen erfolgt in _render_sun. Alle drei Werte liegen
     im Bereich 0..1 (size zusaetzlich 0.01..0.3).
     """
-    # Horizontal wie die HA-Karte (pv-flow-card.js): Azimut > 300 auf
-    # -60..0 falten (Naehe Nord von West), dann Ost=0 bis West=180.
-    az = azim - 360.0 if azim > 300.0 else azim  # Ost=90, Sued=180, West=270
-    deg = az - 90.0                               # Ost=0, Sued=90, West=180
+    # Horizontal wie die HA-Karte (pv-flow-card.js, Fix v20261219g):
+    # KEINE Faltung bei Azimut > 300 — das alte Folding klemmte den
+    # Sommer-Sonnenuntergang (Azimut ~305-315) faelschlich auf den
+    # linken Rand. Ost=90 bis West=270 = volle Breite; azim > 270
+    # klemmt rechts, azim < 90 links (gewollt).
+    deg = azim - 90.0  # Ost=0, Sued=90, West=180
     screen_x = max(0.0, min(1.0, deg / 180.0))
     # Elevation 0 (Horizont) bis 90 (Zenit): y wandert SUN_Y_HORIZON
     # (unten) nach SUN_Y_ZENIT (oben).

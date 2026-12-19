@@ -35,11 +35,11 @@ _base = None
 def sun_xy(elev, azim):
     """Sonnenmittelpunkt in Pixeln fuer einen Sonnenstand.
 
-    Nutzt dieselbe Azimut-Faltung und dieselbe Y-Formel wie
-    sun_position() in entrypoint.py.
+    Nutzt dieselbe Azimut-Abbildung und dieselbe Y-Formel wie
+    sun_position() in entrypoint.py — KEINE >300-Faltung (Fix v2.2.5:
+    das Folding klemmte den Sommer-Sonnenuntergang faelschlich links).
     """
-    az = azim - 360.0 if azim > 300.0 else azim
-    deg = az - 90.0
+    deg = azim - 90.0
     fx = max(0.0, min(1.0, deg / 180.0))
     frac = max(0.0, min(1.0, elev / 90.0))
     fy = Y_HORIZON - frac * (Y_HORIZON - Y_ZENIT)
