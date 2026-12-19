@@ -8,6 +8,12 @@ Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.10 (19.12.2026)
+- [CHANGE] News-Sektion der addon.xml nachgezogen: Changelog-Digest der
+  Versionen 2.2.0-2.2.9 ergaenzt (die Sektion stand seit v2.1.10; Kodi
+  zeigt sie im Addon-Browser). Ab jetzt wird sie bei jedem Release
+  mitgefuehrt. Kein Verhaltenswechsel - reiner Meta-/Doku-Inhalt.
+
 v2.2.9 (19.12.2026)
 - [NEW] Titel-Zeile 'Balkonkraftwerk' (de) / 'Balcony PV' (en) als
   Ueberschrift der Front-PV-Box - Paritaet zur HA-Card (I18N-Key

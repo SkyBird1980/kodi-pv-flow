@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="screensaver.pvflow" name="PV Energiefluss Bildschirmschoner II" version="2.2.9" provider-name="Stefan / Zwicky">
+<addon id="screensaver.pvflow" name="PV Energiefluss Bildschirmschoner II" version="2.2.10" provider-name="Stefan / Zwicky">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -11,94 +11,61 @@
     <description lang="en">Shows the PV power flow (PV, battery, house, grid) during the Kodi screensaver - feature-parity with the Home Assistant card pv-flow-card: the scene is animated. The sun rotates, clouds drift by during the day, stars twinkle at night, the power arrows flow as dashed lines, and the battery pulses while charging/discharging. The screensaver always runs standalone: it fetches values directly from Home Assistant via REST (address/token/interval in the settings). Any remote key ends the screensaver. Note: This addon was created and maintained entirely with AI assistance (OpenClaw agent "Zwicky").</description>
     <disclaimer lang="de">Nur privat. Benoetigt keine anderen Add-ons - Daten kommen direkt von Home Assistant. Vollstaendig KI-generiert (Code, Grafik, Doku).</disclaimer>
     <platform>all</platform>
-    <news>v2.1.10 (12/12/2026)
-		[fix] Stern 339 (lag mitten im Mond, schimmerte durch den
-		Halo) aus dem Skin entfernt. Die ID bleibt als Luecke
-		reserviert; die Animationslogik laeuft weiter ueber
-		330..347 (17 sichtbare Sterne).
-	</news>
-	<news>v2.1.9 (12/12/2026)
-		[fix] Mond an seiner alten Position: Control 350 sitzt
-		wieder auf Bildmitte (959, 66) wie im Original-Banner.
-		[change] Nacht-Banner und Mond-Grafik neu aus der
-		HA-Card pv-flow-card recreirt: Banner = reiner
-		Himmel-Verlauf #0b1026->#1c2a5e (ohne Mond/Sterne, die
-		uebernehmen die Controls 330-347 und 350); Mond = linker
-		Halbmond mit Gesicht und Halo gemael Card-Spec.
-	</news>
-	<news>v2.1.8 (12/12/2026)
-		[fix] Echter Mond als eigener Control (350, moon.png) wird
-		VOR der Sternen-Animation gezeichnet - die Sterne bleiben
-		sichtbar und der Mond liegt darueber. Der Mond wurde aus
-		dem Nacht-Banner entfernt und separat gerendert.
-		[change] PV-2- und PV-3-Boxen positionstausch; die Pfeile
-		(501/515) wandern mit und zeigen wieder auf den Wechselrichter.
-	</news>
-	<news>v2.1.7 (12/12/2026)
-		[fix] Mond steht jetzt VOR der Sternen-Animation: das
-		Nacht-Banner (Control 301, enthaelt den Mond) wird im
-		Skin nach den Sternen (330-347) gezeichnet - Z-Ordnung =
-		Dokumentreihenfolge. Der Mond wurde sonst von den
-		Sternen-Flipbook-Images ueberdeckt.
-	</news>
-	<news>v2.1.6 (12/12/2026)
-		[fix] Pfeil von PV 2 zum Wechselrichter wieder unter der PV-2-Box.
-		Der v2.1.4-Fix hatte ihn zu weit nach links (an die WR-Oberkante)
-		gezogen. Jetzt gespiegelt wie der PV-1-Pfeil: Schweif unter der
-		PV-2-Box, Spitze zeigt runter-links zum WR.
-	</news>
-	<news>v2.1.5 (12/12/2026)
-		[add] kWp-Unterschriften fuer PV 3 und PV 4 ergaenzt (wie die
-		HA-Card: wr3_sub/wr4_sub). Eigene Steuer-IDs 438/478, neue
-		Settings-Felder lbl_pv3_kwp/lbl_pv4_kwp (Default "4,60 kWp").
-	</news>
-	<news>v2.1.4 (12/12/2026)
-		[fix] Pfeilfarben: Alle vier PV-DC-Pfeile sind jetzt einheitlich
-		amber wie auf der HA-Card (PV 1/PV 2 waren gruen/rot).
-		[fix] Pfeilpositionen: PV 1/PV 2/PV 3/PV 4 zeigen jetzt auf den
-		Kostal WR ( converge auf die WR-Oberkaente statt beliebig).
-		[fix] "Laden - Ueberschuss"-Beschriftung ueberlagert die PV-2-Box
-		nicht mehr (in den freien Raum zwischen WR und Speicher gezogen).
-		[fix] kWp-Unterschriften der PV-Boxen ragen nicht mehr ueber die
-		Box-Unterkante hinaus (Label-Abstaende komprimiert).
-	</news>
-	<news>v2.1.3 (12/12/2026)
-		[fix] PV-Box-Positionen an die HA-Card angepasst: PV 1/PV 2/PV 3
-		ueberlappen sich nicht mehr (PV 3 sitzt jetzt zwischen PV 1 und
-		PV 2 wie auf der Card). Pfeile correspondend nachgezogen.
-		[fix] Settings-Auswertung robust gemacht: leere/unbekannte Werte
-		fallen jetzt auf den Default zurueck (pv3/pv4 standardmaessig
-		aus) statt ueber '!= false' faelschlich anzuzeigen.
-	</news>
-    <news>v2.1.2 (12/12/2026)
-		[fix] Debug-Schalter "alle Pfeile/Boxen zeigen" blendet jetzt
-		auch alle Boxen (Panel + Titel/kWp-Labels) ein, nicht nur die
-		Pfeile. Bisher blieben deaktivierte Boxen trotz Debug-Modus
-		versteckt.
-	</news>
-    <news>v2.1.1 (12/12/2026)
-		[fix] Haupt-Strings heissen jetzt PV 1 / PV 2 (wie die
-		HA-Card) statt PV Ost / PV West. Die bisherigen
-		Ost-/West-Boxen wurden umbenannt, nicht dupliziert -
-		damit gibt es keine ueberlappenden Boxen mehr.
-		[fix] ueberlappende Alt-Controls aus einem
-		fehlerhaften Layout-Pass entfernt (doppelte IDs).
-	</news>
-    <news>v2.1.0 (12/12/2026)
-		[neu] Optionale PV-Boxen PV 3-4 (dritter + vierter
-		Kostal-String), featuregleich zur HA-Card pv-flow-card.
-	</news>
-    <news>v2.0.0 (12/12/2026)
-		[neu] Animierte Szene, featuregleich zur HA-Card
-		pv-flow-card: Sonne mit rotierenden Strahlen,
-		Wolken-Drift am Tag, Sterne-Funkeln in der Nacht,
-		gestrichelte fliessende Leistungspfeile,
-		Batterie-Puls beim Laden/Entladen.
-		[neu] Vollbild-Himmel Tag/Nacht (Verlauf statt
-		einfachem Hintergrund).
-		[change] Addon-ID bleibt screensaver.pvflow -
-		ersetzt die 1.7.x-Version beim Update.
-	</news>
+    <news>v2.2.10 (19/12/2026)
+- [CHANGE] News-Sektion nachgezogen: Changelog-Digest der Versionen
+2.2.0-2.2.9 ergaenzt (diese Sektion stand seit v2.1.10); die News-
+Sektion wird ab jetzt bei jedem Release aktualisiert.
+
+v2.2.9 (19/12/2026)
+- [NEW] Titel-Zeile 'Balkonkraftwerk' (de) / 'Balcony PV' (en) als
+Ueberschrift der Front-Box - Paritaet zur HA-Card; neues Feld
+lbl_front_title (leer = Standard, AUS = aus).
+- [CHANGE] Settings-Kategorie 'Front PV' -> 'Balkonkraftwerk';
+Settings-Bereich 'Zusaetzliche Entitaeten' (ent_extra) entfernt.
+
+v2.2.8 (19/12/2026)
+- [CHANGE] Fusszeile an die HA-Card angeglichen: 'Haupt-WR heute' /
+'Main WR today' und 'Balkonkraftwerk heute' / 'Balcony PV today';
+Kommentare und Settings-Labels (Kategorie 'Haupt WR') mitgezogen.
+
+v2.2.7 (19/12/2026)
+- [CHANGE] PV-3/PV-4-kWp-Defaults geleert: optionale Platzhalter-Boxen
+sollen keine erfundenen Anzeigewerte vorschlagen (universell nutzbar).
+
+v2.2.6 (19/12/2026)
+- [CHANGE] Box-Titel 'Kostal WR' -> 'Haupt WR' (de) / 'Main WR' (en).
+
+v2.2.5 (19/12/2026)
+- [FIX] Sonnen-Abbildung: Azimut-Faltung ueber 300 Grad entfernt - der
+Sommer-Sonnenuntergang wurde faelschlich am linken Rand geklemmt.
+
+v2.2.4 (19/12/2026)
+- [CHANGE] Versions-Sync beider Addons; bei screensaver.pvflow zusaetz-
+zlich Zip-Cleanup (Vorschau-Screenshots aus resources/ entfernt).
+
+v2.2.3 (18/12/2026)
+- [LAYOUT] Hauptwechselrichter, Speicher und Pfeilanordnung mittig
+unter PV 2 neu angeordnet; neue Pfeil-Texturen (arrow_ru_amber,
+arrow_ld_sur).
+- [FIX] Pfeil-Animation lief rueckwaerts - das Dash-Flipbook laeuft
+jetzt zeitinvertiert, der Fluss animiert in Pfeilrichtung.
+
+v2.2.2 (18/12/2026)
+- [FIX] Addon-Start wird nicht mehr von einem alten Rueckkehr-Marker
+gekappt (Marker-Fix betrifft script.pvflow; screensaver nur
+Versions-Sync).
+
+v2.2.1 (18/12/2026)
+- [FIX] Log-Spam 'Non-Existent Control' beendet: gueltige Control-IDs
+werden pro Start aus den Skin-XMLs eingesammelt und vorgefiltert;
+Rueckkehr-Marker-Pad jetzt ueber xbmcvfs.translatePath.
+
+v2.2.0 (18/12/2026)
+- [NEW] Sprache umstellbar (Deutsch/English): alle Anzeigetexte und
+das Zahlenformat schalten um.
+- [CHANGE] Label-Defaults in den Einstellungen sind jetzt leer:
+leer = Sprach-Default, Text = eigene Ueberschreibung, AUS = Label aus.
+</news>
     <assets>
       <icon>icon.png</icon>
     </assets>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.pvflow" name="PV Energiefluss" version="2.2.9" provider-name="Stefan / Zwicky">
+<addon id="script.pvflow" name="PV Energiefluss" version="2.2.10" provider-name="Stefan / Zwicky">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -11,151 +11,61 @@
     <summary lang="en">PV power flow as a fullscreen addon - animated scene, autonomous data via REST from Home Assistant</summary>
     <description lang="de">Zeigt den PV-Energiefluss (PV 1-4, Haupt WR, Balkonkraftwerk, Haus, Batterie, Netz) als Vollbild-Fenster - featuregleich zur Home-Assistant-Karte pv-flow-card: Die Szene ist animiert. Die Sonne dreht sich, Wolken ziehen am Tag vorbei, nachts funkeln Sterne, die Leistungspfeile fliessen als gestrichelte Linien und die Batterie pulsiert waehrend Laden/Entladen. Im Addon-Menue starten, mit dem Close-Button unten rechts (oder Escape/Back) wieder schliessen. Das Addon laeuft immer eigenstaendig: Es holt die Werte direkt per REST aus Home Assistant (Adresse/Token/Intervall in den Einstellungen). Keine anderen Add-ons noetig. Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt und gepflegt (OpenClaw-Agent "Zwicky").</description>
     <description lang="en">Shows the PV power flow (PV 1-4, Main WR, balcony PV, house, battery, grid) as a fullscreen window - feature-parity with the Home Assistant card pv-flow-card: the scene is animated. The sun rotates, clouds drift by during the day, stars twinkle at night, the power arrows flow as dashed lines, and the battery pulses while charging/discharging. Launch it from the addons menu, close it with the close button at the bottom right (or Escape/Back). The addon always runs standalone: it fetches values directly from Home Assistant via REST (URL/token/interval in the addon settings). No other addons required. Note: This addon was created and maintained entirely with AI assistance (OpenClaw agent "Zwicky").</description>
-    <news>v2.1.10 (12/12/2026)
-		[fix] Stern 339 (lag mitten im Mond, schimmerte durch den
-		Halo) aus dem Skin entfernt. Die ID bleibt als Luecke
-		reserviert; die Animationslogik laeuft weiter ueber
-		330..347 (17 sichtbare Sterne).
-	</news>
-	<news>v2.1.9 (12/12/2026)
-		[fix] Mond an seiner alten Position: Control 350 sitzt
-		wieder auf Bildmitte (959, 66) wie im Original-Banner.
-		[change] Nacht-Banner und Mond-Grafik neu aus der
-		HA-Card pv-flow-card recreirt: Banner = reiner
-		Himmel-Verlauf #0b1026->#1c2a5e (ohne Mond/Sterne, die
-		uebernehmen die Controls 330-347 und 350); Mond = linker
-		Halbmond mit Gesicht und Halo gemael Card-Spec.
-	</news>
-	<news>v2.1.8 (12/12/2026)
-		[fix] Echter Mond als eigener Control (350, moon.png) wird
-		VOR der Sternen-Animation gezeichnet - die Sterne bleiben
-		sichtbar und der Mond liegt darueber. Der Mond wurde aus
-		dem Nacht-Banner entfernt und separat gerendert.
-		[change] PV-2- und PV-3-Boxen positionstausch; die Pfeile
-		(501/515) wandern mit und zeigen wieder auf den Wechselrichter.
-	</news>
-	<news>v2.1.7 (12/12/2026)
-		[fix] Mond steht jetzt VOR der Sternen-Animation: das
-		Nacht-Banner (Control 301, enthaelt den Mond) wird im
-		Skin nach den Sternen (330-347) gezeichnet - Z-Ordnung =
-		Dokumentreihenfolge. Der Mond wurde sonst von den
-		Sternen-Flipbook-Images ueberdeckt.
-		[fix] Close-Button (Control 390) von L=88.5% auf L=80%
-		versetzt: liegt damit links neben der Uhr (Label 312,
-		rechtsbuendig) und nicht mehr in ihrer Quere.
-	</news>
-	<news>v2.1.6 (12/12/2026)
-		[change] Komplett an screensaver.pvflow 2.1.6 angeglichen:
-		animierte Szene (Sonne mit Strahlenkranz, Wolken-Drift,
-		Sterne-Funkeln, gestrichelte fliessende Pfeile, Batterie-
-		Puls) im 0.1-s-Takt; PV-Boxen heissen jetzt PV 1 / PV 2
-		statt PV Ost / PV West, optional PV 3 / PV 4 mit
-		kWp-Unterschriften; alle vier PV-Pfeile amber (Card-
-		Paritaet) und auf den Kostal WR ausgerichtet; Debug-Modus
-		"alle Pfeile/Boxen zeigen" (debug_show_all). Plugin-Start,
-		Close-Button und Rueckkehr-Helper bleiben erhalten.
-		[fix] Close-Button-Control-ID 330 -> 390 (330 ist im
-		Screensaver-Skin der erste Stern; keine ID-Kollision mehr).
-	</news>
-	<news>v2.0.12 (11/12/2026)
-		[fix] Kurzes MyPrograms-Aufblitzen vor dem Sprung zu Home:
-		Der Helper wartete blind 1.5 s. Jetzt Polling auf den
-		Fenster-Wechsel und sofortiger ReplaceWindow - Aufblitzen
-		nur noch sehr kurz.
-	</news>
-	<news>v2.0.11 (11/12/2026)
-		[fix] Nach dem Beenden landete man weiter in MyPrograms:
-		ActivateWindow aus dem Helper wurde von Kodi stillschweigend
-		abgelehnt/ueberlagert. Jetzt ReplaceWindow statt ActivateWindow
-		(ersetzt das kaputte Plugin-Listing-Fenster, Zurueckfallen
-		unmoeglich) + Verifikation mit bis zu 8 Versuchen.
-	</news>
-	<news>v2.0.10 (11/12/2026)
-		[fix] Endlosschleife wirklich behoben - Urasache gefunden:
-		Kodi 22 legt die Plugin-URL bei Skript-Starten auf sys.argv[0]
-		(nicht argv[1]); die Helper-Erkennung scannte aber nur argv[1:]
-		und uebersah das Return-Token damit in jeder Version. Jetzt wird
-		das gesamte sys.argv gescannt. Marker-Datei wandert nach
-		special://temp/ (beschreibbar) +Exceptions werden geloggt.
-	</news>
-	<news>v2.0.9 (11/12/2026)
-		[fix] Endlosschleife endgueltig: Kodi uebergibt den Rueckkehr-
-		Pfad offenbar NICHT in sys.argv - die Helper-Erkennung laeuft
-		seit v2.0.6 ins Leere. Jetzt deterministisch ueber eine
-		Marker-Datei: die Hauptinstanz schreibt das Ziel vor dem
-		RunPlugin-Start, der Helper konsumiert sie beim Start. Im
-		Helper-Modus oeffnet sich zu keinem Zeitpunkt ein Fenster.
-	</news>
-	<news>v2.0.8 (11/12/2026)
-		[fix] Endlosschleife beim Beenden jetzt wirklich behoben:
-		Kodi 22 uebergibt dem Rueckkehr-Helper die volle Plugin-URL
-		('plugin://script.pvflow/return-&lt;id&gt;') - das Erkennungs-
-		pattern sucht jetzt passend dazu, und wenn ein Helper-Modus
-	
-erkannt wird, oeffnet nie wieder ein Fenster (Loop-Schutz mit
-		Fallback auf den Homescreen).
-	</news>
-	<news>v2.0.7 (11/12/2026)
-		[fix] Kritischer Fix: der Rueckkehr-Helper hat seinen eigenen
-		Modus nicht erkannt (falsches sys.argv-Argument geprueft) und
-		deshalb beim Start das Hauptfenster wieder geoeffnet -
-		Endlosschleife, Addon liess sich nicht mehr beenden. Jetzt wird
-	
-da jedes Argument geprueft; im Helper-Modus oeffnet nie ein
-		Fenster.
-	</news>
-	<news>v2.0.6 (11/12/2026)
-		[fix] Fehlergeraeusche beim Beenden beseitigt: ActivateWindow
-		aus dem laufenden Skript wurde von kodies Busy-Dialog abgelehnt
-		(jeder Versuch = Fehlereton). Jetzt startet eine kleine
-		Helper-Instanz per RunPlugin, die erst nach Skript-Ende zum
-		Zielfenster zurueckkehrt.
-	</news>
-	<news>v2.0.5 (11/12/2026)
-		[fix] Return-Path: MyPrograms (10001) zeigt nach dem Plugin-
-		Start das kaputte plugin://-Listing - dorthin zurueckzukehren
-		ist sinnlos. Jetzt: wenn das Startfenster MyPrograms war, geht
-	
-das Addon direkt zum Homescreen (10000) zurueck.
-	</news>
-	<news>v2.0.4 (11/12/2026)
-		[fix] Return-Path: ein ActivateWindow nach 0.3 s verliert
-		gegen das Plugin-Fenster-Refresh von Kodi - jetzt Retry-Loop
-		bis zu ~3 s mit Pruefung des aktuellen Fensters.
-		[fix] Debug-Log: prev_window-Wert + Fensterwechsel wird
-		eintraegiert (Diagnose).
-		[chore] Nicht existierende Controls 422/466/467 entfernt
-		(Exzeptionen 'Non-Existent Control' im Log).
-	</news>
-	<news>v2.0.3 (11/12/2026)
-		[fix] Return-Path-Fix: Kodi 21+ oeffnet beim Start eines
-		Pluginsource-Addons zuerst das virtuelle Fenster 146 ('Programm
-		Addons') - das wird jetzt uebersprungen, zurueck gesprungen wird
-		zum tatsaechlichen Startfenster (z. B. Homescreen).
-	</news>
-	<news>v2.0.2 (11/12/2026)
-		[fix] Sackgassen-Rueckkehr behoben: nach dem Start vom
-		Homescreen wurde zunaechst die Programm-Listenansicht
-		('Programm Addons') gemerkt - zurueck gesprungen wird jetzt
-		nur zu stabilen Fenstern (Homescreen etc.), sonst Homescreen.
-		[change] Close-Button heiisst jetzt 'Beenden'.
-	</news>
-	<news>v2.0.1 (11/12/2026)
-		[fix] Ruecksprung zum Ursprungsfenster: die Fenster-ID wird
-		vor dem Oeffnen gemerkt und danach gezielt wieder aktiviert
-		(statt ActivateWindow(10000)).
-		[fix] Close-Button liegt nicht mehr ueber der Uhr: Uhr wurde
-		verkuarzt und der Button leicht nach rechts/unten verschoben.
-	</news>
-	<news>v2.0.0 (11/12/2026)
-		Kompletter Neuaufbau auf Basis des Bildschirmschoner-Stands
-		(screensaver.pvflow 1.7.x): autonome Daten per REST aus Home
-		Assistant (kein Service, keine State-Datei), konfigurierbare
-		Boxen/Entitaeten/Labels, Sonne und Sonnenbahn. Start aus dem
-		Addon-Menue; Schliessen per Close-Button unten rechts. Die
-		fruehere v1.x-Reihe (Overlay + Service) wird nicht weiter-
-		gefuehrt.
-	</news>
+    <news>v2.2.10 (19/12/2026)
+- [CHANGE] News-Sektion nachgezogen: Changelog-Digest der Versionen
+2.2.0-2.2.9 ergaenzt (diese Sektion stand seit v2.1.10); die News-
+Sektion wird ab jetzt bei jedem Release aktualisiert.
+
+v2.2.9 (19/12/2026)
+- [NEW] Titel-Zeile 'Balkonkraftwerk' (de) / 'Balcony PV' (en) als
+Ueberschrift der Front-Box - Paritaet zur HA-Card; neues Feld
+lbl_front_title (leer = Standard, AUS = aus).
+- [CHANGE] Settings-Kategorie 'Front PV' -> 'Balkonkraftwerk';
+Settings-Bereich 'Zusaetzliche Entitaeten' (ent_extra) entfernt.
+
+v2.2.8 (19/12/2026)
+- [CHANGE] Fusszeile an die HA-Card angeglichen: 'Haupt-WR heute' /
+'Main WR today' und 'Balkonkraftwerk heute' / 'Balcony PV today';
+Kommentare und Settings-Labels (Kategorie 'Haupt WR') mitgezogen.
+
+v2.2.7 (19/12/2026)
+- [CHANGE] PV-3/PV-4-kWp-Defaults geleert: optionale Platzhalter-Boxen
+sollen keine erfundenen Anzeigewerte vorschlagen (universell nutzbar).
+
+v2.2.6 (19/12/2026)
+- [CHANGE] Box-Titel 'Kostal WR' -> 'Haupt WR' (de) / 'Main WR' (en).
+
+v2.2.5 (19/12/2026)
+- [FIX] Sonnen-Abbildung: Azimut-Faltung ueber 300 Grad entfernt - der
+Sommer-Sonnenuntergang wurde faelschlich am linken Rand geklemmt.
+
+v2.2.4 (19/12/2026)
+- [CHANGE] Versions-Sync beider Addons; bei screensaver.pvflow zusaetz-
+zlich Zip-Cleanup (Vorschau-Screenshots aus resources/ entfernt).
+
+v2.2.3 (18/12/2026)
+- [LAYOUT] Hauptwechselrichter, Speicher und Pfeilanordnung mittig
+unter PV 2 neu angeordnet; neue Pfeil-Texturen (arrow_ru_amber,
+arrow_ld_sur).
+- [FIX] Pfeil-Animation lief rueckwaerts - das Dash-Flipbook laeuft
+jetzt zeitinvertiert, der Fluss animiert in Pfeilrichtung.
+
+v2.2.2 (18/12/2026)
+- [FIX] Addon-Start wird nicht mehr von einem alten Rueckkehr-Marker
+gekappt (Marker-Fix betrifft script.pvflow; screensaver nur
+Versions-Sync).
+
+v2.2.1 (18/12/2026)
+- [FIX] Log-Spam 'Non-Existent Control' beendet: gueltige Control-IDs
+werden pro Start aus den Skin-XMLs eingesammelt und vorgefiltert;
+Rueckkehr-Marker-Pad jetzt ueber xbmcvfs.translatePath.
+
+v2.2.0 (18/12/2026)
+- [NEW] Sprache umstellbar (Deutsch/English): alle Anzeigetexte und
+das Zahlenformat schalten um.
+- [CHANGE] Label-Defaults in den Einstellungen sind jetzt leer:
+leer = Sprach-Default, Text = eigene Ueberschreibung, AUS = Label aus.
+</news>
     <disclaimer lang="de">Nur privat. Home-Assistant-Zugangsdaten werden lokal in den Addon-Einstellungen gespeichert. Vollstaendig KI-generiert (Code, Grafik, Doku).</disclaimer>
     <platform>all</platform>
     <assets>
