@@ -7,20 +7,12 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 | Addon | Version | Typ |
 |---|---|---|
 | `script.pvflow` - PV Energiefluss | 2.2.3 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
-| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.3 | Bildschirmschoner (animiert, featuregleich zur HA-Card) - **Beta**, Nachfolger des alten `screensaver.pvflow` (1.7.x), gleiche Addon-ID |
+| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.3 | Bildschirmschoner (animiert, featuregleich zur HA-Card) |
 | `repository.kodipvflow` - PV Energiefluss Repo | 1.1.0 | Repository-Add-on (Update-Kanal fuer beide Addons; `addons.xml` + Checksumme werden von `build_repo.ps1` generiert) |
 
 Installierbare ZIPs pro Version liegen in
 [`dist/`](dist/) — Addon-Zips unter `dist/<Addon-ID>/`, z. B.
 `dist/screensaver.pvflow/screensaver.pvflow-2.2.3.zip`.
-
-> **ℹ️ Beta-Hinweis zum Bildschirmschoner:** Die 2.x-Reihe ist die
-> Weiterentwicklung des alten Bildschirmschoners (1.7.x-Reihe) und
-> fuehrt **dieselbe Addon-ID `screensaver.pvflow`**. Ein Update
-> ersetzt daher die 1.7.x-Version (einstellungen bleiben erhalten).
-> Pflege und Releases erfolgen in diesem Repository
-> (`kodi-pv-flow`); das frühere Zweit-Repo `kodi-pv-flow2` ist
-> eingefroren.
 
 Beide Addons können **parallel installiert** bleiben — sie haben eigene
 Einstellungen und holen ihre Daten unabhängig voneinander per REST aus
@@ -192,8 +184,7 @@ script.pvflow/        # Vollbild-Addon (ab 2.1.0: featuregleich zum
     settings.xml      # HA-URL, Token, Intervall, Boxen/Entitaeten/Labels
     skins/            # main.xml (1080p/720p) + media/
 
-screensaver.pvflow/   # Bildschirmschoner-Addon (Beta, ID bleibt
-                      # screensaver.pvflow; ersetzt die 1.7.x-Reihe)
+screensaver.pvflow/   # Bildschirmschoner-Addon
   entrypoint.py       # screensaver.xml-Fenster + REST-Polling
   scene.py            # Animations-Logik (Frame-Bereiche, rein testbar)
   chart.py            # Sonnenbahn-Berechnung (PNG-Generator)
