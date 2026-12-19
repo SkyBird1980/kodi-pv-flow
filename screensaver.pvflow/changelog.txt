@@ -8,6 +8,12 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.7 (19.12.2026)
+- [CHANGE] PV-3/PV-4-kWp-Defaults geleert ('' statt '4,60 kWp'): die
+  optionalen Boxen sind Platzhalter-Features - es soll kein erfundener
+  Anzeigewert vorgeschlagen werden (universelle Nutzbarkeit, analog zur
+  HA-Card v20261219k). Eigenen Wert per lbl_pv3_kwp/lbl_pv4_kwp setzen.
+
 v2.2.6 (19.12.2026)
 - [CHANGE] Box-Titel an die HA-Card angeglichen: 'Kostal WR' -> 'Haupt
   WR' (de) bzw. 'Main WR' (en). Settings-Kategorie 'Kostal WR' und

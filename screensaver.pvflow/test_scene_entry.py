@@ -261,12 +261,12 @@ m_pv = {'night': False, 'sun_elev': None, 'sun_az': None,
 _ctrls[ep.CID_PV3_KWP] = FakeCtrl(ep.CID_PV3_KWP)
 _ctrls[ep.CID_PV4_KWP] = FakeCtrl(ep.CID_PV4_KWP)
 dlg._render_panels(m_pv, FakeAddon())
-check('pv3: kWp-Label sichtbar mit Default-Text',
+check('pv3: kWp-Label ohne Default (Text leer, Box an)',
       _ctrls[ep.CID_PV3_KWP]._visible
-      and _ctrls[ep.CID_PV3_KWP]._label == '4,60 kWp')
-check('pv4: kWp-Label sichtbar mit Default-Text',
+      and _ctrls[ep.CID_PV3_KWP]._label == '')
+check('pv4: kWp-Label ohne Default (Text leer, Box an)',
       _ctrls[ep.CID_PV4_KWP]._visible
-      and _ctrls[ep.CID_PV4_KWP]._label == '4,60 kWp')
+      and _ctrls[ep.CID_PV4_KWP]._label == '')
 dlg._boxes['pv3'] = False
 dlg._boxes['pv4'] = False
 dlg._render_panels(m_pv, FakeAddon())
@@ -327,13 +327,14 @@ check('i18n: de -> Texte zurueckgesetzt',
       _ctrls[ep.CID_BATT_CHG]._label == 'Lädt'
       and _ctrls[ep.CID_WINDOW_TITLE]._label == 'PV Energiefluss')
 
-# Render-Pfad mit Englisch: kWp-Default im englischen Format.
+# Render-Pfad mit Englisch: PV-3/4-kWp-Defaults sind leer (keine
+# erfundenen Anzeigewerte - universelle Nutzbarkeit).
 dlg._lang = 'en'
 dlg._boxes['pv3'] = True
 _ctrls[ep.CID_PV3_KWP] = FakeCtrl(ep.CID_PV3_KWP)
 dlg._render_panels(m_pv, FakeAddonLang('English'))
-check('i18n: en -> kWp-Label mit englischem Dezimalpunkt',
-      _ctrls[ep.CID_PV3_KWP]._label == '4.60 kWp')
+check('i18n: en -> kWp-Default leer (kein erfundener Wert)',
+      _ctrls[ep.CID_PV3_KWP]._label == '')
 dlg._boxes['pv3'] = False
 dlg._lang = 'de'
 

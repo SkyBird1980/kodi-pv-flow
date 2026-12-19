@@ -133,8 +133,9 @@ Beide haben dieselben Basiseinstellungen:
 - **Entitäten pro Box** (eigenes Feld je Wert; leeres Feld = Kanal/Box aus,
   `AUS` in Beschriftungsfeldern blendet den Text aus)
 - **kWp-Unterschriften** je PV-Box (`lbl_pv1_kwp` … `lbl_pv4_kwp`;
-  leer = Default der gewählten Sprache, z. B. `6,15 kWp` bzw.
-  `6.15 kWp`; `AUS` blendet aus)
+  `AUS` blendet aus). PV 1/PV 2: leer = Default der gewählten Sprache
+  (`6,15 kWp` bzw. `6.15 kWp`). PV 3/PV 4 (optionale Boxen): Default
+  leer — eigenen Wert pro Anlage eintragen.
 - **Speicher-Beschriftung** — Name und Gesamtkapazität sind getrennte
   Felder: `lbl_batt_name` (leer = Default der gewählten Sprache, z. B.
   `Speicher`/`Battery`; `AUS` blendet die Zeile aus) und
