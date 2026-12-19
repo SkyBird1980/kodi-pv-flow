@@ -33,7 +33,7 @@ Home Assistant.
 
 ![PV Energiefluss Bildschirmschoner II](docs/screenshots/screensaver-2.2.3.png)
 
-*PV Energiefluss Bildschirmschoner II (v2.2.3): PV 1–4 mit kWp-Unterschriften, Haupt WR, Front PV, Haus, Netz und Speicher mit animierten Leistungspfeilen und Sonnenbahn.*
+*PV Energiefluss Bildschirmschoner II (v2.2.3): PV 1–4 mit kWp-Unterschriften, Haupt WR, Balkonkraftwerk, Haus, Netz und Speicher mit animierten Leistungspfeilen und Sonnenbahn.*
 
 ![Animation (Demo)](docs/screenshots/screensaver-2.2.3-demo.gif)
 
@@ -41,7 +41,7 @@ Home Assistant.
 
 ![PV Energiefluss Overlay (Echtbetrieb)](docs/screenshots/script-2.2.3.png)
 
-*PV Energiefluss (script.pvflow v2.2.3) im Echtbetrieb: PV 1–4 mit kWp-Unterschriften, Haupt WR, OpenDTU, Haus, Netz und Speicher mit Leistungspfeilen; Tagesstatistik (Autarkie, Einspeisung, Tagesertraege) in der Fusszeile.*
+*PV Energiefluss (script.pvflow v2.2.3) im Echtbetrieb: PV 1–4 mit kWp-Unterschriften, Haupt WR, Balkonkraftwerk, Haus, Netz und Speicher mit Leistungspfeilen; Tagesstatistik (Autarkie, Einspeisung, Tagesertraege) in der Fusszeile.*
 
 ## Installation
 
@@ -128,7 +128,7 @@ Beide Addons haben eigene Einstellungen (Kodi → Addons → Einstellungen):
 
 Beide haben dieselben Basiseinstellungen:
 
-- **Boxen** einzeln an/aus (PV 1–4, Kostal, Front PV, Haus, Netz,
+- **Boxen** einzeln an/aus (PV 1–4, Haupt WR, Balkonkraftwerk, Haus, Netz,
   Speicher) — ausblenden blendet Grafik, Beschriftungen und Pfeile aus
 - **Entitäten pro Box** (eigenes Feld je Wert; leeres Feld = Kanal/Box aus,
   `AUS` in Beschriftungsfeldern blendet den Text aus)
@@ -150,9 +150,8 @@ Beide haben dieselben Basiseinstellungen:
   `sensor.wechselrichter_autarky_day`)
 - **Fusszeile**: Haupt-WR- und Balkonkraftwerk-Tagesertrag anpassbar
   (`lbl_footer_kostal` / `lbl_footer_odtu`; IDs aus Kompatibilitätsgründen
-  erhalten; der Balkonkraftwerk-Teil folgt dem Front-PV-Box-Schalter)
+  erhalten; die Zeile folgt dem Balkonkraftwerk-Box-Schalter)
 - **Sonnenbahn**-Bogen an/aus (`show_sun_chart`)
-- **Extra-Entitäten** kommagetrennt (`ent_extra`) für eigene Ergänzungen
 - **Debug-Modus** (`debug_show_all`): blendet alle Boxen, Pfeile und
   Labels ein — für Layout-Prüfung
 

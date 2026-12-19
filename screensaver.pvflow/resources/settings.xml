@@ -8,7 +8,7 @@
     <setting id="language" type="select" label="Sprache (Anzeigetexte und Zahlenformat)" values="Deutsch|English" default="Deutsch"/>
     <setting id="show_sun_chart" type="bool" label="Sonnenbahn (Strich) anzeigen" default="true"/>
     <setting id="lbl_footer_kostal" type="text" label="Fusszeile: Haupt-WR-Tagesertrag (leer = Standard, AUS = aus)" default=""/>
-    <setting id="lbl_footer_odtu" type="text" label="Fusszeile: Balkonkraftwerk-Tagesertrag (leer = Standard, AUS = aus; folgt der Front-PV-Box)" default=""/>
+    <setting id="lbl_footer_odtu" type="text" label="Fusszeile: Balkonkraftwerk-Tagesertrag (leer = Standard, AUS = aus; folgt der Balkonkraftwerk-Box)" default=""/>
     <setting id="debug_show_all" type="bool" label="Debug: alle Pfeile einblenden (Screenshots)" default="false"/>
     <setting id="ent_autarky" type="text" label="Autarkie-Entität (leer = sensor.wechselrichter_autarky_day)" default=""/>
   </category>
@@ -41,7 +41,7 @@
     <setting id="ent_kostal_ac" type="text" label="AC-Leistung" default="sensor.wechselrichter_ac_power"/>
     <setting id="lbl_kostal_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default=""/>
   </category>
-  <category label="Front PV">
+  <category label="Balkonkraftwerk">
     <setting id="show_front_pv" type="bool" label="Box anzeigen (inkl. Pfeile)" default="true"/>
     <setting id="ent_front_ac" type="text" label="AC gesamt" default="sensor.opendtu_ac_power"/>
     <setting id="ent_front_ch1" type="text" label="Kanal 1 Entitaet (leer = Kanal aus)" default="sensor.front_ch1_power"/>
@@ -52,6 +52,7 @@
     <setting id="lbl_front_ch3" type="text" label="Kanal 3 Beschriftung (leer = CH3, AUS = aus)" default=""/>
     <setting id="ent_front_ch4" type="text" label="Kanal 4 Entitaet (leer = Kanal aus)" default="sensor.front_ch4_power"/>
     <setting id="lbl_front_ch4" type="text" label="Kanal 4 Beschriftung (leer = CH4, AUS = aus)" default=""/>
+    <setting id="lbl_front_title" type="text" label="Beschriftung Titel (leer = Standard, AUS = aus)" default=""/>
     <setting id="lbl_front_odtu" type="text" label="Beschriftung Herstellerzeile (leer = Standard, AUS = aus)" default=""/>
     <setting id="lbl_front_wp" type="text" label="Beschriftung Wp-Zeile (leer = Standard)" default=""/>
   </category>
@@ -78,8 +79,5 @@
     <setting id="ent_batt_kwh" type="text" label="Aktueller Inhalt (kWh-Entitaet, optional)" default=""/>
     <setting id="lbl_batt_name" type="text" label="Beschriftung Name (leer = Standard, AUS = aus)" default=""/>
     <setting id="batt_capacity_kwh" type="text" label="Gesamtkapazitaet (kWh, 0 = nicht gesetzt)" default="0"/>
-  </category>
-  <category label="Zusaetzliche Entitaeten">
-    <setting id="ent_extra" type="text" label="Weitere Entitaeten (Komma-getrennt)" default=""/>
   </category>
 </settings>

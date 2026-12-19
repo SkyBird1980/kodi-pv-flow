@@ -179,13 +179,12 @@ ENTITIES_BASE = [
     'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
 ]
 
-# Front-PV-Kanaele: Channel-Nummern (bis zu 4, jeder einzeln
+# Balkonkraftwerk-Kanaele: Channel-Nummern (bis zu 4, jeder einzeln
 # konfigurier- und ausblendbar).
 FRONT_CHANNELS = ('1', '2', '3', '4')
 
 # Default-Entitaeten pro Box (wie settings.xml-Defaults).
-# Jede Entitaet hat ein eigenes Settings-Feld (kein Komma-Format mehr);
-# ent_extra bleibt die Ausnahme (Kommagetrennt fuer mehrere Extras).
+# Jede Entitaet hat ein eigenes Settings-Feld (kein Komma-Format).
 BOX_DEFAULTS = {
     'pv1': 'sensor.wechselrichter_dc1_power',
     'pv2': 'sensor.wechselrichter_dc2_power',
@@ -213,7 +212,7 @@ def entities_from(addon):
     """Entitaeten-Liste aus den Settings zusammenstellen.
 
     Jede Box-Entitaet liegt in einem eigenen Settings-Feld
-    ('ent_<key>', kein Komma-Format); ent_extra bleibt kommagetrennt.
+    ('ent_<key>').
     """
     ents = list(ENTITIES_BASE)
     for key, default in BOX_DEFAULTS.items():
@@ -227,11 +226,6 @@ def entities_from(addon):
         elif default:
             ents.append(default)
         # Leerer Default (pv3/pv4): nichts abfragen, Box bleibt aus.
-    try:
-        extra = (addon.getSetting('ent_extra') or '').strip()
-    except Exception:  # noqa: BLE001
-        extra = ''
-    ents.extend(e.strip() for e in extra.split(',') if e.strip())
     return ents
 
 
@@ -268,6 +262,7 @@ CID_WINDOW_TITLE = 310
 # LABEL_DEFAULTS bleibt die deutsche Referenz.
 LABEL_KEYS = ('pv1_title', 'pv1_kwp', 'pv2_title', 'pv2_kwp',
               'pv3_title', 'pv3_kwp', 'pv4_title', 'pv4_kwp',
+              'front_title',
               'front_odtu', 'front_wp', 'kostal_title', 'haus_title',
               'haus_verbr', 'netz_title', 'batt_name')
 LABEL_DEFAULTS = {k: I18N['de'][k] for k in LABEL_KEYS}
@@ -1155,6 +1150,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
     def _render_panels(self, m, addon):
         lang = getattr(self, '_lang', 'de')
         # Box-Texte aus den Settings (pro Label-Feld konfigurierbar).
+        t_front_title = label_from(addon, 'front_title')
         t_front_odtu = label_from(addon, 'front_odtu')
         t_front_wp = label_from(addon, 'front_wp')
         t_kostal_title = label_from(addon, 'kostal_title')
@@ -1175,6 +1171,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             'pv2_title': t_pv2_title, 'pv2_kwp': t_pv2_kwp,
             'pv3_title': t_pv3_title, 'pv3_kwp': t_pv3_kwp,
             'pv4_title': t_pv4_title, 'pv4_kwp': t_pv4_kwp,
+            'front_title': t_front_title,
             'front_odtu': t_front_odtu, 'front_wp': t_front_wp,
             'kostal_title': t_kostal_title,
             'haus_title': t_haus_title, 'haus_verbr': t_haus_verbr,
@@ -1213,7 +1210,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
             self._lbl(wert_cid, format_watt(m[val_key], lang) + ' W')
             self._vis(wert_cid, on)
 
-        # Front PV: Panel + Titel + OpenDTU-Zeile + Kanalzeile + Wp-Zeile
+        # Balkonkraftwerk: Panel + Titel + Herstellerzeile + Kanalzeile + Wp-Zeile
         if not self._show_front:
             for cid in (CID_BOX_PANEL_FRONT, CID_BOX_FRONT_TITLE,
                         CID_BOX_FRONT_ODTU, CID_PANEL_FRONT,
@@ -1242,6 +1239,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                         CID_PANEL_FRONT_CHANNELS):
                 self._vis(cid, True)
             # Beschriftungen: nur zeigen, wenn konfiguriert (nicht AUS).
+            self._show_label(CID_BOX_FRONT_TITLE, t_front_title, True)
             self._show_label(CID_BOX_FRONT_ODTU, t_front_odtu, True)
             self._show_label(CID_BOX_FRONT_WP, t_front_wp, True)
 
@@ -1408,7 +1406,7 @@ class PVFlowScreensaver(xbmcgui.WindowXMLDialog):
                       t['footerExportToday'],
                       format_kwh(m['exp_day'], lang)))
         # Tageszeile: Haupt-WR-Ertrag immer; Balkonkraftwerk-Ertrag nur
-        # wenn die Front-PV-Box aktiv ist. Beide Textbausteine anpassbar
+        # wenn die Balkonkraftwerk-Box aktiv ist. Beide Textbausteine anpassbar
         # ueber lbl_footer_kostal / lbl_footer_odtu ('AUS' entfernt den
         # Teil, beide AUS blendet die ganze Zeile aus).
         try:

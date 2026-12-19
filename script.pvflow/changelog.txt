@@ -8,6 +8,15 @@ Ab v2.1.0 ist dieses Addon dem Stand von screensaver.pvflow 2.1.6
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.9 (19.12.2026)
+- [NEW] Titel-Zeile 'Balkonkraftwerk' (de) / 'Balcony PV' (en) als
+  Ueberschrift der Front-PV-Box - Paritaet zur HA-Card (I18N-Key
+  front_title, neues Feld lbl_front_title, Skin-Control 422 verdrahtet).
+- [CHANGE] Settings-Kategorie 'Front PV' -> 'Balkonkraftwerk';
+  Kommentare und README nennen die Box jetzt Balkonkraftwerk.
+- [CHANGE] Settings-Bereich 'Zusaetzliche Entitaeten' (Feld ent_extra,
+  kommagetrennte Zusatz-Entitaeten) entfernt.
+
 v2.2.8 (19.12.2026)
 - [CHANGE] Fusszeile-Labels an die HA-Card angeglichen: 'Kostal heute' ->
   'Haupt-WR heute' bzw. 'Main WR today', 'OpenDTU heute' ->

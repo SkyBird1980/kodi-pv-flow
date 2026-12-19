@@ -25,7 +25,7 @@ import os
 # Bewusst nicht als Klartext-Literal gefasst (Redactions-Filter).
 ADDON_ID = ''.join(chr(c) for c in (115, 99, 114, 105, 112, 116, 46,
                                     112, 118, 102, 108, 111, 119))
-VERSION = '2.2.8'
+VERSION = '2.2.9'
 
 # Zustands-Strings, die als "nicht vorhanden/unklar" gelten.
 _UNAVAILABLE = ('unavailable', 'unknown', None)
@@ -67,6 +67,7 @@ I18N = {
         'pv3_kwp': '',
         'pv4_title': 'PV 4',
         'pv4_kwp': '',
+        'front_title': 'Balkonkraftwerk',
         'front_odtu': 'OpenDTU (Hoymiles)',
         'front_wp': '3x 430 Wp',
         'kostal_title': 'Haupt WR',
@@ -107,6 +108,7 @@ I18N = {
         'pv3_kwp': '',
         'pv4_title': 'PV 4',
         'pv4_kwp': '',
+        'front_title': 'Balcony PV',
         'front_odtu': 'OpenDTU (Hoymiles)',
         'front_wp': '3x 430 Wp',
         'kostal_title': 'Main WR',

@@ -209,7 +209,7 @@
       <left>69.271%</left><top>14.815%</top><width>22.396%</width><height>15.741%</height>
       <texture>panel_front.png</texture>
     </control>
-    <control type="label">
+    <control id="422" type="label">
       <left>69.271%</left><top>15.556%</top><width>22.396%</width><height>2.222%</height>
       <label></label>
       <textcolor>FFB8A35E</textcolor>

@@ -409,8 +409,9 @@ _skin_base = os.path.dirname(os.path.abspath(__file__))
 _skin_cids = ep._scan_skin_cids(_skin_base)
 check('scan: echte Skin-IDs erkannt (423/456)',
       423 in _skin_cids and 456 in _skin_cids)
-check('scan: Phantom-IDs 339/422/466/467 nicht im Set',
-      not ({339, 422, 466, 467} & _skin_cids))
+check('scan: Phantom-IDs 339/466/467 nicht im Set',
+      not ({339, 466, 467} & _skin_cids))
+check('scan: BKW-Titel-Control 422 im Set', 422 in _skin_cids)
 check('scan: fehlende Basis -> leere Menge',
       ep._scan_skin_cids(os.path.join(_skin_base, 'gibts_nicht')) == set())
 dlg._known_cids = {456}
