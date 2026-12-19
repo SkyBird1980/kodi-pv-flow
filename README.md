@@ -39,7 +39,7 @@ Home Assistant.
 
 *Live-Demo der animierten Szene (v2.2.3): fliessende Leistungspfeile, Sonnenbahn, Batterie-Puls beim Laden/Entladen.*
 
-![PV Energiefluss Overlay (Echtbetrieb)](docs/screenshots/script-2.2.3.png)
+![PV Energiefluss (Echtbetrieb)](docs/screenshots/script-2.2.3.png)
 
 *PV Energiefluss (script.pvflow v2.2.3) im Echtbetrieb: PV 1–4 mit kWp-Unterschriften, Haupt WR, Balkonkraftwerk, Haus, Netz und Speicher mit Leistungspfeilen; Tagesstatistik (Autarkie, Einspeisung, Tagesertraege) in der Fusszeile.*
 
