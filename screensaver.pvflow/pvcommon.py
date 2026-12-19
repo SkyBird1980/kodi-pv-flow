@@ -23,7 +23,7 @@ import os
 # --------------------------------------------------------------------------
 
 ADDON_ID = 'screensaver.pvflow'
-VERSION = '2.2.5'
+VERSION = '2.2.6'
 
 # Zustands-Strings, die als "nicht vorhanden/unklar" gelten.
 _UNAVAILABLE = ('unavailable', 'unknown', None)
@@ -67,7 +67,7 @@ I18N = {
         'pv4_kwp': '4,60 kWp',
         'front_odtu': 'OpenDTU (Hoymiles)',
         'front_wp': '3x 430 Wp',
-        'kostal_title': 'Kostal WR',
+        'kostal_title': 'Haupt WR',
         'haus_title': 'Haus',
         'haus_verbr': 'Verbrauch (geglättet)',
         'netz_title': 'Netz (KSEM)',
@@ -107,7 +107,7 @@ I18N = {
         'pv4_kwp': '4.60 kWp',
         'front_odtu': 'OpenDTU (Hoymiles)',
         'front_wp': '3x 430 Wp',
-        'kostal_title': 'Kostal WR',
+        'kostal_title': 'Main WR',
         'haus_title': 'House',
         'haus_verbr': 'Consumption (smoothed)',
         'netz_title': 'Grid (KSEM)',

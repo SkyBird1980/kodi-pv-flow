@@ -33,7 +33,7 @@ Home Assistant.
 
 ![PV Energiefluss Bildschirmschoner II](docs/screenshots/screensaver-2.2.3.png)
 
-*PV Energiefluss Bildschirmschoner II (v2.2.3): PV 1–4 mit kWp-Unterschriften, Kostal WR, Front PV, Haus, Netz und Speicher mit animierten Leistungspfeilen und Sonnenbahn.*
+*PV Energiefluss Bildschirmschoner II (v2.2.3): PV 1–4 mit kWp-Unterschriften, Haupt WR, Front PV, Haus, Netz und Speicher mit animierten Leistungspfeilen und Sonnenbahn.*
 
 ![Animation (Demo)](docs/screenshots/screensaver-2.2.3-demo.gif)
 
@@ -41,7 +41,7 @@ Home Assistant.
 
 ![PV Energiefluss Overlay (Echtbetrieb)](docs/screenshots/script-2.2.3.png)
 
-*PV Energiefluss (script.pvflow v2.2.3) im Echtbetrieb: PV 1–4 mit kWp-Unterschriften, Kostal WR, OpenDTU, Haus, Netz und Speicher mit Leistungspfeilen; Tagesstatistik (Autarkie, Einspeisung, Tagesertraege) in der Fusszeile.*
+*PV Energiefluss (script.pvflow v2.2.3) im Echtbetrieb: PV 1–4 mit kWp-Unterschriften, Haupt WR, OpenDTU, Haus, Netz und Speicher mit Leistungspfeilen; Tagesstatistik (Autarkie, Einspeisung, Tagesertraege) in der Fusszeile.*
 
 ## Installation
 

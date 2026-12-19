@@ -285,9 +285,10 @@ CID_BOX_HAUS_TITLE = 441
 CID_BOX_HAUS_VERBR = 442
 CID_BOX_NETZ_TITLE = 465
 # Settings-Felder fuer Box-Beschriftungen. Leerer String im Settings-
-# Feld blendet das Label aus; ein Feld mit Text schreibt es. Die
-# Default-Texte kommen aus der Sprach-Tabelle (pvcommon.I18N) - siehe
-# label_from(); LABEL_DEFAULTS bleibt die deutsche Referenz.
+# Feld = Default-Text der eingestellten Sprache; 'AUS' blendet das
+# Label aus; ein Feld mit Text schreibt diesen. Die Default-Texte
+# kommen aus der Sprach-Tabelle (pvcommon.I18N) - siehe label_from();
+# LABEL_DEFAULTS bleibt die deutsche Referenz.
 LABEL_KEYS = ('pv1_title', 'pv1_kwp', 'pv2_title', 'pv2_kwp',
               'pv3_title', 'pv3_kwp', 'pv4_title', 'pv4_kwp',
               'front_odtu', 'front_wp', 'kostal_title', 'haus_title',

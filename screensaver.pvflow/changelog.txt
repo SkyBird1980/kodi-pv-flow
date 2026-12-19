@@ -8,6 +8,15 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.6 (19.12.2026)
+- [CHANGE] Box-Titel an die HA-Card angeglichen: 'Kostal WR' -> 'Haupt
+  WR' (de) bzw. 'Main WR' (en). Settings-Kategorie 'Kostal WR' und
+  Fusszeile bleiben hardware-benannt.
+- [FIX] Kommentar zu den lbl_*-Settings berichtigt: leer = Default-Text
+  der eingestellten Sprache, nur 'AUS' blendet das Label aus (der
+  bisherige Kommentar behauptete das Gegenteil). Reiner Kommentar,
+  kein Verhaltenswechsel.
+
 v2.2.5 (19.12.2026)
 - [FIX] Sonnen-Abbildung: Azimut-Faltung ueber 300 Grad entfernt - der
   Sommer-Sonnenuntergang (Azimut ~305-315 Grad) wurde faelschlich auf den
