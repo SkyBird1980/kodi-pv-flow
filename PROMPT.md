@@ -145,11 +145,15 @@ History-Blöcke), kuratierter Changelog-Digest, neueste Version zuerst,
 ASCII, ohne Einrückung; Format wie in `changelog.txt`
 (`vX.Y.Z (TT.MM.JJJJ)` + `[NEW]/[CHANGE]/[FIX]/[LAYOUT]`-Bullets).
 
-Den KI-Herkunftshinweis (OpenClaw-Agent „Zwicky") gibt es seit dem
-20.12.2026 in keinen aktuellen Inhalten mehr (Stefan): addon.xml-
-Beschreibungen/Disclaimers und README sind bereinigt. Nur der
-historische Changelog-Kopf in `changelog.txt` traegt ihn noch —
-**nicht wieder einfuehren**.
+Die **OpenClaw**-Benennung (OpenClaw-Agent „Zwicky") wurde am
+20.12.2026 aus allen aktuellen Inhalten entfernt (Stefan): addon.xml-
+Beschreibungen (de/en) und README-Kopfzeile behalten den allgemeinen
+KI-Erstellungshinweis, nur die OpenClaw-Klammer fiel raus. Die
+allgemeinen KI-Erstellungshinweise **bleiben überall**: der Satz
+„Vollstaendig KI-generiert (Code, Grafik, Doku)" in den Disclaimern,
+der Beschreibungssatz, der README-Kopf und der historische
+Changelog-Kopf in `changelog.txt`. Die OpenClaw-Benennung nicht
+wieder einführen.
 
 ## 5. Datenmodell
 
@@ -763,9 +767,11 @@ fehl).
     `gh release list -R SkyBird1980/kodi-pv-flow -L 3` + `git log
     --oneline -5`; Clone kann hinten liegen → pullen.
 18. **Kein Branding ohne Erlaubnis:** 'Made with Hermes'-Footer (🦞) nie in
-    Git-Inhalte ohne explizites OK. KI-Herkunftshinweis: seit 20.12.2026 aus
-    addon.xml/README entfernt (Stefan); nur der historische Changelog-Kopf
-    (changelog.txt) traegt ihn noch — nicht wieder einfuehren.
+    Git-Inhalte ohne explizites OK. OpenClaw-Benennung: seit 20.12.2026 aus
+    addon.xml-Beschreibungen/README entfernt (Stefan); die allgemeinen
+    KI-Erstellungshinweise (Disclaimer „Vollstaendig KI-generiert",
+    Beschreibungssaetze, README-Kopf, changelog.txt-Kopf) BLEIBEN — die
+    OpenClaw-Benennung nicht wieder einführen.
 19. **Repository-Add-on:** `addons.xml` + `addons.xml.sha256` NUR per
     `build_repo.ps1` generieren (liest VERSION aus pvcommon.py, assertet
     Gleichheit mit addon.xml), bei jedem Addon-Release mitcommitten.
