@@ -2,8 +2,6 @@
 
 Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — als Vollbild-Addon und als Bildschirmschoner.
 
-> **Hinweis:** Dieses Projekt wurde komplett mit KI-Unterstützung erstellt und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstützt von Stefan).
-
 | Addon | Version | Typ |
 |---|---|---|
 | `script.pvflow` - PV Energiefluss | 2.2.10 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
