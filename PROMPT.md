@@ -284,6 +284,11 @@ Zustandslogik (`_metrics`):
   Punkt, ≤ 0 oder ungültig → 0.0 (= nicht gesetzt).
 - **`od_online`** (Kanal-Zeile BKW): front-Entität ok ODER irgendeine
   Kanal-Entität ok; sonst Text `channelsOffline` („Kanaele offline (WR aus)").
+- **PV aktuell (Fußzeile):** `pv_dc` = `dc_pv1..4` (konfigurierte
+  Strings; leere Felder = nicht abgefragt = 0) +
+  `sensor.opendtu_dc_power` (BkW-Gesamt-DC, hart verdrahtet; = Summe
+  der Kanal-Entitäten, Parität zur Card `bkw_dc`). Seit v2.2.11 in
+  `ENTITIES_BASE` (siehe 5.2).
 - **Tagesenergie (Fußzeile):** `k_day` = `energy_pv1_day + energy_pv2_day`
   (hart verdrahtet), `f_day` = `opendtu_yield_day`, `exp_day` =
   `…ksem_einspeisung_tag / 1000`.
@@ -540,7 +545,8 @@ Setting > 0, kwh-Wert-Teil nur wenn konfiguriert (Entität ODER Kapazität),
 ### 6.8 Fußzeile
 
 - Zeile 470 (Summary): `Autarkie heute <n> %   |   PV gesamt <W> W   |
-  Einspeisung heute <kWh> kWh` (Textbausteine aus I18N).
+  Einspeisung heute <kWh> kWh` (Textbausteine aus I18N; `PV gesamt` =
+  `pv_dc` — Haupt-WR-Strings + BKW-Gesamt-DC, siehe 5.4).
 - Zeile 471 (Tageszeile): `Haupt-WR heute <kWh> kWh` IMMER (solange
   `lbl_footer_kostal` ≠ AUS); `Balkonkraftwerk heute <kWh> kWh` nur wenn
   BKW-Box aktiv UND `lbl_footer_odtu` ≠ AUS; beide Texte anpassbar
