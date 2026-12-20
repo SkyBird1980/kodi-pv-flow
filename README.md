@@ -229,6 +229,11 @@ python test_scene_entry.py    # addon.py mit xbmc-Stubs (inkl.
                               # Close-Button-Logik, ID 390)
 ```
 
+## Changelog
+
+Der komplette Versionsverlauf beider Addons (neueste zuerst) steht in
+[`changelog.md`](changelog.md).
+
 ## Lizenz
 
 MIT (siehe LICENSE.txt in jedem Addon).
