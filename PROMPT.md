@@ -10,7 +10,7 @@
 > **Code ist maßgeblich über die Spezifikation.** Wo diese Datei und der
 > Code auseinandergelaufen sind, gewinnt der Code — die betroffene Stelle
 > hier korrigieren, nicht den Code „reparieren", ohne Stefan zu fragen.
-> Stand dieser Spezifikation: v2.2.10 (19.12.2026).
+> Stand dieser Spezifikation: v2.2.11 (20.12.2026).
 >
 > Das HA-Card-Pendant (`pv-flow-card`, Repo `SkyBird1980/pv-flow-card`) hat
 > eine eigene PROMPT.md; die **Card ist die Referenz für Feature-Parität**
@@ -134,7 +134,7 @@ Beide Manifeste gleich gebaut, unterscheiden sich nur in:
 | Extension | `xbmc.python.pluginsource` `library="addon.py"`, `<provides>executable</provides>` | `xbmc.ui.screensaver` `library="entrypoint.py"` |
 | summary/description | Vollbild-Addon-Texte | Bildschirmschoner-Texte (je de+en) |
 
-Gemeinsam: `version="2.2.10"` (parallel zu pvcommon), `provider-name="Stefan / Zwicky"`,
+Gemeinsam: `version="2.2.11"` (parallel zu pvcommon), `provider-name="Stefan / Zwicky"`,
 `<requires><import addon="xbmc.python" version="3.0.0"/></requires>`,
 `<disclaimer lang="de">` (nur privat, KI-Hinweis), `<platform>all</platform>`,
 `<assets><icon>icon.png</icon></assets>`.
@@ -212,6 +212,7 @@ sensor.wechselrichter_autarky_day,
 sensor.wechselrichter_energy_pv1_day,
 sensor.wechselrichter_energy_pv2_day,
 sensor.opendtu_yield_day,
+sensor.opendtu_dc_power,
 sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag
 ```
 
@@ -222,11 +223,14 @@ Dazu pro Box die konfigurierte Entität (`entities_from()`: Settings-Feld
 Laufzeit aus `chr()`-Folge zusammengesetzt) und filtert auf die Liste.
 Timeout 15 s. Fehlendes URL-Schema wird zu `http://` ergänzt.
 
-**Bewusste Eigenheit:** `_metrics` addiert zu `pv_dc` auch
-`sensor.opendtu_dc_power` — diese Entität wird aber NIE abgefragt (nicht in
-`ENTITIES_BASE`, nicht in `BOX_DEFAULTS`, kein Settings-Feld) und ist damit
-immer 0. Der Fußzeilen-Wert „PV gesamt" ist effectively die Summe der vier
-konfigurierten DC-Strings. So im Code lassen, bis Stefan entscheidet.
+**BkW-Leistung in der Fußzeile (seit v2.2.11):** `_metrics` addiert zu
+`pv_dc` auch `sensor.opendtu_dc_power` (BkW-Gesamt-DC = Summe der
+Kanal-Entitäten; parity zur Card: `bkw_dc`). Die Entität stand bis v2.2.10
+nicht in `ENTITIES_BASE` und wurde nie abgefragt (damit immer 0 — „PV
+gesamt" zählte effective nur den Haupt-WR). Stefan hat am 20.12.2026
+entschieden, dass die Fußzeile das Balkonkraftwerk einschließt; die
+Entität ist jetzt in `ENTITIES_BASE`, Regressionstest in
+`test_scene_entry.py`.
 
 ### 5.3 Labels
 

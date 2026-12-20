@@ -204,6 +204,7 @@ ENTITIES_BASE = [
     'sensor.wechselrichter_energy_pv1_day',
     'sensor.wechselrichter_energy_pv2_day',
     'sensor.opendtu_yield_day',
+    'sensor.opendtu_dc_power',
     'sensor.keller_wye_connect_three_phase_abcn_meter_ksem_einspeisung_tag',
 ]
 

@@ -8,6 +8,13 @@ im Repository `kodi-pv-flow`.
 Hinweis: Dieses Addon wurde komplett mit KI-Unterstuetzung erstellt
 und gepflegt (OpenClaw-Agent "Zwicky", Modell unterstuetzt von Stefan).
 
+v2.2.11 (20.12.2026)
+- [FIX] Fusszeile 'PV gesamt' beachtet jetzt auch das Balkonkraftwerk:
+  sensor.opendtu_dc_power fehlte in der Abfrage-Liste (ENTITIES_BASE) und
+  wurde nie geladen - pv_dc enthielt fuer den Balkonkraftwerk-Anteil
+  immer 0, effective zaehlte nur der Haupt-WR. Paritaet zur HA-Card
+  (bkw_dc = sensor.opendtu_dc_power).
+
 v2.2.10 (19.12.2026)
 - [CHANGE] News-Sektion der addon.xml nachgezogen: Changelog-Digest der
   Versionen 2.2.0-2.2.9 ergaenzt (die Sektion stand seit v2.1.10; Kodi

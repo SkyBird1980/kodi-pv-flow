@@ -416,6 +416,13 @@ check('Bogen: Az 305 -> x=Breite (rechts)', abs(_cx_ut - chart.W) < 1e-6)
 _cx_ost, _ = chart.sun_xy(0.0, 90.0)
 check('Bogen: Az 90 -> x=0 (links)', abs(_cx_ost) < 1e-6)
 
+# --- Footer 'PV gesamt': BKW-DC muss in der Abfrage-Liste stehen (v2.2.11) ---
+# Regression: sensor.opendtu_dc_power stand nicht in ENTITIES_BASE -> wurde nie
+# abgefragt, pv_dc enthielt fuer das Balkonkraftwerk immer 0 (nur Haupt-WR).
+_ents = ep.entities_from(FakeAddon())
+check('Footer: BKW-DC-Entitaet wird abgefragt (pv_dc)',
+      'sensor.opendtu_dc_power' in _ents)
+
 if FAILS:
     print('%d FEHLER' % len(FAILS))
     sys.exit(1)

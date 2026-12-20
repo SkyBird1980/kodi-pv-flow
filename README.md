@@ -6,13 +6,13 @@ Zwei Kodi-Addons, die den PV-Energiefluss aus **Home Assistant** anzeigen — al
 
 | Addon | Version | Typ |
 |---|---|---|
-| `script.pvflow` - PV Energiefluss | 2.2.10 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
-| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.10 | Bildschirmschoner (animiert, featuregleich zur HA-Card) |
+| `script.pvflow` - PV Energiefluss | 2.2.11 | Vollbild-Addon (autonom, per REST) - ab v2.1.0 featuregleich zum Screensaver-Stand (animiert, PV 1-4), bleibt Programm-Addon mit Plugin-Start; ab 2.2.2 ist der Rueckkehr-Helper nur aus der Plugin-URL erkennbar (Marker kein Start-Kaparer) |
+| `screensaver.pvflow` - PV Energiefluss Bildschirmschoner II | 2.2.11 | Bildschirmschoner (animiert, featuregleich zur HA-Card) |
 | `repository.kodipvflow` - PV Energiefluss Repo | 1.1.0 | Repository-Add-on (Update-Kanal fuer beide Addons; `addons.xml` + Checksumme werden von `build_repo.ps1` generiert) |
 
 Installierbare ZIPs pro Version liegen in
 [`dist/`](dist/) — Addon-Zips unter `dist/<Addon-ID>/`, z. B.
-`dist/screensaver.pvflow/screensaver.pvflow-2.2.10.zip`.
+`dist/screensaver.pvflow/screensaver.pvflow-2.2.11.zip`.
 
 Beide Addons können **parallel installiert** bleiben — sie haben eigene
 Einstellungen und holen ihre Daten unabhängig voneinander per REST aus
@@ -70,8 +70,8 @@ das ist aus Sicherheitsgründen so vorgesehen.
 ### Variante B: Manuell per ZIP
 
 1. Passende ZIP-Datei aus dem Ordner [`dist/`](dist/) herunterladen
-   (z. B. `dist/screensaver.pvflow/screensaver.pvflow-2.2.10.zip` oder
-   `dist/script.pvflow/script.pvflow-2.2.10.zip`).
+   (z. B. `dist/screensaver.pvflow/screensaver.pvflow-2.2.11.zip` oder
+   `dist/script.pvflow/script.pvflow-2.2.11.zip`).
 2. **Add-on-Installieren** (linke Seite) → über das Datei-Öffnen-Icon
    (von ZIP-Datei installieren) die heruntergeladene ZIP auswählen.
 3. Nach der Installation: **Add-ons → Meine Add-ons → Programme**
